@@ -141,6 +141,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: "/photo-studio", label: "PHOTO STUDIO", icon: Camera },
     { href: "/hairstyle-lab", label: "HAIRSTYLE LAB", icon: Scissors },
     { href: "/tattoo-studio", label: "TATTOO STUDIO", icon: Wand2 },
+    { href: "/lyric-vision", label: "LYRIC VISION", icon: Music },
     { href: "/creative-studio", label: "CREATIVE STUDIO", icon: Film },
     { href: "/director-lab", label: "DIRECTOR LAB", icon: Clapperboard },
     { href: "/story-bible", label: "STORY BIBLE", icon: BookOpen },
