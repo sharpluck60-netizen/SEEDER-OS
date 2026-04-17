@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Check, Copy, Scissors, Shuffle, Sparkles, Wand2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Check, Clock, Copy, Save, Scissors, Shuffle, Sparkles, Trash2, Wand2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -10,6 +10,22 @@ type LibraryItem = {
   category?: string;
   lines: string[];
 };
+
+type SavedPrompt = {
+  id: string;
+  hairstyleId: string;
+  colorId: string;
+  styleTypeId: string;
+  lightingTypeId: string;
+  modelTypeId: string;
+  aspectRatio: string;
+  label: string;
+  createdAt: string;
+  prompt: string;
+};
+
+const promptHistoryKey = "hairstyle-lab-prompt-history";
+const maxSavedPrompts = 12;
 
 const hairstyles: LibraryItem[] = [
   {
@@ -144,6 +160,138 @@ const hairstyles: LibraryItem[] = [
       "Minimal layering, polished editorial shape",
     ],
   },
+  {
+    id: "male-high-fade",
+    name: "High Fade",
+    category: "Male",
+    lines: [
+      "Sharp high fade with close-clipped sides",
+      "Clean transition from skin fade into textured top",
+      "Natural hairline with realistic barber detail",
+      "Crisp masculine silhouette without facial alteration",
+    ],
+  },
+  {
+    id: "male-low-fade-waves",
+    name: "Low Fade Waves",
+    category: "Male",
+    lines: [
+      "Low taper fade blended into defined 360 waves",
+      "Smooth wave pattern following the head contour",
+      "Natural hairline and realistic scalp shadow",
+      "Clean groomed finish with subtle product sheen",
+    ],
+  },
+  {
+    id: "male-taper-fade",
+    name: "Taper Fade",
+    category: "Male",
+    lines: [
+      "Classic taper fade around temples and neckline",
+      "Gradual natural blend with preserved top length",
+      "Clean edge-up that follows the original hairline",
+      "Realistic barbered texture and shadow behavior",
+    ],
+  },
+  {
+    id: "male-caesar",
+    name: "Caesar Cut",
+    category: "Male",
+    lines: [
+      "Short even Caesar cut with forward-brushed fringe",
+      "Subtle texture across the top",
+      "Clean side blending with natural density",
+      "Low-maintenance polished masculine shape",
+    ],
+  },
+  {
+    id: "male-crew-cut",
+    name: "Crew Cut",
+    category: "Male",
+    lines: [
+      "Short crew cut with slightly longer top",
+      "Tapered sides and clean neckline",
+      "Natural strand direction with realistic density",
+      "Neat athletic silhouette with balanced proportions",
+    ],
+  },
+  {
+    id: "male-textured-crop",
+    name: "Textured Crop",
+    category: "Male",
+    lines: [
+      "Short textured crop with choppy natural movement",
+      "Soft fringe and layered top detail",
+      "Tapered sides blended into the crown",
+      "Matte realistic finish with individual strand definition",
+    ],
+  },
+  {
+    id: "male-afro-taper",
+    name: "Afro Taper",
+    category: "Male",
+    lines: [
+      "Rounded natural afro volume with tapered sides",
+      "Dense coily texture with realistic curl variation",
+      "Clean temple and neckline taper",
+      "Balanced silhouette preserving head shape",
+    ],
+  },
+  {
+    id: "male-two-strand-twists",
+    name: "Two-Strand Twists",
+    category: "Male",
+    lines: [
+      "Defined short-to-medium two-strand twists",
+      "Clean sectioning with visible natural roots",
+      "Realistic twist thickness and strand separation",
+      "Natural matte finish with believable movement",
+    ],
+  },
+  {
+    id: "male-cornrows",
+    name: "Male Cornrows",
+    category: "Male",
+    lines: [
+      "Straight-back or patterned cornrows close to scalp",
+      "Clean parting lines with consistent braid tension",
+      "Natural scalp visibility between rows",
+      "Crisp style shape without changing facial identity",
+    ],
+  },
+  {
+    id: "male-short-locs",
+    name: "Short Locs",
+    category: "Male",
+    lines: [
+      "Short mature locs with individual cylindrical texture",
+      "Natural root variation and realistic density",
+      "Subtle irregularity across loc thickness",
+      "Authentic matte-to-soft-sheen hair fiber behavior",
+    ],
+  },
+  {
+    id: "male-curly-top-fade",
+    name: "Curly Top Fade",
+    category: "Male",
+    lines: [
+      "Defined curly top with clean faded sides",
+      "Natural curl clumping and realistic volume",
+      "Smooth side blend with preserved head proportions",
+      "Soft dimensional texture under portrait lighting",
+    ],
+  },
+  {
+    id: "male-modern-pompadour",
+    name: "Modern Pompadour",
+    category: "Male",
+    lines: [
+      "Voluminous swept-back pompadour top",
+      "Clean faded or tapered sides",
+      "Structured height with natural strand direction",
+      "Polished finish without artificial helmet-like smoothing",
+    ],
+  },
 ];
 
 const colors: LibraryItem[] = [
@@ -179,6 +327,23 @@ const modelTypes: LibraryItem[] = [
 ];
 
 const aspectRatios = ["1:1", "9:16", "16:9", "4:5", "3:4"];
+
+function loadSavedPrompts(): SavedPrompt[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(promptHistoryKey);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(0, maxSavedPrompts) : [];
+  } catch {
+    return [];
+  }
+}
+
+function storeSavedPrompts(prompts: SavedPrompt[]) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(promptHistoryKey, JSON.stringify(prompts.slice(0, maxSavedPrompts)));
+}
 
 function block(title: string, item: LibraryItem) {
   return `[${title}]\n${item.name}:\n${item.lines.map((line) => `- ${line}`).join("\n")}`;
@@ -328,6 +493,7 @@ export function HairstyleLab() {
   const [modelTypeId, setModelTypeId] = useState(modelTypes[0].id);
   const [aspectRatio, setAspectRatio] = useState("9:16");
   const [copied, setCopied] = useState(false);
+  const [savedPrompts, setSavedPrompts] = useState<SavedPrompt[]>(() => loadSavedPrompts());
 
   const selectedHairstyle = hairstyles.find((item) => item.id === hairstyleId) ?? hairstyles[0];
   const selectedColor = colors.find((item) => item.id === colorId) ?? colors[0];
@@ -339,6 +505,10 @@ export function HairstyleLab() {
     () => buildPrompt(selectedHairstyle, selectedColor, selectedStyleType, selectedLightingType, selectedModelType, aspectRatio),
     [selectedHairstyle, selectedColor, selectedStyleType, selectedLightingType, selectedModelType, aspectRatio],
   );
+
+  useEffect(() => {
+    storeSavedPrompts(savedPrompts);
+  }, [savedPrompts]);
 
   async function copyPrompt() {
     await navigator.clipboard.writeText(prompt);
@@ -354,6 +524,36 @@ export function HairstyleLab() {
     setLightingTypeId(lightingTypes[Math.floor(Math.random() * lightingTypes.length)].id);
     setModelTypeId(modelTypes[Math.floor(Math.random() * modelTypes.length)].id);
     setAspectRatio(aspectRatios[Math.floor(Math.random() * aspectRatios.length)]);
+  }
+
+  function savePrompt() {
+    const entry: SavedPrompt = {
+      id: `${Date.now()}-${hairstyleId}-${colorId}`,
+      hairstyleId,
+      colorId,
+      styleTypeId,
+      lightingTypeId,
+      modelTypeId,
+      aspectRatio,
+      label: `${selectedHairstyle.name} · ${selectedColor.name} · ${selectedStyleType.name}`,
+      createdAt: new Date().toISOString(),
+      prompt,
+    };
+    setSavedPrompts((current) => [entry, ...current.filter((item) => item.prompt !== prompt)].slice(0, maxSavedPrompts));
+    toast({ title: "Prompt saved locally", description: "Saved in this browser only. It does not use app storage." });
+  }
+
+  function restorePrompt(entry: SavedPrompt) {
+    setHairstyleId(hairstyles.some((item) => item.id === entry.hairstyleId) ? entry.hairstyleId : hairstyles[0].id);
+    setColorId(colors.some((item) => item.id === entry.colorId) ? entry.colorId : colors[0].id);
+    setStyleTypeId(styleTypes.some((item) => item.id === entry.styleTypeId) ? entry.styleTypeId : styleTypes[0].id);
+    setLightingTypeId(lightingTypes.some((item) => item.id === entry.lightingTypeId) ? entry.lightingTypeId : lightingTypes[0].id);
+    setModelTypeId(modelTypes.some((item) => item.id === entry.modelTypeId) ? entry.modelTypeId : modelTypes[0].id);
+    setAspectRatio(aspectRatios.includes(entry.aspectRatio) ? entry.aspectRatio : "9:16");
+  }
+
+  function removeSavedPrompt(id: string) {
+    setSavedPrompts((current) => current.filter((item) => item.id !== id));
   }
 
   return (
@@ -431,6 +631,70 @@ export function HairstyleLab() {
               <Shuffle className="w-3 h-3" />
               Randomize Library Inputs
             </button>
+            <button
+              type="button"
+              onClick={savePrompt}
+              className="w-full border border-primary/40 py-2 text-[10px] uppercase tracking-widest text-primary hover:bg-primary/10 transition-colors flex items-center justify-center gap-2"
+            >
+              <Save className="w-3 h-3" />
+              Save Prompt Locally
+            </button>
+            <p className="text-[9px] text-muted-foreground leading-relaxed">
+              Saved prompts stay in this browser only, capped at {maxSavedPrompts}. They do not touch the database, server, or app storage.
+            </p>
+          </div>
+
+          <div className="border border-border bg-card p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-primary" />
+                <div className="text-[10px] uppercase tracking-widest text-primary font-bold">Saved Prompt History</div>
+              </div>
+              <span className="text-[8px] border border-border px-1.5 py-0.5 text-muted-foreground uppercase tracking-wider">Browser local</span>
+            </div>
+            {savedPrompts.length === 0 ? (
+              <div className="border border-dashed border-border p-4 text-center text-[10px] text-muted-foreground">
+                No saved prompts yet.
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                {savedPrompts.map((entry) => (
+                  <div key={entry.id} className="border border-border bg-background/40 p-2.5 space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => restorePrompt(entry)}
+                      className="block w-full text-left"
+                    >
+                      <div className="text-[10px] font-bold text-foreground leading-tight">{entry.label}</div>
+                      <div className="text-[8px] text-muted-foreground mt-0.5">
+                        {new Date(entry.createdAt).toLocaleString()} · {entry.aspectRatio}
+                      </div>
+                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await navigator.clipboard.writeText(entry.prompt);
+                          toast({ title: "Saved prompt copied", description: "Copied from local history." });
+                        }}
+                        className="flex-1 border border-primary/30 text-primary hover:bg-primary/10 py-1.5 text-[8px] uppercase tracking-wider font-bold transition-colors flex items-center justify-center gap-1"
+                      >
+                        <Copy className="w-3 h-3" />
+                        Copy
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeSavedPrompt(entry.id)}
+                        className="border border-destructive/30 text-destructive hover:bg-destructive/10 px-2 py-1.5 transition-colors"
+                        aria-label="Remove saved prompt"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="border border-border bg-card p-4 space-y-3">
