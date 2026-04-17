@@ -349,14 +349,7 @@ function block(title: string, item: LibraryItem) {
   return `[${title}]\n${item.name}:\n${item.lines.map((line) => `- ${line}`).join("\n")}`;
 }
 
-function buildPrompt(
-  hairstyle: LibraryItem,
-  color: LibraryItem,
-  styleType: LibraryItem,
-  lightingType: LibraryItem,
-  modelType: LibraryItem,
-  aspectRatio: string,
-) {
+function identityBlock() {
   return `Use the user's source image as the primary reference input.
 
 Preserve identity with maximum fidelity:
@@ -366,17 +359,40 @@ Preserve identity with maximum fidelity:
 - No beautification, no reconstruction, no facial reinterpretation
 - No demographic alteration or identity drift
 
-Maintain original pose, body structure, and outfit cues unless explicitly changed.
+Maintain original pose, body structure, and outfit cues unless explicitly changed.`;
+}
 
-${block("HAIRSTYLE", hairstyle)}
-
-[COLOR]
+function colorBlock(color: LibraryItem) {
+  return `[COLOR]
 Apply selected hair color naturally:
 - Ensure realism in pigmentation blending
 - Maintain consistent lighting response on hair strands
 
 ${color.name}:
-${color.lines.map((line) => `- ${line}`).join("\n")}
+${color.lines.map((line) => `- ${line}`).join("\n")}`;
+}
+
+function realismBlock() {
+  return `[VISUAL REALISM CONSTRAINTS]
+- Physically accurate lighting and shadow behavior
+- Realistic skin texture with visible pores and subsurface scattering
+- No plastic smoothing or artificial beautification
+- Correct facial and body proportions
+- Natural depth of field based on real camera optics
+- Lens-realistic rendering behavior`;
+}
+
+function compositionGoal() {
+  return `[COMPOSITION GOAL]
+Create a high-quality, photorealistic, social-media-ready portrait that preserves identity while applying the selected hairstyle, color, style direction, and lighting.`;
+}
+
+function promptCore(hairstyle: LibraryItem, color: LibraryItem, styleType: LibraryItem, lightingType: LibraryItem) {
+  return `${identityBlock()}
+
+${block("HAIRSTYLE", hairstyle)}
+
+${colorBlock(color)}
 
 ${block("STYLE", styleType)}
 
@@ -386,22 +402,120 @@ ${block("LIGHTING", lightingType)}
 
 Maintain physically accurate illumination, shadows, and exposure balance.
 
-[MODEL TARGET]
-${modelType.name}:
-${modelType.lines.map((line) => `- ${line}`).join("\n")}
+${realismBlock()}
 
-[VISUAL REALISM CONSTRAINTS]
-- Physically accurate lighting and shadow behavior
-- Realistic skin texture with visible pores and subsurface scattering
-- No plastic smoothing or artificial beautification
-- Correct facial and body proportions
-- Natural depth of field based on real camera optics
-- Lens-realistic rendering behavior
+${compositionGoal()}`;
+}
 
-[COMPOSITION GOAL]
-Create a high-quality, photorealistic, social-media-ready portrait that preserves identity while applying the selected hairstyle, color, style direction, and lighting.
+function buildNanoBananaPrompt(
+  hairstyle: LibraryItem,
+  color: LibraryItem,
+  styleType: LibraryItem,
+  lightingType: LibraryItem,
+  aspectRatio: string,
+) {
+  return `[NANO BANANA IMAGE EDIT PROMPT]
+Edit the provided source image. Use the source image as the identity and pose authority. Change only the hair.
+
+${promptCore(hairstyle, color, styleType, lightingType)}
+
+[EDIT PRIORITY]
+- Highest priority: preserve identity, face, expression, gaze, skin tone, body, and outfit cues
+- Replace or restyle only the hair region
+- Blend new hair naturally into the original scalp, hairline, lighting, and camera perspective
+- Keep the result realistic, not over-rendered
 
 Aspect Ratio: ${aspectRatio}`;
+}
+
+function buildSdxlPrompt(
+  hairstyle: LibraryItem,
+  color: LibraryItem,
+  styleType: LibraryItem,
+  lightingType: LibraryItem,
+  aspectRatio: string,
+) {
+  return `POSITIVE PROMPT:
+Photorealistic portrait image using the user's source image as the primary identity reference. ${identityBlock()}
+
+${block("HAIRSTYLE", hairstyle)}
+
+${colorBlock(color)}
+
+${block("STYLE", styleType)}
+
+${block("LIGHTING", lightingType)}
+
+${realismBlock()}
+
+${compositionGoal()}
+
+NEGATIVE PROMPT:
+identity drift, different person, altered face, changed facial structure, changed expression, changed gaze, changed skin tone, beautified face, plastic skin, over-smoothed skin, waxy texture, bad anatomy, distorted head, distorted body, unrealistic hairline, wig-like hair, helmet hair, floating hair, melted strands, harsh artifacts, overexposed highlights, underexposed shadows, fake depth of field, low resolution, blurry, watermark, text, logo
+
+SDXL SETTINGS GUIDE:
+- Use source image as image-to-image or reference input
+- Keep denoise/strength moderate so identity remains stable
+- Use high-resolution fix only if it does not alter the face
+
+Aspect Ratio: ${aspectRatio}`;
+}
+
+function buildMidjourneyPrompt(
+  hairstyle: LibraryItem,
+  color: LibraryItem,
+  styleType: LibraryItem,
+  lightingType: LibraryItem,
+  aspectRatio: string,
+) {
+  const hair = `${hairstyle.name}, ${hairstyle.lines.join(", ")}`;
+  const hairColor = `${color.name}, ${color.lines.join(", ")}`;
+  const style = `${styleType.name}, ${styleType.lines.join(", ")}`;
+  const light = `${lightingType.name}, ${lightingType.lines.join(", ")}`;
+  return `${identityBlock()}
+
+Photorealistic social-media-ready portrait, preserve the exact person from the source image, apply hairstyle: ${hair}. Hair color: ${hairColor}. Style direction: ${style}. Lighting: ${light}. Real skin texture, visible pores, physically accurate shadows, natural lens depth of field, realistic hairline, strand-level detail, no beautification, no facial reinterpretation, no identity drift --ar ${aspectRatio} --style raw --v 6`;
+}
+
+function buildDallePrompt(
+  hairstyle: LibraryItem,
+  color: LibraryItem,
+  styleType: LibraryItem,
+  lightingType: LibraryItem,
+  aspectRatio: string,
+) {
+  return `Instruction: Edit the provided source image and return one photorealistic portrait. Follow these instructions literally.
+
+${promptCore(hairstyle, color, styleType, lightingType)}
+
+[DALL·E EDITING RULES]
+- Treat the source image as the authority for identity, pose, expression, gaze, skin tone, body structure, and outfit cues
+- Do not improve, beautify, age, slim, reshape, or reinterpret the person
+- Only change the hairstyle and hair color according to the selected library definitions
+- Keep lighting, shadows, and camera behavior coherent across face, hair, and background
+- Avoid text, logos, watermarks, collages, or extra people
+
+Aspect Ratio: ${aspectRatio}`;
+}
+
+function buildPrompt(
+  hairstyle: LibraryItem,
+  color: LibraryItem,
+  styleType: LibraryItem,
+  lightingType: LibraryItem,
+  modelType: LibraryItem,
+  aspectRatio: string,
+) {
+  if (modelType.id === "nano-banana") {
+    return buildNanoBananaPrompt(hairstyle, color, styleType, lightingType, aspectRatio);
+  }
+  if (modelType.id === "sdxl") {
+    return buildSdxlPrompt(hairstyle, color, styleType, lightingType, aspectRatio);
+  }
+  if (modelType.id === "midjourney") {
+    return buildMidjourneyPrompt(hairstyle, color, styleType, lightingType, aspectRatio);
+  }
+  return buildDallePrompt(hairstyle, color, styleType, lightingType, aspectRatio);
 }
 
 function SelectionGrid({
@@ -493,6 +607,7 @@ export function HairstyleLab() {
   const [modelTypeId, setModelTypeId] = useState(modelTypes[0].id);
   const [aspectRatio, setAspectRatio] = useState("9:16");
   const [copied, setCopied] = useState(false);
+  const [copiedModelId, setCopiedModelId] = useState<string | null>(null);
   const [savedPrompts, setSavedPrompts] = useState<SavedPrompt[]>(() => loadSavedPrompts());
 
   const selectedHairstyle = hairstyles.find((item) => item.id === hairstyleId) ?? hairstyles[0];
@@ -515,6 +630,14 @@ export function HairstyleLab() {
     setCopied(true);
     toast({ title: "Prompt copied", description: "Paste the complete prompt into your selected image model." });
     setTimeout(() => setCopied(false), 1800);
+  }
+
+  async function copyPromptForModel(model: LibraryItem) {
+    const modelPrompt = buildPrompt(selectedHairstyle, selectedColor, selectedStyleType, selectedLightingType, model, aspectRatio);
+    await navigator.clipboard.writeText(modelPrompt);
+    setCopiedModelId(model.id);
+    toast({ title: `${model.name} prompt copied`, description: "Copied with model-specific formatting and behavior." });
+    setTimeout(() => setCopiedModelId(null), 1800);
   }
 
   function randomize() {
@@ -569,7 +692,7 @@ export function HairstyleLab() {
           </div>
         </div>
         <p className="text-sm text-muted-foreground max-w-3xl">
-          No upload step. Select hairstyle, color, style direction, lighting, model, and aspect ratio. The lab assumes a user source image exists and outputs one complete identity-preserving prompt.
+          No upload step. Select hairstyle, color, style direction, lighting, model, and aspect ratio. The lab assumes a user source image exists and outputs one complete identity-preserving prompt formatted for the selected model behavior.
         </p>
       </div>
 
@@ -645,6 +768,34 @@ export function HairstyleLab() {
           </div>
 
           <div className="border border-border bg-card p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Copy className="w-4 h-4 text-primary" />
+              <div className="text-[10px] uppercase tracking-widest text-primary font-bold">Copy For Any Model</div>
+            </div>
+            <p className="text-[9px] text-muted-foreground leading-relaxed">
+              Each button rewrites the same selected look for that model's behavior: edit-first, negative-prompt structured, concise parameterized, or literal instruction-following.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {modelTypes.map((model) => (
+                <button
+                  key={model.id}
+                  type="button"
+                  onClick={() => copyPromptForModel(model)}
+                  className={cn(
+                    "border px-2 py-2 text-[9px] uppercase tracking-wider font-bold transition-all flex items-center justify-center gap-1.5",
+                    copiedModelId === model.id
+                      ? "border-green-500 text-green-400 bg-green-500/10"
+                      : "border-primary/30 text-primary hover:bg-primary/10",
+                  )}
+                >
+                  {copiedModelId === model.id ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  {model.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="border border-border bg-card p-4 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-primary" />
@@ -701,7 +852,7 @@ export function HairstyleLab() {
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Wand2 className="w-4 h-4 text-primary" />
-                <div className="text-[10px] uppercase tracking-widest text-primary font-bold">Final Prompt</div>
+                <div className="text-[10px] uppercase tracking-widest text-primary font-bold">Final Prompt · {selectedModelType.name}</div>
               </div>
               <button
                 type="button"
