@@ -1,14 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Check,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Copy,
   Eye,
   Film,
+  Lock,
+  Plus,
   Save,
   Search,
   Shuffle,
   Trash2,
+  Unlock,
   Wand2,
 } from "lucide-react";
 
@@ -39,6 +44,21 @@ type SavedPrompt = {
   label: string;
   createdAt: string;
   prompt: string;
+};
+
+type SequenceScene = {
+  id: string;
+  sceneType: string;
+  description: string;
+};
+
+type LockedWorld = {
+  dp: DP;
+  genre: string;
+  location: string;
+  timeOfDay: string;
+  aspectRatio: string;
+  identity: string;
 };
 
 type QualityScore = {
@@ -478,6 +498,15 @@ export function CinematographerStudio() {
   const [customColor, setCustomColor] = useState("");
   const [customMood, setCustomMood] = useState("");
 
+  // Scene Sequence Mode
+  const [sequenceMode, setSequenceMode] = useState(false);
+  const [lockedWorld, setLockedWorld] = useState<LockedWorld | null>(null);
+  const [sequenceScenes, setSequenceScenes] = useState<SequenceScene[]>([]);
+  const [seqSceneType, setSeqSceneType] = useState("opening");
+  const [seqDesc, setSeqDesc] = useState("");
+  const [seqModel, setSeqModel] = useState("midjourney");
+  const [expandedSeqScene, setExpandedSeqScene] = useState<string | null>(null);
+
   useEffect(() => {
     try {
       const saved = localStorage.getItem(promptHistoryKey);
@@ -561,6 +590,82 @@ export function CinematographerStudio() {
     const updated = savedPrompts.filter((p) => p.id !== id);
     setSavedPrompts(updated);
     localStorage.setItem(promptHistoryKey, JSON.stringify(updated));
+  }
+
+  function handleLockWorld() {
+    if (!selectedDP) {
+      toast({ title: "No cinematographer selected", description: "Pick a DP before locking the world.", variant: "destructive" });
+      return;
+    }
+    setLockedWorld({ dp: selectedDP, genre, location, timeOfDay, aspectRatio, identity });
+    setSequenceScenes([]);
+    setSequenceMode(true);
+    toast({ title: "World locked", description: `${selectedDP.name}'s visual system is anchored. All scenes will inherit this world.` });
+  }
+
+  function handleUnlockWorld() {
+    setLockedWorld(null);
+    setSequenceMode(false);
+    setSequenceScenes([]);
+    toast({ title: "World unlocked", description: "Returned to single-scene mode." });
+  }
+
+  function handleAddSequenceScene() {
+    if (!lockedWorld) return;
+    const entry: SequenceScene = {
+      id: Date.now().toString(),
+      sceneType: seqSceneType,
+      description: seqDesc.trim(),
+    };
+    setSequenceScenes((prev) => [...prev, entry]);
+    setSeqDesc("");
+    toast({ title: `Scene ${sequenceScenes.length + 1} added`, description: SCENE_TYPES.find((s) => s.id === seqSceneType)?.label });
+  }
+
+  function handleDeleteSequenceScene(id: string) {
+    setSequenceScenes((prev) => prev.filter((s) => s.id !== id));
+    if (expandedSeqScene === id) setExpandedSeqScene(null);
+  }
+
+  function handleMoveScene(id: string, dir: "up" | "down") {
+    setSequenceScenes((prev) => {
+      const idx = prev.findIndex((s) => s.id === id);
+      if (idx === -1) return prev;
+      const next = [...prev];
+      const swap = dir === "up" ? idx - 1 : idx + 1;
+      if (swap < 0 || swap >= next.length) return prev;
+      [next[idx], next[swap]] = [next[swap], next[idx]];
+      return next;
+    });
+  }
+
+  function buildSeqPrompt(world: LockedWorld, scene: SequenceScene, model: string, index: number): string {
+    const sceneLabel = SCENE_TYPES.find((s) => s.id === scene.sceneType)?.label || scene.sceneType;
+    const continuityNote = `[SCENE ${String(index + 1).padStart(2, "0")} — VISUAL WORLD LOCKED: ${world.dp.name} / ${world.genre} / ${world.location} / ${world.timeOfDay}]`;
+    switch (model) {
+      case "midjourney": return continuityNote + "\n" + buildMidjourneyPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
+      case "nano": return buildNanoBananaPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity).replace("[CINEMATOGRAPHER STUDIO", continuityNote + "\n[CINEMATOGRAPHER STUDIO");
+      case "dalle": return continuityNote + "\n" + buildDALLEPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
+      case "sdxl": return continuityNote + "\n" + buildSDXLPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
+      case "runway": return buildRunwayPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity).replace("[RUNWAY", continuityNote + "\n[RUNWAY");
+      case "veo3": return buildVeo3Prompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity).replace("[GOOGLE", continuityNote + "\n[GOOGLE");
+      default: return "";
+    }
+  }
+
+  function handleExportSequence() {
+    if (!lockedWorld || sequenceScenes.length === 0) return;
+    const header = `═══════════════════════════════════════\nSCENE SEQUENCE — ${lockedWorld.dp.name.toUpperCase()}\nModel: ${seqModel.toUpperCase()} | Genre: ${lockedWorld.genre} | Location: ${lockedWorld.location}\n${lockedWorld.identity ? "Subject: " + lockedWorld.identity + "\n" : ""}═══════════════════════════════════════\n\n`;
+    const body = sequenceScenes.map((scene, i) => {
+      const sceneLabel = SCENE_TYPES.find((s) => s.id === scene.sceneType)?.label || scene.sceneType;
+      return `── SCENE ${String(i + 1).padStart(2, "0")}: ${sceneLabel} ──\n${buildSeqPrompt(lockedWorld, scene, seqModel, i)}`;
+    }).join("\n\n");
+    const full = header + body;
+    navigator.clipboard.writeText(full).then(() => {
+      setCopiedKey("seq-export");
+      setTimeout(() => setCopiedKey(null), 2000);
+      toast({ title: "Full sequence copied", description: `${sequenceScenes.length} scenes for ${seqModel.toUpperCase()} — paste wherever you need.` });
+    });
   }
 
   function handleRandomize() {
@@ -852,6 +957,168 @@ export function CinematographerStudio() {
               <div className="bg-black/30 border border-[#00ffcc]/10 p-6 text-center">
                 <Eye className="w-6 h-6 text-[#00ffcc]/20 mx-auto mb-2" />
                 <p className="text-[#00ffcc]/30 text-xs">Select a cinematographer to generate your scene prompt.</p>
+              </div>
+            )}
+          </div>
+
+          {/* Scene Sequence Mode */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                {sequenceMode ? <Lock className="w-3 h-3 text-[#ff00ff]" /> : <Unlock className="w-3 h-3 text-[#00ffcc]/40" />}
+                <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">SCENE SEQUENCE MODE</span>
+                {sequenceMode && (
+                  <span className="text-[8px] bg-[#ff00ff]/20 border border-[#ff00ff]/50 text-[#ff00ff] px-1.5 py-0.5">WORLD LOCKED</span>
+                )}
+              </div>
+              {!sequenceMode ? (
+                <button
+                  onClick={handleLockWorld}
+                  disabled={!selectedDP}
+                  className="flex items-center gap-1 px-3 py-1.5 border border-[#ff00ff]/50 bg-[#ff00ff]/10 hover:bg-[#ff00ff]/20 text-[#ff00ff] text-[9px] font-bold tracking-wider transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                  <Lock className="w-2.5 h-2.5" />LOCK WORLD &amp; START SEQUENCE
+                </button>
+              ) : (
+                <button
+                  onClick={handleUnlockWorld}
+                  className="flex items-center gap-1 px-2 py-1 border border-[#00ffcc]/20 hover:border-red-400 text-[#00ffcc]/40 hover:text-red-400 text-[9px] transition-all"
+                >
+                  <Unlock className="w-2.5 h-2.5" />UNLOCK &amp; RESET
+                </button>
+              )}
+            </div>
+
+            {!sequenceMode && (
+              <p className="text-[9px] text-[#00ffcc]/30 leading-relaxed">
+                Set up your DP, genre, location, and time of day — then lock the world. Every scene you add will share the same visual DNA. No drift between shots.
+              </p>
+            )}
+
+            {sequenceMode && lockedWorld && (
+              <div className="space-y-4">
+                {/* Locked World Summary */}
+                <div className="bg-[#ff00ff]/5 border border-[#ff00ff]/25 p-3">
+                  <p className="text-[9px] text-[#ff00ff]/60 mb-2 tracking-wider">ANCHORED WORLD</p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[9px]">
+                    {[
+                      ["DP", lockedWorld.dp.name],
+                      ["GENRE", lockedWorld.genre],
+                      ["LOCATION", lockedWorld.location],
+                      ["TIME", lockedWorld.timeOfDay],
+                      ["RATIO", lockedWorld.aspectRatio],
+                      ["SUBJECT", lockedWorld.identity || "—"],
+                    ].map(([k, v]) => (
+                      <div key={k} className="bg-black/40 border border-[#ff00ff]/15 px-2 py-1.5">
+                        <p className="text-[8px] text-[#ff00ff]/40">{k}</p>
+                        <p className="text-[#ff00ff]/80 font-bold truncate">{v}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Add a Scene */}
+                <div className="border border-[#00ffcc]/15 p-3 bg-black/30">
+                  <p className="text-[9px] text-[#00ffcc]/50 tracking-wider mb-2">ADD NEXT SCENE</p>
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-1 mb-2">
+                    {SCENE_TYPES.map((s) => (
+                      <button
+                        key={s.id}
+                        onClick={() => setSeqSceneType(s.id)}
+                        className={cn(
+                          "p-1.5 border text-left transition-all",
+                          seqSceneType === s.id ? "border-[#00ffcc] bg-[#00ffcc]/10" : "border-[#00ffcc]/15 hover:border-[#00ffcc]/40",
+                        )}
+                      >
+                        <p className={cn("text-[8px] font-bold leading-tight", seqSceneType === s.id ? "text-[#00ffcc]" : "text-[#00ffcc]/50")}>{s.label}</p>
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    value={seqDesc}
+                    onChange={(e) => setSeqDesc(e.target.value)}
+                    placeholder="Describe this scene moment (optional) — e.g. 'rain-soaked alley, detective lights a cigarette'"
+                    className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none focus:border-[#00ffcc]/60 placeholder:text-[#00ffcc]/20 mb-2"
+                  />
+                  <button
+                    onClick={handleAddSequenceScene}
+                    className="flex items-center gap-1 px-3 py-1.5 border border-[#00ffcc]/40 bg-[#00ffcc]/10 hover:bg-[#00ffcc]/20 text-[#00ffcc] text-[9px] font-bold tracking-wider transition-all"
+                  >
+                    <Plus className="w-2.5 h-2.5" />ADD SCENE {sequenceScenes.length + 1}
+                  </button>
+                </div>
+
+                {/* Scene List */}
+                {sequenceScenes.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-[9px] text-[#00ffcc]/50 tracking-wider">{sequenceScenes.length} SCENE{sequenceScenes.length > 1 ? "S" : ""} IN SEQUENCE</p>
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={seqModel}
+                          onChange={(e) => setSeqModel(e.target.value)}
+                          className="bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-[9px] px-2 py-1 outline-none"
+                        >
+                          {TABS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
+                        </select>
+                        <button
+                          onClick={handleExportSequence}
+                          className="flex items-center gap-1 px-2 py-1 border border-[#ff00ff]/40 bg-[#ff00ff]/10 hover:bg-[#ff00ff]/20 text-[#ff00ff] text-[9px] font-bold transition-all"
+                        >
+                          {copiedKey === "seq-export" ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
+                          COPY ALL
+                        </button>
+                      </div>
+                    </div>
+
+                    {sequenceScenes.map((scene, i) => {
+                      const sceneLabel = SCENE_TYPES.find((s) => s.id === scene.sceneType)?.label || scene.sceneType;
+                      const isExpanded = expandedSeqScene === scene.id;
+                      const seqPrompt = buildSeqPrompt(lockedWorld, scene, seqModel, i);
+                      return (
+                        <div key={scene.id} className="border border-[#00ffcc]/15 bg-black/30">
+                          <div className="flex items-center gap-2 px-3 py-2">
+                            <span className="text-[9px] text-[#ff00ff] font-bold w-8 flex-shrink-0">
+                              {String(i + 1).padStart(2, "0")}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[9px] text-[#00ffcc] font-bold">{sceneLabel}</p>
+                              {scene.description && <p className="text-[8px] text-[#00ffcc]/40 truncate">{scene.description}</p>}
+                            </div>
+                            <div className="flex items-center gap-1 flex-shrink-0">
+                              <button onClick={() => handleMoveScene(scene.id, "up")} disabled={i === 0} className="text-[#00ffcc]/30 hover:text-[#00ffcc] disabled:opacity-10 transition-all">
+                                <ChevronUp className="w-3 h-3" />
+                              </button>
+                              <button onClick={() => handleMoveScene(scene.id, "down")} disabled={i === sequenceScenes.length - 1} className="text-[#00ffcc]/30 hover:text-[#00ffcc] disabled:opacity-10 transition-all">
+                                <ChevronDown className="w-3 h-3" />
+                              </button>
+                              <button
+                                onClick={() => handleCopy("seq-" + scene.id, seqPrompt)}
+                                className="text-[#00ffcc]/30 hover:text-[#00ffcc] transition-all"
+                              >
+                                {copiedKey === "seq-" + scene.id ? <Check className="w-3 h-3 text-[#ff00ff]" /> : <Copy className="w-3 h-3" />}
+                              </button>
+                              <button
+                                onClick={() => setExpandedSeqScene(isExpanded ? null : scene.id)}
+                                className="text-[#00ffcc]/30 hover:text-[#00ffcc] transition-all"
+                              >
+                                {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                              </button>
+                              <button onClick={() => handleDeleteSequenceScene(scene.id)} className="text-[#00ffcc]/20 hover:text-red-400 transition-all">
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                          {isExpanded && (
+                            <pre className="border-t border-[#00ffcc]/10 px-3 py-2 text-[8px] text-[#00ffcc]/60 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto bg-black/40">
+                              {seqPrompt}
+                            </pre>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
           </div>
