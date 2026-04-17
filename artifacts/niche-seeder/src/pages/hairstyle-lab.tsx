@@ -5,12 +5,13 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 type Gender = "female" | "male";
+type Region = "Celebrity" | "Asian" | "American" | "European" | "Classic" | "Natural" | "Protective" | "Custom";
 
 type LibraryItem = {
   id: string;
   name: string;
   category: string;
-  region: "Celebrity" | "Asian" | "American" | "European" | "Classic" | "Natural" | "Protective";
+  region: Region;
   gender: Gender;
   lines: string[];
 };
@@ -37,7 +38,9 @@ type QualityScore = {
 };
 
 const promptHistoryKey = "hairstyle-lab-prompt-history";
+const customHairstylesKey = "hairstyle-lab-custom-hairstyles";
 const maxSavedPrompts = 12;
+const maxCustomHairstyles = 40;
 
 const hairstyles: LibraryItem[] = [
   { id: "female-amber-rose-buzz", name: "Amber Rose Buzz Cut", category: "Short", region: "Celebrity", gender: "female", lines: ["Ultra-low clipper cut, guard 0–1", "Clean scalp visibility with natural hairline", "Even matte finish across the head", "Minimal texture, sharp modern silhouette"] },
@@ -132,6 +135,40 @@ function loadSavedPrompts(): SavedPrompt[] {
 function storeSavedPrompts(prompts: SavedPrompt[]) {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(promptHistoryKey, JSON.stringify(prompts.slice(0, maxSavedPrompts)));
+}
+
+function isCustomHairstyle(item: unknown): item is LibraryItem {
+  if (!item || typeof item !== "object") return false;
+  const candidate = item as LibraryItem;
+  return (
+    typeof candidate.id === "string" &&
+    typeof candidate.name === "string" &&
+    typeof candidate.category === "string" &&
+    (candidate.gender === "female" || candidate.gender === "male") &&
+    Array.isArray(candidate.lines) &&
+    candidate.lines.every((line) => typeof line === "string")
+  );
+}
+
+function loadCustomHairstyles(): LibraryItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(customHairstylesKey);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(isCustomHairstyle)
+      .map((item) => ({ ...item, region: "Custom" as Region }))
+      .slice(0, maxCustomHairstyles);
+  } catch {
+    return [];
+  }
+}
+
+function storeCustomHairstyles(items: LibraryItem[]) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(customHairstylesKey, JSON.stringify(items.slice(0, maxCustomHairstyles)));
 }
 
 function block(title: string, item: Pick<LibraryItem, "name" | "lines">) {
@@ -398,8 +435,13 @@ export function HairstyleLab() {
   const [copied, setCopied] = useState(false);
   const [copiedModelId, setCopiedModelId] = useState<string | null>(null);
   const [savedPrompts, setSavedPrompts] = useState<SavedPrompt[]>(() => loadSavedPrompts());
+  const [customHairstyles, setCustomHairstyles] = useState<LibraryItem[]>(() => loadCustomHairstyles());
+  const [customName, setCustomName] = useState("");
+  const [customCategory, setCustomCategory] = useState("");
+  const [customDetails, setCustomDetails] = useState("");
 
-  const genderStyles = hairstyles.filter((item) => item.gender === gender);
+  const allHairstyles = [...hairstyles, ...customHairstyles];
+  const genderStyles = allHairstyles.filter((item) => item.gender === gender);
   const regionOptions = ["All", ...Array.from(new Set(genderStyles.map((item) => item.region)))];
   const filteredStyles = (regionFilter === "All" ? genderStyles : genderStyles.filter((item) => item.region === regionFilter))
     .filter((item) => matchesSearch(item, searchQuery));
@@ -417,11 +459,15 @@ export function HairstyleLab() {
     storeSavedPrompts(savedPrompts);
   }, [savedPrompts]);
 
+  useEffect(() => {
+    storeCustomHairstyles(customHairstyles);
+  }, [customHairstyles]);
+
   function switchGender(nextGender: Gender) {
     setGender(nextGender);
     setRegionFilter("All");
     setSearchQuery("");
-    setHairstyleId(hairstyles.find((item) => item.gender === nextGender)?.id ?? hairstyles[0].id);
+    setHairstyleId(allHairstyles.find((item) => item.gender === nextGender)?.id ?? hairstyles[0].id);
   }
 
   async function copyPrompt() {
@@ -455,11 +501,59 @@ export function HairstyleLab() {
     toast({ title: "Prompt saved locally", description: "Saved in this browser only. It does not use app storage." });
   }
 
+  function addCustomHairstyle() {
+    const name = customName.trim();
+    const category = customCategory.trim() || "Custom";
+    const detailLines = customDetails
+      .split(/\n|;/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .slice(0, 4);
+
+    if (!name || detailLines.length === 0) {
+      toast({ title: "Custom style needs details", description: "Add a name and at least one hairstyle detail." });
+      return;
+    }
+
+    const item: LibraryItem = {
+      id: `custom-${gender}-${Date.now()}`,
+      name,
+      category,
+      region: "Custom",
+      gender,
+      lines: detailLines.length >= 3
+        ? detailLines
+        : [
+            ...detailLines,
+            "Natural realistic hairline integration",
+            "Believable strand direction and texture under portrait lighting",
+          ].slice(0, 4),
+    };
+
+    setCustomHairstyles((current) => [item, ...current].slice(0, maxCustomHairstyles));
+    setHairstyleId(item.id);
+    setRegionFilter("Custom");
+    setSearchQuery("");
+    setCustomName("");
+    setCustomCategory("");
+    setCustomDetails("");
+    toast({ title: "Custom hairstyle saved locally", description: "It is stored in this browser only, not app storage." });
+  }
+
+  function removeCustomHairstyle(id: string) {
+    setCustomHairstyles((current) => current.filter((item) => item.id !== id));
+    if (hairstyleId === id) {
+      const fallback = hairstyles.find((item) => item.gender === gender) ?? hairstyles[0];
+      setHairstyleId(fallback.id);
+      setRegionFilter("All");
+    }
+  }
+
   function restorePrompt(entry: SavedPrompt) {
     const nextGender = entry.gender ?? (entry.hairstyleId.startsWith("male-") ? "male" : "female");
     setGender(nextGender);
     setRegionFilter("All");
-    setHairstyleId(hairstyles.some((item) => item.id === entry.hairstyleId) ? entry.hairstyleId : hairstyles.find((item) => item.gender === nextGender)?.id ?? hairstyles[0].id);
+    setHairstyleId(allHairstyles.some((item) => item.id === entry.hairstyleId) ? entry.hairstyleId : allHairstyles.find((item) => item.gender === nextGender)?.id ?? hairstyles[0].id);
     setColorId(colors.some((item) => item.id === entry.colorId) ? entry.colorId : colors[0].id);
     setStyleTypeId(styleTypes.some((item) => item.id === entry.styleTypeId) ? entry.styleTypeId : styleTypes[0].id);
     setLightingTypeId(lightingTypes.some((item) => item.id === entry.lightingTypeId) ? entry.lightingTypeId : lightingTypes[0].id);
@@ -547,6 +641,75 @@ export function HairstyleLab() {
             <p className="text-[9px] text-muted-foreground">
               Showing {filteredStyles.length} of {genderStyles.length} {gender === "female" ? "female" : "male"} styles.
             </p>
+          </section>
+
+          <section className="border border-border bg-card p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Custom Hairstyle</h2>
+                <p className="text-[9px] text-muted-foreground mt-1">Stored in this browser only, capped at {maxCustomHairstyles} custom styles.</p>
+              </div>
+              <span className="text-[8px] border border-primary/30 px-1.5 py-0.5 text-primary uppercase tracking-wider">Local only</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                value={customName}
+                onChange={(event) => setCustomName(event.target.value)}
+                placeholder="Style name, e.g. Soft Mullet Bob"
+                className="w-full bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary"
+              />
+              <input
+                value={customCategory}
+                onChange={(event) => setCustomCategory(event.target.value)}
+                placeholder="Category, e.g. Bob, Fade, Locs"
+                className="w-full bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary"
+              />
+            </div>
+            <textarea
+              value={customDetails}
+              onChange={(event) => setCustomDetails(event.target.value)}
+              placeholder="Add hairstyle details, one per line: length, shape, parting, texture, finish..."
+              rows={4}
+              className="w-full bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary resize-none"
+            />
+            <button
+              type="button"
+              onClick={addCustomHairstyle}
+              className="w-full border border-primary/40 py-2 text-[10px] uppercase tracking-widest text-primary hover:bg-primary/10 transition-colors flex items-center justify-center gap-2"
+            >
+              <Save className="w-3 h-3" />
+              Add To {gender === "female" ? "Female" : "Male"} Lab
+            </button>
+            {customHairstyles.filter((item) => item.gender === gender).length > 0 && (
+              <div className="space-y-2 pt-2 border-t border-border/60">
+                <div className="text-[10px] uppercase tracking-widest text-primary font-bold">Your Custom Styles</div>
+                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                  {customHairstyles.filter((item) => item.gender === gender).map((item) => (
+                    <div key={item.id} className="border border-border bg-background/40 p-2.5 flex items-start gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setHairstyleId(item.id);
+                          setRegionFilter("Custom");
+                        }}
+                        className="flex-1 text-left"
+                      >
+                        <div className="text-[10px] font-bold text-foreground">{item.name}</div>
+                        <div className="text-[8px] text-muted-foreground mt-0.5">{item.category} · {item.lines[0]}</div>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeCustomHairstyle(item.id)}
+                        className="border border-destructive/30 text-destructive hover:bg-destructive/10 px-2 py-1.5 transition-colors"
+                        aria-label="Remove custom hairstyle"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
 
           <SelectionGrid title={`${gender === "female" ? "Female" : "Male"} Hairstyles`} items={filteredStyles} selectedId={selectedHairstyle.id} onSelect={setHairstyleId} />
