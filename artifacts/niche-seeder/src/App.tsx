@@ -20,6 +20,7 @@ import { PhantomPassport } from "@/pages/phantom-passport";
 import { HairstyleLab } from "@/pages/hairstyle-lab";
 import { TattooStudio } from "@/pages/tattoo-studio";
 import { LyricVision } from "@/pages/lyric-vision";
+import { CinematographerStudio } from "@/pages/cinematographer-studio";
 import { DirectorLab } from "@/pages/director-lab";
 import { StoryBible } from "@/pages/story-bible";
 import { DramaEngine } from "@/pages/drama-engine";
@@ -136,6 +137,7 @@ function Router() {
       <Route path="/hairstyle-lab" component={() => <ProtectedRoute component={HairstyleLab} />} />
       <Route path="/tattoo-studio" component={() => <ProtectedRoute component={TattooStudio} />} />
       <Route path="/lyric-vision" component={() => <ProtectedRoute component={LyricVision} />} />
+      <Route path="/cinematographer-studio" component={() => <ProtectedRoute component={CinematographerStudio} />} />
       <Route path="/director-lab" component={() => <ProtectedRoute component={DirectorLab} />} />
       <Route path="/story-bible" component={() => <ProtectedRoute component={StoryBible} />} />
       <Route path="/drama-engine" component={() => <ProtectedRoute component={DramaEngine} />} />
@@ -197,6 +199,7 @@ function RouterWithoutClerk() {
       <Route path="/hairstyle-lab" component={() => <Layout><HairstyleLab /></Layout>} />
       <Route path="/tattoo-studio" component={() => <Layout><TattooStudio /></Layout>} />
       <Route path="/lyric-vision" component={() => <Layout><LyricVision /></Layout>} />
+      <Route path="/cinematographer-studio" component={() => <Layout><CinematographerStudio /></Layout>} />
       <Route path="/director-lab" component={() => <Layout><DirectorLab /></Layout>} />
       <Route path="/story-bible" component={() => <Layout><StoryBible /></Layout>} />
       <Route path="/drama-engine" component={() => <Layout><DramaEngine /></Layout>} />

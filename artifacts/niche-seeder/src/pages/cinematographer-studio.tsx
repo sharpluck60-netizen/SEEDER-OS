@@ -1,0 +1,989 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  Check,
+  Clock,
+  Copy,
+  Eye,
+  Film,
+  Save,
+  Search,
+  Shuffle,
+  Trash2,
+  Wand2,
+} from "lucide-react";
+
+import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
+
+type DP = {
+  id: string;
+  name: string;
+  era: string;
+  nationality: string;
+  iconicFilms: string[];
+  lensSignature: string;
+  lightingPhilosophy: string;
+  colorSignature: string;
+  movementStyle: string;
+  compositionalRules: string[];
+  keyTechniques: string[];
+  moodWords: string[];
+};
+
+type SavedPrompt = {
+  id: string;
+  dpId: string;
+  scene: string;
+  genre: string;
+  model: string;
+  label: string;
+  createdAt: string;
+  prompt: string;
+};
+
+type QualityScore = {
+  score: number;
+  label: string;
+  tone: "good" | "warn" | "risk";
+  notes: string[];
+};
+
+const promptHistoryKey = "cinematographer-studio-history";
+const customDPsKey = "cinematographer-studio-custom-dps";
+const maxSavedPrompts = 12;
+const maxCustomDPs = 15;
+
+const DPS: DP[] = [
+  {
+    id: "deakins",
+    name: "Roger Deakins",
+    era: "1990s–present",
+    nationality: "British",
+    iconicFilms: ["Blade Runner 2049", "1917", "Skyfall", "No Country for Old Men", "The Shawshank Redemption"],
+    lensSignature: "65mm large format, Panavision Ultra Vista anamorphic, minimal zoom — prime lenses only",
+    lightingPhilosophy: "Motivated natural light sources. No artificial fill. Practical lights motivated by the scene itself. Single dominant key source.",
+    colorSignature: "Warm amber interiors vs cold blue-grey exteriors. Teal and orange restrained. Muted desaturated shadows with glowing highlights.",
+    movementStyle: "Deliberate, purposeful camera movement. Long takes. Slow creeping dolly moves. Camera earns its motion.",
+    compositionalRules: [
+      "Horizon rule — horizon placed with extreme precision",
+      "Wide establishing then slow compression into subject",
+      "Negative space used as emotional weight",
+      "Practical light sources always visible in frame",
+    ],
+    keyTechniques: ["Light from one source only", "Deep focus with shallow highlight fall-off", "Day-for-night realism", "Silhouette against textured sky"],
+    moodWords: ["Austere", "Luminous", "Contemplative", "Desolate beauty", "Restrained grandeur"],
+  },
+  {
+    id: "lubezki",
+    name: "Emmanuel Lubezki",
+    era: "1990s–present",
+    nationality: "Mexican",
+    iconicFilms: ["The Revenant", "Gravity", "Children of Men", "The Tree of Life", "Birdman"],
+    lensSignature: "Ultra-wide angle (14–21mm), Zeiss Master Primes, 1.33x squeeze — fish-eye intimacy",
+    lightingPhilosophy: "Natural light only. No artificial lighting whatsoever on The Revenant and Tree of Life. Chase the sun. Magic hour is a philosophy, not a technique.",
+    colorSignature: "Golden hour warmth against deep shadow. No color correction — raw earth tones. Organic imperfect light shifts.",
+    movementStyle: "Unbroken circular camera motion. Characters orbit the camera. 12-minute single takes. Camera breathes with subjects.",
+    compositionalRules: [
+      "Subject at edge of frame, not center",
+      "Ground level — camera always below eye line",
+      "Sky always present — earth and heaven in same frame",
+      "Lens flares accepted, never corrected",
+    ],
+    keyTechniques: ["Magic hour only", "Handheld breathing camera", "360-degree choreography", "Breaking the 180-degree rule intentionally"],
+    moodWords: ["Immersive", "Visceral", "Cosmic", "Raw survival", "Transcendent"],
+  },
+  {
+    id: "willis",
+    name: "Gordon Willis",
+    era: "1970s–1990s",
+    nationality: "American",
+    iconicFilms: ["The Godfather", "The Godfather Part II", "Manhattan", "Annie Hall", "Klute"],
+    lensSignature: "Cooke S4 lenses, slow stocks pushed to grain, Panavision — never modernised his kit",
+    lightingPhilosophy: "Deliberate underexposure. Eyes in shadow — faces half-lit or completely dark. Ceiling light sources. The Prince of Darkness refused to light anyone's eyes.",
+    colorSignature: "Deep amber-brown interior warmth against near-black shadow. High contrast. No mid-tones. Rich mahogany and darkness.",
+    movementStyle: "Absolutely still camera. No movement unless absolutely necessary. Locked-off compositions of pure geometry.",
+    compositionalRules: [
+      "Top-light only — no eye lights",
+      "Symmetrical architectural framing",
+      "Characters placed dead-center or extreme edge",
+      "Extreme underexposure — shadows are never filled",
+    ],
+    keyTechniques: ["Extreme top-lighting", "T-stop pushed to the limit", "One-source lighting", "Faces in silhouette as power statement"],
+    moodWords: ["Shadowy authority", "Operatic darkness", "Masculine weight", "Moral ambiguity", "Power"],
+  },
+  {
+    id: "hall",
+    name: "Conrad L. Hall",
+    era: "1960s–2000s",
+    nationality: "American",
+    iconicFilms: ["American Beauty", "Road to Perdition", "Butch Cassidy and the Sundance Kid", "In Cold Blood"],
+    lensSignature: "Anamorphic widescreen, long lenses 85–135mm for compression, vintage Panavision glass",
+    lightingPhilosophy: "Light as emotional language. Lens flare used deliberately as joy or pain. Diffused beauty through silk. Backlit subjects at golden hour.",
+    colorSignature: "Warm amber beauty shots. Rose petals and suburban surrealism. Desaturated flashbacks. Poetic color.",
+    movementStyle: "Graceful floating camera. Crane shots used as punctuation. Slow zooms as revelation.",
+    compositionalRules: [
+      "Subject always backlit for emotional glow",
+      "Lens flare used as narrative moment",
+      "Beauty frame — even ugliness made beautiful",
+      "Slow reveal from extreme close-up to wide",
+    ],
+    keyTechniques: ["Deliberate lens flare", "Diffusion filters on close-ups", "Backlight as emotional truth", "High-contrast beauty lighting"],
+    moodWords: ["Poetic melancholy", "Suburban surrealism", "Warm nostalgia", "Tragic beauty", "Luminous grief"],
+  },
+  {
+    id: "doyle",
+    name: "Christopher Doyle",
+    era: "1990s–2010s",
+    nationality: "Australian (Hong Kong-based)",
+    iconicFilms: ["In the Mood for Love", "Hero", "Chungking Express", "Happy Together", "2046"],
+    lensSignature: "Handheld 16mm and Super 35, extreme telephoto compression, wide-angle distortion — mixed formats deliberately",
+    lightingPhilosophy: "Neon-soaked available light. Practical street lights and neon signs. Never correct the color — let it bleed. Rain always welcome.",
+    colorSignature: "Saturated crimson, emerald, gold — Asian urban palette. Neon reflection on wet pavement. Deep shadow with jewel-tone pops of color.",
+    movementStyle: "Frenetic handheld. Frame breaking deliberately. Slow motion as longing. Speed ramping within scenes.",
+    compositionalRules: [
+      "Extreme close-ups of textures — fabric, skin, food",
+      "Mirror reflections as narrative doubling",
+      "Negative space in crowd scenes",
+      "Subject in background, object in foreground",
+    ],
+    keyTechniques: ["Step printing for slow motion", "Neon color bleed", "Handheld urban intimacy", "Anamorphic squeeze on wide shots"],
+    moodWords: ["Longing", "Urban isolation", "Saturated desire", "Temporal dislocation", "Sensory overload"],
+  },
+  {
+    id: "kaminski",
+    name: "Janusz Kaminski",
+    era: "1990s–present",
+    nationality: "Polish-American",
+    iconicFilms: ["Schindler's List", "Saving Private Ryan", "Lincoln", "Munich", "The Fabelmans"],
+    lensSignature: "Anamorphic Panavision, extreme high-speed film stocks for grain, bleach bypass processing",
+    lightingPhilosophy: "Bleach bypass desaturation. Overexposed windows — burning white light. Documentary handheld war reality. Light as trauma.",
+    colorSignature: "Desaturated near-monochrome with single color accent (the red coat). Cold grey-blue. Ash and smoke palette.",
+    movementStyle: "Crash-zoom, whip pan, handheld war urgency. Camera violence mirrors subject violence.",
+    compositionalRules: [
+      "Window overexposure as hope or escape",
+      "Handheld chaos for action",
+      "Selective colour isolation",
+      "Ground-level survival perspective",
+    ],
+    keyTechniques: ["Bleach bypass desaturation", "Overexposed practical windows", "High-speed film grain", "Rack focus during chaos"],
+    moodWords: ["Documentary realism", "Historical weight", "Moral horror", "Survival", "Witness"],
+  },
+  {
+    id: "storaro",
+    name: "Vittorio Storaro",
+    era: "1970s–2010s",
+    nationality: "Italian",
+    iconicFilms: ["Apocalypse Now", "The Conformist", "Reds", "Last Tango in Paris", "Dick Tracy"],
+    lensSignature: "Panavision and Technicolor-era lenses, strong colour gels, 1.85:1 and 2.35:1 compositions",
+    lightingPhilosophy: "Color as psychological and emotional narrative. Warm amber = life, power, passion. Cold blue = repression, death, alienation. Light is the story.",
+    colorSignature: "Rich amber against deep blue. Burgundy and olive war palette. Primary color statements in Dick Tracy. Painterly Italian master references.",
+    movementStyle: "Slow majestic crane and dolly. Camera reveals information. Architectural symmetry broken by character movement.",
+    compositionalRules: [
+      "Color temperature tells the emotional story",
+      "Architectural geometry as political statement",
+      "Warm/cool split within single frame",
+      "Silhouette against colored light source",
+    ],
+    keyTechniques: ["Coloured gel lighting", "Warm/cool contrast within one scene", "Painterly composition from Renaissance masters", "Motivated color psychology"],
+    moodWords: ["Operatic", "Painterly", "Political darkness", "Sensual", "Mythological"],
+  },
+  {
+    id: "pfister",
+    name: "Wally Pfister",
+    era: "2000s–2010s",
+    nationality: "American",
+    iconicFilms: ["The Dark Knight", "Inception", "Batman Begins", "Memento", "The Prestige"],
+    lensSignature: "IMAX 65mm and 15-perf film, Panavision anamorphic, practical location shooting at massive scale",
+    lightingPhilosophy: "Practical-light maximalist. LED city lights, vehicular lights, explosion practical light. Never fake what you can achieve practically.",
+    colorSignature: "Blue-tinted steel grey for urban chaos. Warm amber interiors as humanity. Desaturated night action. Steel, glass, concrete palette.",
+    movementStyle: "Massive IMAX frames locked off. Helicopter aerial establishing shots. Handheld for psychological breakdown. Scale overwhelms subject.",
+    compositionalRules: [
+      "IMAX scale — always fill the frame with information",
+      "City as character — architecture dominates",
+      "Low angle hero shots against sky",
+      "Reflection in glass and water surfaces",
+    ],
+    keyTechniques: ["IMAX practical grain", "City-scale practical lighting", "Aerial establishing", "Steel-blue colour grading"],
+    moodWords: ["Urban grandeur", "Psychological pressure", "Industrial scale", "Controlled chaos", "Modern myth"],
+  },
+  {
+    id: "young",
+    name: "Bradford Young",
+    era: "2010s–present",
+    nationality: "American",
+    iconicFilms: ["Arrival", "Selma", "A Most Violent Year", "Ain't Them Bodies Saints", "Solo: A Star Wars Story"],
+    lensSignature: "Super 16 and 35mm film, 50mm T1.3 wide open, vintage Cooke lenses — always shooting wide open",
+    lightingPhilosophy: "Underexposed, intimate, close. Light that reveals only what needs revealing. Darkness as safety and dignity. Anti-spectacle photography.",
+    colorSignature: "Desaturated warm amber and cool shadow. Earthen deep skin tones rendered with absolute dignity. No colour correction that bleaches melanin.",
+    movementStyle: "Still with subtle breathing. Handheld restraint. Camera waits — subjects come to it.",
+    compositionalRules: [
+      "Face in deep shadow — dignity through restraint",
+      "Subject fills nearly entire frame — no negative space",
+      "Available light only — windows, candles, street",
+      "Skin tone as compositional anchor",
+    ],
+    keyTechniques: ["Extreme underexposure as choice", "Wide open aperture intimacy", "Film grain as texture", "Skin tone primacy"],
+    moodWords: ["Intimate dignity", "Cultural specificity", "Quiet power", "Understated grief", "Presence"],
+  },
+  {
+    id: "almendros",
+    name: "Néstor Almendros",
+    era: "1960s–1980s",
+    nationality: "Spanish-Cuban",
+    iconicFilms: ["Days of Heaven", "Sophie's Choice", "The Blue Lagoon", "My Night at Maud's", "Kramer vs. Kramer"],
+    lensSignature: "Cooke Speed Panchros, natural light wide-angle, 1970s soft anamorphic — no modern optics",
+    lightingPhilosophy: "Magic hour is the only hour. Days of Heaven shot almost entirely in the 23 minutes of dusk light. Nature is the gaffer.",
+    colorSignature: "Impressionist golden-orange glow. Silhouettes against painted sky. Wheat field amber. Summer heat haze.",
+    movementStyle: "Stationary camera watching. Tableau compositions. Camera as painting frame. Subjects move through still image.",
+    compositionalRules: [
+      "Always shooting into the light source",
+      "Silhouette against sky as primary image",
+      "Horizon as compositional anchor",
+      "Time of day IS the shot",
+    ],
+    keyTechniques: ["Magic hour shooting only", "Practical natural diffusion", "Silhouette portrait", "Impressionist landscape composition"],
+    moodWords: ["Pastoral transcendence", "Lost paradise", "Impressionist beauty", "Harvest melancholy", "Timeless"],
+  },
+  {
+    id: "zsigmond",
+    name: "Vilmos Zsigmond",
+    era: "1970s–2000s",
+    nationality: "Hungarian-American",
+    iconicFilms: ["McCabe & Mrs. Miller", "The Deer Hunter", "Close Encounters of the Third Kind", "Heaven's Gate", "The Long Goodbye"],
+    lensSignature: "Panavision anamorphic, pre-flashing technique, slow film stocks deliberately pushed",
+    lightingPhilosophy: "Pre-flashing film to bring up shadow detail while maintaining highlight control. Fog and haze as atmospheric truth. Snow as light source.",
+    colorSignature: "Desaturated frontier palette. Fog-diffused earth tones. Steel-grey winter light. Pre-flashed muted contrast.",
+    movementStyle: "Slow zoom as creeping dread. Handheld frontier urgency. Camera inside action rather than observing.",
+    compositionalRules: [
+      "Fog and haze as compositional element",
+      "Winter sky as white key light",
+      "Long lens compression of landscape",
+      "Environmental immersion over subject isolation",
+    ],
+    keyTechniques: ["Pre-flashing technique", "Fog machine atmosphere", "Anamorphic scope compression", "Desaturation through processing"],
+    moodWords: ["Frontier melancholy", "American myth", "Atmospheric dread", "Working-class realism", "Epic loneliness"],
+  },
+  {
+    id: "lubezki2",
+    name: "Dariusz Wolski",
+    era: "1990s–present",
+    nationality: "Polish-American",
+    iconicFilms: ["The Martian", "Prometheus", "Alien: Covenant", "Pirates of the Caribbean", "The Counselor"],
+    lensSignature: "Panavision 65mm and anamorphic, Phantom Flex for high-speed, ALEXA large format",
+    lightingPhilosophy: "Scale and environment as light source. Vast landscapes with single motivated source. Technology and nature as opposing forces of light.",
+    colorSignature: "High-key clean sci-fi environments against warm dusty planetary surfaces. Orange vs teal with conviction. Clean whites and deep shadow.",
+    movementStyle: "Majestic wide establishing pull-backs. Drone aerial into human scale. Slow deliberate reveals of scale.",
+    compositionalRules: [
+      "Human figure dwarfed by environment",
+      "Clean geometric interior vs chaotic exterior",
+      "Warm horizon against cold sky",
+      "Scale established before intimacy",
+    ],
+    keyTechniques: ["Large format wide angle", "Environmental scale lighting", "High-speed phantom sequences", "Orange-teal contrast"],
+    moodWords: ["Monumental", "Scientific wonder", "Hostile beauty", "Survival scale", "Technological sublime"],
+  },
+];
+
+const SCENE_TYPES = [
+  { id: "opening", label: "OPENING SHOT", desc: "World introduction" },
+  { id: "establishing", label: "ESTABLISHING", desc: "Location anchor" },
+  { id: "confrontation", label: "CONFRONTATION", desc: "Dramatic peak" },
+  { id: "reveal", label: "CHARACTER REVEAL", desc: "First appearance" },
+  { id: "dialogue", label: "INTIMATE DIALOGUE", desc: "Two-person scene" },
+  { id: "monologue", label: "MONOLOGUE", desc: "Solo performance" },
+  { id: "action", label: "ACTION / CHASE", desc: "Kinetic sequence" },
+  { id: "death", label: "DEATH / TRAGEDY", desc: "Loss and grief" },
+  { id: "triumph", label: "TRIUMPH", desc: "Victory moment" },
+  { id: "dream", label: "DREAM / MEMORY", desc: "Interior world" },
+];
+
+const GENRES = [
+  "Crime / Noir", "Drama", "Western", "Thriller", "Sci-Fi",
+  "Romance", "Horror", "War", "Fantasy", "Biography",
+];
+
+const TIME_OF_DAY = [
+  "Magic hour (dusk)", "Golden hour (dawn)", "Midday harsh sun",
+  "Overcast flat light", "Deep night", "Blue hour pre-dawn",
+  "Interior — artificial", "Storm light",
+];
+
+const LOCATIONS = [
+  "Urban cityscape", "Rural / countryside", "Interior room",
+  "Wilderness / nature", "Industrial space", "Historic architecture",
+  "Desert / barren", "Coastal / ocean", "Snow / winter", "Underground",
+];
+
+const ASPECT_RATIOS = ["2.39:1 Scope", "1.85:1 Flat", "1.33:1 Academy", "16:9 HD", "IMAX 1.43:1", "4:3 Square"];
+
+function buildQualityScore(
+  dp: DP | null,
+  scene: string,
+  genre: string,
+  location: string,
+  timeOfDay: string,
+  sceneDesc: string,
+): QualityScore {
+  let score = 0;
+  const notes: string[] = [];
+
+  if (dp) {
+    score += 30;
+    notes.push(`${dp.name}'s visual DNA active — ${dp.moodWords[0]}, ${dp.moodWords[1]}.`);
+  }
+  if (scene) { score += 20; }
+  if (genre) { score += 15; }
+  if (location) { score += 10; }
+  if (timeOfDay) { score += 10; }
+
+  const descLen = sceneDesc.trim().length;
+  if (descLen >= 30) { score += 15; notes.push("Scene description adds strong specificity."); }
+  else if (descLen >= 10) { score += 7; notes.push("Add more scene detail for richer prompts."); }
+  else if (descLen > 0) { score += 3; }
+
+  if (!dp) notes.push("Select a cinematographer to activate their visual system.");
+  if (!scene) notes.push("Choose a scene type to anchor the dramatic context.");
+
+  score = Math.max(0, Math.min(100, score));
+
+  let label = "INCOMPLETE";
+  let tone: "good" | "warn" | "risk" = "risk";
+  if (score >= 90) { label = "MASTERWORK"; tone = "good"; }
+  else if (score >= 75) { label = "STRONG"; tone = "good"; }
+  else if (score >= 55) { label = "DEVELOPING"; tone = "warn"; }
+  else if (score >= 30) { label = "PARTIAL"; tone = "warn"; }
+
+  return { score, label, tone, notes };
+}
+
+function buildMidjourneyPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+  const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
+  const idBlock = identity.trim() ? `[SUBJECT: ${identity.trim()} — preserve identity exactly] ` : "";
+  const desc = sceneDesc.trim() ? `Scene: ${sceneDesc.trim()}. ` : "";
+  return `${idBlock}${dp.moodWords.join(", ")} cinematic still, ${sceneLabel.toLowerCase()} shot, ` +
+    `${genre} film, ${location}, ${timeOfDay}, ` +
+    `${dp.lensSignature}, ` +
+    `cinematography by ${dp.name} — ${dp.lightingPhilosophy.split(".")[0]}, ` +
+    `${dp.colorSignature.split(".")[0]}, ` +
+    `${dp.compositionalRules[0]}, ${dp.compositionalRules[1]}, ` +
+    `${dp.keyTechniques.slice(0, 3).join(", ")}, ` +
+    `${desc}` +
+    `shot on film, ultra-detailed, ${ar} aspect ratio --ar ${ar.split(":")[0].replace(".", "")}:${ar.split(":")[1]?.split(" ")[0] || "1"} --v 6.1 --style raw --q 2`;
+}
+
+function buildNanoBananaPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+  const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
+  const idBlock = identity.trim() ? `[SUBJECT IDENTITY: ${identity.trim()} — exact preservation required] ` : "";
+  const desc = sceneDesc.trim() ? `\nSCENE DESCRIPTION: ${sceneDesc.trim()}` : "";
+  return `${idBlock}[CINEMATOGRAPHER STUDIO — ${dp.name.toUpperCase()}]\n` +
+    `SCENE TYPE: ${sceneLabel}\nGENRE: ${genre}\nLOCATION: ${location}\nTIME: ${timeOfDay}\n` +
+    `ASPECT RATIO: ${ar}${desc}\n\n` +
+    `VISUAL SYSTEM — ${dp.name}:\n` +
+    `Lens: ${dp.lensSignature}\n` +
+    `Lighting: ${dp.lightingPhilosophy}\n` +
+    `Color: ${dp.colorSignature}\n` +
+    `Movement: ${dp.movementStyle}\n\n` +
+    `COMPOSITIONAL RULES:\n${dp.compositionalRules.map((r) => `· ${r}`).join("\n")}\n\n` +
+    `KEY TECHNIQUES: ${dp.keyTechniques.join(", ")}\n` +
+    `MOOD: ${dp.moodWords.join(", ")}\n` +
+    `ICONIC REFERENCES: ${dp.iconicFilms.slice(0, 3).join(", ")}\n\n` +
+    `[OUTPUT: Cinematic still frame. Film grain. ${dp.era} visual aesthetic. No digital feel.]`;
+}
+
+function buildDALLEPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+  const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
+  const idBlock = identity.trim() ? `The subject is ${identity.trim()}. Preserve their appearance exactly. ` : "";
+  const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
+  return `A ${dp.moodWords[0].toLowerCase()}, ${dp.moodWords[1].toLowerCase()} cinematic film still. ` +
+    `${sceneLabel} from a ${genre.toLowerCase()} film. ${desc}` +
+    `${idBlock}` +
+    `Location: ${location}. Time: ${timeOfDay}. ` +
+    `Shot in the style of cinematographer ${dp.name} — known for ${dp.lightingPhilosophy.split(".")[0].toLowerCase()}, ` +
+    `${dp.colorSignature.split(".")[0].toLowerCase()}. ` +
+    `${dp.compositionalRules[0]}. ${dp.keyTechniques[0]}. ` +
+    `Referencing visual style of: ${dp.iconicFilms.slice(0, 2).join(", ")}. ` +
+    `${ar} aspect ratio. Photographic quality. Shot on film.`;
+}
+
+function buildSDXLPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+  const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
+  const idBlock = identity.trim() ? `${identity.trim()}, ` : "";
+  const desc = sceneDesc.trim() ? `${sceneDesc.trim()}, ` : "";
+  return `${idBlock}${desc}${dp.moodWords.join(", ")}, ${sceneLabel.toLowerCase()}, ` +
+    `${genre.toLowerCase()} film, ${location}, ${timeOfDay}, ` +
+    `cinematography ${dp.name} style, ${dp.keyTechniques.join(", ")}, ` +
+    `${dp.colorSignature.split(".")[0]}, ${dp.lensSignature.split(",")[0]}, ` +
+    `${dp.iconicFilms[0]} visual style, film grain, anamorphic, ` +
+    `masterpiece, ultra-detailed, cinematic, 8k, sharp focus\n\n` +
+    `NEGATIVE: digital look, sharp HDR, oversaturated, plastic skin, video, TV, watermark, text, logo`;
+}
+
+function buildRunwayPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+  const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
+  const idBlock = identity.trim() ? `[SUBJECT: ${identity.trim()} — identity fixed throughout clip]\n` : "";
+  const desc = sceneDesc.trim() ? `SCENE: ${sceneDesc.trim()}\n` : "";
+  return `[RUNWAY GEN-3 — CINEMATOGRAPHER STUDIO]\n` +
+    `${idBlock}${desc}` +
+    `SCENE TYPE: ${sceneLabel} — ${genre} film\n` +
+    `LOCATION: ${location}\nTIME: ${timeOfDay}\n` +
+    `CAMERA: ${dp.movementStyle.split(".")[0]}\n` +
+    `LENS: ${dp.lensSignature.split(",")[0]}\n` +
+    `LIGHTING: ${dp.lightingPhilosophy.split(".")[0]}\n` +
+    `COLOR: ${dp.colorSignature.split(".")[0]}\n` +
+    `MOOD: ${dp.moodWords.join(", ")}\n` +
+    `VISUAL REFERENCES: ${dp.iconicFilms.slice(0, 3).join(", ")}\n` +
+    `DURATION: 6–8 seconds. ${ar}. 24fps film look. No text overlays.`;
+}
+
+function buildVeo3Prompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+  const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
+  const idBlock = identity.trim() ? `The subject is ${identity.trim()} — their appearance must remain exactly consistent throughout the clip. ` : "";
+  const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
+  return `[GOOGLE VEO 3 — CINEMATOGRAPHER STUDIO]\n\n` +
+    `Generate an 8-second cinematic film clip — a ${sceneLabel.toLowerCase()} from a ${genre.toLowerCase()} film.\n\n` +
+    `${idBlock}${desc}` +
+    `VISUAL DIRECTION:\n` +
+    `Shot in the visual style of ${dp.name} (${dp.nationality}, known for ${dp.iconicFilms.slice(0, 2).join(", ")}). ` +
+    `${dp.lightingPhilosophy} ${dp.colorSignature} ` +
+    `${dp.movementStyle}\n\n` +
+    `TECHNICAL SPECS:\nLens: ${dp.lensSignature.split(",")[0]}. Location: ${location}. Time of day: ${timeOfDay}. ` +
+    `Compositional approach: ${dp.compositionalRules[0]}. ${dp.compositionalRules[1]}.\n\n` +
+    `AUDIO DIRECTION (Veo 3 native):\n` +
+    `Ambient sound design appropriate for ${genre.toLowerCase()} — ` +
+    `${location} environmental sound, no music, ${dp.moodWords[0].toLowerCase()} sonic atmosphere. Subtle and cinematic.\n\n` +
+    `OUTPUT: ${ar}, 24fps, film grain, analog aesthetic. No text. No watermarks. Feature-film quality.`;
+}
+
+export function CinematographerStudio() {
+  const { toast } = useToast();
+
+  const [selectedDP, setSelectedDP] = useState<DP | null>(null);
+  const [sceneType, setSceneType] = useState("opening");
+  const [genre, setGenre] = useState("Drama");
+  const [location, setLocation] = useState("Urban cityscape");
+  const [timeOfDay, setTimeOfDay] = useState("Magic hour (dusk)");
+  const [aspectRatio, setAspectRatio] = useState("2.39:1 Scope");
+  const [sceneDesc, setSceneDesc] = useState("");
+  const [identity, setIdentity] = useState("");
+  const [activeTab, setActiveTab] = useState("midjourney");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [savedPrompts, setSavedPrompts] = useState<SavedPrompt[]>([]);
+  const [customDPs, setCustomDPs] = useState<DP[]>([]);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [showCustomForm, setShowCustomForm] = useState(false);
+  const [customName, setCustomName] = useState("");
+  const [customEra, setCustomEra] = useState("");
+  const [customFilms, setCustomFilms] = useState("");
+  const [customLight, setCustomLight] = useState("");
+  const [customColor, setCustomColor] = useState("");
+  const [customMood, setCustomMood] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(promptHistoryKey);
+      if (saved) setSavedPrompts(JSON.parse(saved));
+      const customs = localStorage.getItem(customDPsKey);
+      if (customs) setCustomDPs(JSON.parse(customs));
+    } catch {}
+  }, []);
+
+  const allDPs = useMemo(() => [...DPS, ...customDPs], [customDPs]);
+
+  const filteredDPs = useMemo(() => {
+    if (!searchTerm) return allDPs;
+    const t = searchTerm.toLowerCase();
+    return allDPs.filter(
+      (dp) =>
+        dp.name.toLowerCase().includes(t) ||
+        dp.nationality.toLowerCase().includes(t) ||
+        dp.era.toLowerCase().includes(t) ||
+        dp.iconicFilms.some((f) => f.toLowerCase().includes(t)) ||
+        dp.moodWords.some((m) => m.toLowerCase().includes(t)),
+    );
+  }, [allDPs, searchTerm]);
+
+  const qualityScore = useMemo(
+    () => buildQualityScore(selectedDP, sceneType, genre, location, timeOfDay, sceneDesc),
+    [selectedDP, sceneType, genre, location, timeOfDay, sceneDesc],
+  );
+
+  const prompts = useMemo(() => {
+    if (!selectedDP) return {} as Record<string, string>;
+    return {
+      midjourney: buildMidjourneyPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      nano: buildNanoBananaPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      dalle: buildDALLEPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      sdxl: buildSDXLPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      runway: buildRunwayPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      veo3: buildVeo3Prompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+    };
+  }, [selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity]);
+
+  const TABS = [
+    { key: "midjourney", label: "MIDJOURNEY" },
+    { key: "nano", label: "NANO BANANA" },
+    { key: "dalle", label: "DALL-E 3" },
+    { key: "sdxl", label: "SDXL" },
+    { key: "veo3", label: "VEO 3" },
+    { key: "runway", label: "RUNWAY" },
+  ];
+
+  function handleCopy(key: string, text: string) {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2000);
+      toast({ title: "Prompt copied", description: "Ready to paste into your AI tool." });
+    });
+  }
+
+  function handleSave() {
+    if (!selectedDP) {
+      toast({ title: "Cannot save", description: "Select a cinematographer first.", variant: "destructive" });
+      return;
+    }
+    const entry: SavedPrompt = {
+      id: Date.now().toString(),
+      dpId: selectedDP.id,
+      scene: sceneType,
+      genre,
+      model: activeTab,
+      label: `${selectedDP.name} — ${SCENE_TYPES.find((s) => s.id === sceneType)?.label || sceneType}`,
+      createdAt: new Date().toISOString(),
+      prompt: prompts[activeTab] || "",
+    };
+    const updated = [entry, ...savedPrompts].slice(0, maxSavedPrompts);
+    setSavedPrompts(updated);
+    localStorage.setItem(promptHistoryKey, JSON.stringify(updated));
+    toast({ title: "Prompt saved", description: "Added to your studio history." });
+  }
+
+  function handleDeleteSaved(id: string) {
+    const updated = savedPrompts.filter((p) => p.id !== id);
+    setSavedPrompts(updated);
+    localStorage.setItem(promptHistoryKey, JSON.stringify(updated));
+  }
+
+  function handleRandomize() {
+    const pool = filteredDPs.length > 0 ? filteredDPs : DPS;
+    setSelectedDP(pool[Math.floor(Math.random() * pool.length)]);
+    setSceneType(SCENE_TYPES[Math.floor(Math.random() * SCENE_TYPES.length)].id);
+    setGenre(GENRES[Math.floor(Math.random() * GENRES.length)]);
+    setLocation(LOCATIONS[Math.floor(Math.random() * LOCATIONS.length)]);
+    setTimeOfDay(TIME_OF_DAY[Math.floor(Math.random() * TIME_OF_DAY.length)]);
+    setAspectRatio(ASPECT_RATIOS[Math.floor(Math.random() * ASPECT_RATIOS.length)]);
+    toast({ title: "Scene randomized", description: "New cinematographic world loaded." });
+  }
+
+  function handleAddCustomDP() {
+    if (!customName.trim()) return;
+    if (customDPs.length >= maxCustomDPs) {
+      toast({ title: "Limit reached", description: `Max ${maxCustomDPs} custom DPs.`, variant: "destructive" });
+      return;
+    }
+    const newDP: DP = {
+      id: `custom-${Date.now()}`,
+      name: customName.trim(),
+      era: customEra.trim() || "Unknown",
+      nationality: "International",
+      iconicFilms: customFilms.split(",").map((f) => f.trim()).filter(Boolean),
+      lensSignature: "Cinematic prime lenses",
+      lightingPhilosophy: customLight.trim() || "Motivated natural light",
+      colorSignature: customColor.trim() || "Cinematic color palette",
+      movementStyle: "Deliberate camera movement",
+      compositionalRules: ["Rule of thirds", "Lead space for movement"],
+      keyTechniques: ["Film grain", "Available light"],
+      moodWords: customMood.split(",").map((m) => m.trim()).filter(Boolean).slice(0, 5),
+    };
+    const updated = [...customDPs, newDP];
+    setCustomDPs(updated);
+    localStorage.setItem(customDPsKey, JSON.stringify(updated));
+    setCustomName(""); setCustomEra(""); setCustomFilms(""); setCustomLight(""); setCustomColor(""); setCustomMood("");
+    setShowCustomForm(false);
+    toast({ title: "Cinematographer added", description: `${newDP.name} is now in your studio.` });
+  }
+
+  function handleDeleteCustom(id: string) {
+    const updated = customDPs.filter((dp) => dp.id !== id);
+    setCustomDPs(updated);
+    localStorage.setItem(customDPsKey, JSON.stringify(updated));
+    if (selectedDP?.id === id) setSelectedDP(null);
+  }
+
+  const currentPrompt = prompts[activeTab] || "";
+
+  return (
+    <div className="min-h-screen bg-[#050a0f] text-[#00ffcc] font-mono p-4 md:p-6">
+      {/* Header */}
+      <div className="mb-6 theme-glow-box p-4">
+        <div className="flex items-center gap-3 mb-1">
+          <div className="w-10 h-10 border border-[#00ffcc] flex items-center justify-center">
+            <Eye className="w-5 h-5 text-[#ff00ff]" />
+          </div>
+          <div>
+            <p className="text-[10px] text-[#00ffcc]/50 tracking-[0.3em]">PROMPTCOMPILERAI</p>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-wider">
+              <span className="text-white">CINEMATOGRAPHER'S</span>{" "}
+              <span className="text-[#ff00ff] glitch-text">STUDIO</span>
+            </h1>
+          </div>
+        </div>
+        <p className="text-[#00ffcc]/60 text-xs mt-2 max-w-2xl">
+          Generate cinematic scene prompts through the visual systems of legendary directors of photography — Deakins, Lubezki, Willis, Doyle, and more. Every prompt embeds lens choice, lighting philosophy, and compositional grammar.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        {/* LEFT COLUMN */}
+        <div className="xl:col-span-2 space-y-4">
+
+          {/* DP Search + Library */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Search className="w-3 h-3 text-[#00ffcc]/50" />
+              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">DIRECTOR OF PHOTOGRAPHY</span>
+            </div>
+            <input
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search Deakins, Lubezki, noir, Mexican, sci-fi, 1970s..."
+              className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-3 py-2 outline-none focus:border-[#00ffcc]/60 placeholder:text-[#00ffcc]/25 mb-3"
+            />
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+              {filteredDPs.map((dp) => (
+                <button
+                  key={dp.id}
+                  onClick={() => setSelectedDP(dp)}
+                  className={cn(
+                    "p-3 border text-left transition-all group",
+                    selectedDP?.id === dp.id
+                      ? "border-[#ff00ff] bg-[#ff00ff]/10"
+                      : "border-[#00ffcc]/20 hover:border-[#00ffcc]/50 bg-black/30",
+                  )}
+                >
+                  <div className="flex items-start justify-between mb-1">
+                    <Film className={cn("w-3 h-3 flex-shrink-0 mt-0.5", selectedDP?.id === dp.id ? "text-[#ff00ff]" : "text-[#00ffcc]/30")} />
+                    {dp.id.startsWith("custom") && (
+                      <button
+                        onClick={(e) => { e.stopPropagation(); handleDeleteCustom(dp.id); }}
+                        className="text-[8px] text-[#00ffcc]/30 hover:text-red-400"
+                      >✕</button>
+                    )}
+                  </div>
+                  <p className={cn("text-[10px] font-bold leading-tight mb-1", selectedDP?.id === dp.id ? "text-[#ff00ff]" : "text-[#00ffcc]")}>
+                    {dp.name}
+                  </p>
+                  <p className="text-[8px] text-[#00ffcc]/40">{dp.nationality}</p>
+                  <p className="text-[8px] text-[#00ffcc]/30">{dp.era}</p>
+                  {selectedDP?.id === dp.id && <Check className="w-2.5 h-2.5 text-[#ff00ff] mt-1" />}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* DP Visual System */}
+          {selectedDP && (
+            <div className="theme-glow-box p-4 border-l-2 border-[#ff00ff]">
+              <p className="text-[10px] tracking-[0.25em] text-[#ff00ff] mb-2">VISUAL SYSTEM — {selectedDP.name.toUpperCase()}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[10px] mb-3">
+                <div>
+                  <p className="text-[#00ffcc]/40 text-[9px] mb-0.5">LENS SIGNATURE</p>
+                  <p className="text-[#00ffcc]/80">{selectedDP.lensSignature}</p>
+                </div>
+                <div>
+                  <p className="text-[#00ffcc]/40 text-[9px] mb-0.5">LIGHTING PHILOSOPHY</p>
+                  <p className="text-[#00ffcc]/80">{selectedDP.lightingPhilosophy}</p>
+                </div>
+                <div>
+                  <p className="text-[#00ffcc]/40 text-[9px] mb-0.5">COLOR SIGNATURE</p>
+                  <p className="text-[#00ffcc]/80">{selectedDP.colorSignature}</p>
+                </div>
+                <div>
+                  <p className="text-[#00ffcc]/40 text-[9px] mb-0.5">MOVEMENT STYLE</p>
+                  <p className="text-[#00ffcc]/80">{selectedDP.movementStyle}</p>
+                </div>
+              </div>
+              <div className="mb-2">
+                <p className="text-[#00ffcc]/40 text-[9px] mb-1">COMPOSITIONAL RULES</p>
+                <div className="space-y-0.5">
+                  {selectedDP.compositionalRules.map((r) => (
+                    <p key={r} className="text-[9px] text-[#00ffcc]/60">· {r}</p>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-[#00ffcc]/40 text-[9px] mb-1">ICONIC FILMS</p>
+                <div className="flex flex-wrap gap-1">
+                  {selectedDP.iconicFilms.map((f) => (
+                    <span key={f} className="px-1.5 py-0.5 bg-[#ff00ff]/10 border border-[#ff00ff]/30 text-[8px] text-[#ff00ff]">{f}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Scene Type */}
+          <div className="theme-glow-box p-4">
+            <p className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70 mb-3">SCENE TYPE</p>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+              {SCENE_TYPES.map((s) => (
+                <button
+                  key={s.id}
+                  onClick={() => setSceneType(s.id)}
+                  className={cn(
+                    "p-2 border text-left transition-all",
+                    sceneType === s.id ? "border-[#ff00ff] bg-[#ff00ff]/10" : "border-[#00ffcc]/20 hover:border-[#00ffcc]/50",
+                  )}
+                >
+                  <p className={cn("text-[9px] font-bold leading-tight mb-0.5", sceneType === s.id ? "text-[#ff00ff]" : "text-[#00ffcc]")}>
+                    {s.label}
+                  </p>
+                  <p className="text-[8px] text-[#00ffcc]/35">{s.desc}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Scene Parameters */}
+          <div className="theme-glow-box p-4">
+            <p className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70 mb-3">SCENE PARAMETERS</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p className="text-[9px] text-[#00ffcc]/40 mb-1 tracking-wider">GENRE</p>
+                <select value={genre} onChange={(e) => setGenre(e.target.value)} className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none focus:border-[#00ffcc]/60">
+                  {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
+                </select>
+              </div>
+              <div>
+                <p className="text-[9px] text-[#00ffcc]/40 mb-1 tracking-wider">LOCATION</p>
+                <select value={location} onChange={(e) => setLocation(e.target.value)} className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none focus:border-[#00ffcc]/60">
+                  {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
+                </select>
+              </div>
+              <div>
+                <p className="text-[9px] text-[#00ffcc]/40 mb-1 tracking-wider">TIME OF DAY / LIGHT</p>
+                <select value={timeOfDay} onChange={(e) => setTimeOfDay(e.target.value)} className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none focus:border-[#00ffcc]/60">
+                  {TIME_OF_DAY.map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </div>
+              <div>
+                <p className="text-[9px] text-[#00ffcc]/40 mb-1 tracking-wider">ASPECT RATIO</p>
+                <select value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value)} className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none focus:border-[#00ffcc]/60">
+                  {ASPECT_RATIOS.map((a) => <option key={a} value={a}>{a}</option>)}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Scene Description */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Wand2 className="w-3 h-3 text-[#ff00ff]" />
+              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">SCENE DESCRIPTION</span>
+              <span className="ml-auto text-[9px] text-[#00ffcc]/30">{sceneDesc.length} chars</span>
+            </div>
+            <textarea
+              value={sceneDesc}
+              onChange={(e) => setSceneDesc(e.target.value)}
+              placeholder="Describe what's happening — e.g. 'A detective enters a rainy rooftop, silhouetted against neon city lights below'"
+              rows={3}
+              className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-3 py-2 outline-none focus:border-[#ff00ff]/60 placeholder:text-[#00ffcc]/20 resize-none"
+            />
+          </div>
+
+          {/* Subject Identity */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Film className="w-3 h-3 text-[#00ffcc]/50" />
+              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">SUBJECT IDENTITY (OPTIONAL)</span>
+            </div>
+            <input
+              value={identity}
+              onChange={(e) => setIdentity(e.target.value)}
+              placeholder="Describe subject — e.g. 'tall man in black coat, 50s, weathered face, silver hair'"
+              className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-3 py-2 outline-none focus:border-[#00ffcc]/60 placeholder:text-[#00ffcc]/20"
+            />
+          </div>
+
+          {/* Generated Prompt */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Eye className="w-3 h-3 text-[#ff00ff]" />
+                <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">GENERATED PROMPT</span>
+              </div>
+              <div className="flex gap-2">
+                <button onClick={handleRandomize} className="flex items-center gap-1 px-2 py-1 border border-[#00ffcc]/25 hover:border-[#00ffcc] text-[9px] text-[#00ffcc]/60 hover:text-[#00ffcc] transition-all">
+                  <Shuffle className="w-2.5 h-2.5" />RANDOMIZE
+                </button>
+                <button onClick={handleSave} className="flex items-center gap-1 px-2 py-1 border border-[#00ffcc]/25 hover:border-[#ff00ff] text-[9px] text-[#00ffcc]/60 hover:text-[#ff00ff] transition-all">
+                  <Save className="w-2.5 h-2.5" />SAVE
+                </button>
+              </div>
+            </div>
+
+            <div className="flex gap-1 mb-3 flex-wrap">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={cn(
+                    "px-2 py-1 text-[9px] tracking-wider border transition-all",
+                    activeTab === tab.key ? "bg-[#ff00ff] border-[#ff00ff] text-black font-bold" : "border-[#00ffcc]/25 text-[#00ffcc]/50 hover:border-[#00ffcc]/60",
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {selectedDP ? (
+              <div className="relative">
+                <pre className="bg-black/60 border border-[#00ffcc]/15 p-3 text-[9px] text-[#00ffcc]/70 whitespace-pre-wrap break-words leading-relaxed max-h-64 overflow-y-auto">
+                  {currentPrompt}
+                </pre>
+                <button
+                  onClick={() => handleCopy(activeTab, currentPrompt)}
+                  className="absolute top-2 right-2 p-1.5 border border-[#00ffcc]/25 hover:border-[#ff00ff] bg-black/60 transition-all"
+                >
+                  {copiedKey === activeTab ? <Check className="w-3 h-3 text-[#ff00ff]" /> : <Copy className="w-3 h-3 text-[#00ffcc]/50" />}
+                </button>
+              </div>
+            ) : (
+              <div className="bg-black/30 border border-[#00ffcc]/10 p-6 text-center">
+                <Eye className="w-6 h-6 text-[#00ffcc]/20 mx-auto mb-2" />
+                <p className="text-[#00ffcc]/30 text-xs">Select a cinematographer to generate your scene prompt.</p>
+              </div>
+            )}
+          </div>
+
+          {/* Custom DP */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">CUSTOM CINEMATOGRAPHER</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[9px] text-[#00ffcc]/30 dw-bracket">LOCAL ONLY</span>
+                <span className="text-[9px] text-[#00ffcc]/30">{customDPs.length}/{maxCustomDPs}</span>
+                <button onClick={() => setShowCustomForm(!showCustomForm)} className="text-[9px] text-[#ff00ff] hover:underline">
+                  {showCustomForm ? "CLOSE" : "+ ADD"}
+                </button>
+              </div>
+            </div>
+            {showCustomForm && (
+              <div className="space-y-2">
+                <input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="DP name *" className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none" />
+                <input value={customEra} onChange={(e) => setCustomEra(e.target.value)} placeholder="Era — e.g. 1990s–present" className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none" />
+                <input value={customFilms} onChange={(e) => setCustomFilms(e.target.value)} placeholder="Iconic films (comma-separated)" className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none" />
+                <input value={customLight} onChange={(e) => setCustomLight(e.target.value)} placeholder="Lighting philosophy" className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none" />
+                <input value={customColor} onChange={(e) => setCustomColor(e.target.value)} placeholder="Color signature" className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none" />
+                <input value={customMood} onChange={(e) => setCustomMood(e.target.value)} placeholder="Mood words (comma-separated)" className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none" />
+                <button onClick={handleAddCustomDP} className="w-full py-1.5 bg-[#ff00ff]/20 border border-[#ff00ff]/60 text-[#ff00ff] text-xs hover:bg-[#ff00ff]/30 transition-all">
+                  ADD TO STUDIO
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN */}
+        <div className="space-y-4">
+          {/* Quality Score */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Check className="w-3 h-3 text-[#00ffcc]" />
+              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">QUALITY SCORE</span>
+            </div>
+            <div className="flex items-end justify-between mb-1">
+              <span className={cn("text-sm font-bold tracking-wider", qualityScore.tone === "good" ? "text-[#00ffcc]" : qualityScore.tone === "warn" ? "text-yellow-400" : "text-red-400")}>
+                {qualityScore.label}
+              </span>
+              <span className="text-2xl font-bold text-white">{qualityScore.score}<span className="text-xs text-[#00ffcc]/40">/100</span></span>
+            </div>
+            <div className="w-full h-1.5 bg-black/60 border border-[#00ffcc]/10 mb-3">
+              <div className={cn("h-full transition-all duration-700", qualityScore.tone === "good" ? "bg-[#00ffcc]" : qualityScore.tone === "warn" ? "bg-yellow-400" : "bg-red-500")} style={{ width: `${qualityScore.score}%` }} />
+            </div>
+            <div className="space-y-1">
+              {qualityScore.notes.map((note, i) => (
+                <p key={i} className="text-[9px] text-[#00ffcc]/50 leading-snug">· {note}</p>
+              ))}
+            </div>
+          </div>
+
+          {/* Current Selection */}
+          {selectedDP && (
+            <div className="theme-glow-box p-4">
+              <p className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70 mb-3">CURRENT SETUP</p>
+              <div className="grid grid-cols-2 gap-2 text-[9px]">
+                {[
+                  ["DP", selectedDP.name.split(" ").pop()!],
+                  ["ERA", selectedDP.era.split("–")[0]],
+                  ["SCENE", SCENE_TYPES.find((s) => s.id === sceneType)?.label.split(" ")[0] || ""],
+                  ["GENRE", genre.split(" /")[0]],
+                  ["LOCATION", location.split(" ")[0]],
+                  ["TIME", timeOfDay.split(" ")[0]],
+                  ["RATIO", aspectRatio.split(" ")[0]],
+                  ["MODEL", activeTab.toUpperCase()],
+                ].map(([k, v]) => (
+                  <div key={k} className="bg-black/30 border border-[#00ffcc]/10 p-2">
+                    <p className="text-[#00ffcc]/35 text-[8px]">{k}</p>
+                    <p className="text-[#00ffcc]/80 font-bold truncate">{v}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Quick Copy All Models */}
+          {selectedDP && (
+            <div className="theme-glow-box p-4">
+              <p className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70 mb-3">ALL MODEL PROMPTS</p>
+              <div className="space-y-1.5">
+                {TABS.map((tab) => (
+                  <button
+                    key={tab.key}
+                    onClick={() => handleCopy(tab.key + "-sidebar", prompts[tab.key] || "")}
+                    className="w-full flex items-center justify-between px-2 py-1.5 border border-[#00ffcc]/15 hover:border-[#ff00ff]/50 text-[9px] text-[#00ffcc]/50 hover:text-[#ff00ff] transition-all group"
+                  >
+                    <span>{tab.label}</span>
+                    {copiedKey === tab.key + "-sidebar" ? <Check className="w-2.5 h-2.5 text-[#ff00ff]" /> : <Copy className="w-2.5 h-2.5 opacity-0 group-hover:opacity-100" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Saved Prompts */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Clock className="w-3 h-3 text-[#00ffcc]/50" />
+              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">SAVED PROMPTS</span>
+              <span className="ml-auto text-[9px] text-[#00ffcc]/30">{savedPrompts.length}/{maxSavedPrompts}</span>
+            </div>
+            {savedPrompts.length === 0 ? (
+              <p className="text-[#00ffcc]/25 text-[9px] text-center py-3">No saved prompts yet.</p>
+            ) : (
+              <div className="space-y-2 max-h-72 overflow-y-auto">
+                {savedPrompts.map((p) => (
+                  <div key={p.id} className="bg-black/30 border border-[#00ffcc]/10 p-2 group">
+                    <div className="flex items-start justify-between mb-1">
+                      <p className="text-[9px] text-[#ff00ff]/80 font-bold">{p.label}</p>
+                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onClick={() => handleCopy("saved-" + p.id, p.prompt)}>
+                          {copiedKey === "saved-" + p.id ? <Check className="w-2.5 h-2.5 text-[#ff00ff]" /> : <Copy className="w-2.5 h-2.5 text-[#00ffcc]/40 hover:text-[#00ffcc]" />}
+                        </button>
+                        <button onClick={() => handleDeleteSaved(p.id)}>
+                          <Trash2 className="w-2.5 h-2.5 text-[#00ffcc]/30 hover:text-red-400" />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-[8px] text-[#00ffcc]/40">{p.genre} · {p.model.toUpperCase()}</p>
+                    <p className="text-[8px] text-[#00ffcc]/25">{new Date(p.createdAt).toLocaleDateString()}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
