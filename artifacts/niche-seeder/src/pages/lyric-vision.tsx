@@ -559,6 +559,214 @@ function buildSVDLoopPrompt(
     `${realismLabel} render quality. Perfect seamless loop. 16:9. 3–6 second loop.`;
 }
 
+function buildVeo3Prompt(
+  legend: Legend,
+  lyric: string,
+  identity: string,
+  camera: string,
+  lighting: string,
+  grade: string,
+  motion: string,
+  realism: number,
+): string {
+  const idBlock = buildIdentityBlock(identity);
+  const lyr = lyric.trim() || "[lyric]";
+  const realismLabel = REALISM_SCALE[realism];
+  return `[GOOGLE VEO 3 — CINEMATIC VIDEO PROMPT]\n` +
+    `${idBlock ? idBlock + "\n" : ""}` +
+    `Generate an 8-second ${realismLabel.toLowerCase()} cinematic music video clip visualizing the lyric: "${lyr}"\n\n` +
+    `VISUAL DIRECTION:\n` +
+    `The scene channels ${legend.name}'s complete visual world — ${legend.cinematicMood}. ` +
+    `${legend.lightingSignature}. ${legend.colorWorld}. Color grade: ${grade}.\n\n` +
+    `CAMERA: ${camera}. Motion quality: ${motion}.\n\n` +
+    `SYMBOLIC IMAGERY: Include ${legend.symbolism.slice(0, 4).join(", ")} as visual motifs woven naturally into the scene.\n\n` +
+    `AUDIO DIRECTION (Veo 3 native audio):\n` +
+    `Ambient sound design reflecting ${legend.genre} atmosphere — ` +
+    `${legend.era} era sonic texture, subtle instrumental undertones, no vocals, cinematic sound design only. ` +
+    `Sound should feel like the emotional undercurrent of the lyric, not a literal interpretation.\n\n` +
+    `TECHNICAL: 16:9, 24fps, cinematic depth of field, ${realismLabel.toLowerCase()} rendering. ` +
+    `No text overlays. No watermarks. Music video production quality.`;
+}
+
+type ReferencePack = {
+  photographers: string[];
+  films: string[];
+  artMovements: string[];
+  searchQueries: string[];
+  srefNote: string;
+};
+
+const REFERENCE_PACKS: Record<string, ReferencePack> = {
+  marley: {
+    photographers: ["Dennis Morris", "Kim Gottlieb-Walker", "Adrian Boot", "Michael Ochs"],
+    films: ["The Harder They Come (1972)", "Rockers (1978)", "Marley (2012 doc)", "Cool Runnings"],
+    artMovements: ["Rastafari visual culture", "Caribbean documentary photography"],
+    searchQueries: [
+      "Jamaica golden hour reggae festival crowd 1970s",
+      "tropical sunset community gathering warm amber film grain",
+      "Rastafari lion symbol dreadlocks natural light portrait",
+      "Kingston Jamaica street life 1975 documentary photography",
+      "African spiritual ceremony earth tones warm glow",
+      "Bob Marley Trenchtown documentary photography Dennis Morris",
+    ],
+    srefNote: "Search Pinterest or Google Images for these queries, then paste the image URL after --sref in Midjourney.",
+  },
+  nina: {
+    photographers: ["Jim Marshall", "Herman Leonard", "Francis Wolff", "Chuck Stewart"],
+    films: ["What Happened, Miss Simone? (2015)", "I Am Not Your Negro (2016)", "Lady Sings the Blues (1972)", "Round Midnight (1986)"],
+    artMovements: ["Harlem Renaissance", "Black Arts Movement", "Jazz Age photography"],
+    searchQueries: [
+      "jazz singer stage spotlight 1960s black and white close-up",
+      "civil rights protest march 1963 documentary photography",
+      "Blue Note Records album cover portrait chiaroscuro",
+      "torch singer piano bar intimate noir lighting",
+      "Herman Leonard jazz portrait smoke atmosphere 1950s",
+      "Nina Simone Carnegie Hall 1964 stage performance",
+    ],
+    srefNote: "Search Pinterest or Google Images for these queries, then paste the image URL after --sref in Midjourney.",
+  },
+  tupac: {
+    photographers: ["Chi Modu", "Danny Clinch", "Ernie Paniccioli", "Raymond Boyd"],
+    films: ["Juice (1992)", "Poetic Justice (1993)", "Above the Rim (1994)", "Menace II Society (1993)"],
+    artMovements: ["West Coast street photography", "Hip-hop visual culture", "Golden era rap photography"],
+    searchQueries: [
+      "Los Angeles golden hour chain link fence street portrait 1993",
+      "Compton neighborhood low angle sun flare documentary",
+      "Chi Modu hip hop portrait 1990s warm sepia street",
+      "California summer heat haze urban landscape wide shot",
+      "handgun prayer hands roses concrete urban poetry visual",
+      "Tupac Shakur Chi Modu portrait Death Row Records era",
+    ],
+    srefNote: "Search Pinterest or Google Images for these queries, then paste the image URL after --sref in Midjourney.",
+  },
+  bowie: {
+    photographers: ["Mick Rock", "Terry O'Neill", "Brian Duffy", "Masayoshi Sukita"],
+    films: ["The Man Who Fell to Earth (1976)", "Labyrinth (1986)", "Velvet Goldmine (1998)", "Ziggy Stardust film (1973)"],
+    artMovements: ["Glam rock visual culture", "Weimar cabaret aesthetics", "Pop Art"],
+    searchQueries: [
+      "Mick Rock glam rock concert stage lighting electric blue 1972",
+      "androgynous fashion editorial lightning bolt makeup 1970s",
+      "Aladdin Sane album cover Brian Duffy portrait metallic",
+      "Weimar cabaret theatrical costume dramatic stage light",
+      "Ziggy Stardust concert Hammersmith Odeon 1973 film grain",
+      "David Bowie Masayoshi Sukita Heroes era portrait Japan",
+    ],
+    srefNote: "Search Pinterest or Google Images for these queries, then paste the image URL after --sref in Midjourney.",
+  },
+  kendrick: {
+    photographers: ["Raven B. Varona", "Dana Scruggs", "Mamadi Doumbouya", "Brother Mouzone"],
+    films: ["Fruitvale Station (2013)", "Moonlight (2016)", "Judas and the Black Messiah (2021)", "Atlanta (TV)"],
+    artMovements: ["Black visual art movement", "Afrofuturism", "Documentary social realism"],
+    searchQueries: [
+      "Compton suburban aerial overhead neighborhood blood red",
+      "Black youth crown symbolism editorial Dana Scruggs portrait",
+      "Raven Varona hip hop music video Kendrick surrealist",
+      "Moonlight cinematography James Laxton blue teal color grade",
+      "biblical allegory Black subject red black gold palette",
+      "swimming pool suburban isolation overhead California drone",
+    ],
+    srefNote: "Search Pinterest or Google Images for these queries, then paste the image URL after --sref in Midjourney.",
+  },
+  miles: {
+    photographers: ["Herman Leonard", "Don Hunstein", "Francis Wolff", "Jim Marshall"],
+    films: ["Miles Davis: Birth of the Cool (2019)", "Round Midnight (1986)", "Kansas City (1996)", "Whiplash (2014)"],
+    artMovements: ["Blue Note Records aesthetic", "1950s New York street photography", "Abstract expressionism"],
+    searchQueries: [
+      "Blue Note Records album cover 1957 minimalist blue typography",
+      "Herman Leonard jazz club smoke trumpet 1950s New York",
+      "Francis Wolff Blue Note studio portrait cigarette smoke",
+      "Greenwich Village jazz club dark atmosphere 1958 grain",
+      "Miles Davis Kind of Blue Columbia Records portrait 1959",
+      "midnight New York rooftop silhouette trumpet cold blue",
+    ],
+    srefNote: "Search Pinterest or Google Images for these queries, then paste the image URL after --sref in Midjourney.",
+  },
+  amy: {
+    photographers: ["Charles Moriarty", "Terry O'Neill", "Brian Rasic", "Roger Sargent"],
+    films: ["Amy (2015 documentary)", "Back to Black (2024)", "Factory Girl (2006)", "Nowhere Boy (2009)"],
+    artMovements: ["1960s Mod fashion photography", "British social realism", "Beehive era Ronettes visual culture"],
+    searchQueries: [
+      "Camden London street portrait 2006 tungsten warm night",
+      "beehive hair tattoo arm 1960s soul singer stage portrait",
+      "Amy Winehouse Charles Moriarty early portrait London",
+      "Ronettes 1964 girl group beehive winged eyeliner black white",
+      "British soul singer dressing room vanity mirror warm light",
+      "Camden Market 2007 film grain bohemian portrait street",
+    ],
+    srefNote: "Search Pinterest or Google Images for these queries, then paste the image URL after --sref in Midjourney.",
+  },
+  cash: {
+    photographers: ["Jim Marshall", "Don Hunstein", "Michael Ochs", "Leigh Wiener"],
+    films: ["Walk the Line (2005)", "The Assassination of Jesse James (2007)", "No Country for Old Men (2007)", "Badlands (1973)"],
+    artMovements: ["American Gothic photography", "FSA documentary photography", "Western American landscape"],
+    searchQueries: [
+      "Man in Black American frontier landscape stark chiaroscuro",
+      "Folsom Prison concert 1968 black and white documentary",
+      "Jim Marshall Cash portrait dramatic low key lighting",
+      "American Gothic farmhouse stark black white high contrast",
+      "West Texas desert road lone figure dramatic sky",
+      "Roger Deakins No Country for Old Men desaturated landscape",
+    ],
+    srefNote: "Search Pinterest or Google Images for these queries, then paste the image URL after --sref in Midjourney.",
+  },
+  billie: {
+    photographers: ["Gjon Mili", "Herman Leonard", "William P. Gottlieb", "Carl Van Vechten"],
+    films: ["Lady Day at Emerson's Bar & Grill (2016)", "Strange Fruit documentary", "Harlem on the Prairie (1937)", "New York in the 1930s archive"],
+    artMovements: ["Harlem Renaissance", "WPA era photography", "Jazz Age portrait photography"],
+    searchQueries: [
+      "Harlem 1940s jazz club atmosphere sepia warm torch light",
+      "William Gottlieb Billie Holiday Downbeat Club portrait 1947",
+      "gardenia flower black hair vintage warm portrait 1940s",
+      "Harlem Renaissance woman portrait soft vignette vintage",
+      "Gjon Mili jazz musician low key studio portrait 1940s",
+      "strange fruit magnolia Southern Gothic sepia tone",
+    ],
+    srefNote: "Search Pinterest or Google Images for these queries, then paste the image URL after --sref in Midjourney.",
+  },
+  jimi: {
+    photographers: ["Gered Mankowitz", "Jim Marshall", "Baron Wolman", "Ed Caraeff"],
+    films: ["Jimi Hendrix: Electric Church (2015)", "Monterey Pop (1968)", "Woodstock (1970)", "Blow-Up (1966)"],
+    artMovements: ["Psychedelic art movement", "1960s liquid light show", "Fillmore concert poster art"],
+    searchQueries: [
+      "Woodstock 1969 Hendrix guitar fire stage purple haze light show",
+      "Gered Mankowitz Jimi Hendrix portrait 1967 electric purple",
+      "psychedelic liquid light show projection screen UV color",
+      "Fillmore West concert poster art trippy 1968 colors",
+      "Ed Caraeff Jimi Hendrix burning guitar Monterey 1967",
+      "1960s rock concert wide stage fish-eye electric atmosphere",
+    ],
+    srefNote: "Search Pinterest or Google Images for these queries, then paste the image URL after --sref in Midjourney.",
+  },
+  lauryn: {
+    photographers: ["Jonathan Mannion", "Barron Claiborne", "Dana Scruggs", "Abiodun Olaku"],
+    films: ["Love Jones (1997)", "Eve's Bayou (1997)", "Daughters of the Dust (1991)", "The Miseducation doc"],
+    artMovements: ["Afrocentric photography", "Black womanhood visual art", "Neo-soul album cover aesthetic"],
+    searchQueries: [
+      "natural afro woman warm earth tones sunlit portrait Afrocentric",
+      "Jonathan Mannion Lauryn Hill Miseducation era portrait 1998",
+      "Daughters of the Dust Julie Dash natural light warm coastal",
+      "Dana Scruggs Black woman goddess portrait editorial",
+      "neo-soul 1990s album cover earth tone warm natural light",
+      "children playing neighborhood warm afternoon documentary",
+    ],
+    srefNote: "Search Pinterest or Google Images for these queries, then paste the image URL after --sref in Midjourney.",
+  },
+  sinatra: {
+    photographers: ["Phil Stern", "Sid Avery", "Bob Willoughby", "John Dominis"],
+    films: ["The Rat Pack (1998)", "Ocean's Eleven (1960)", "Casino (1995)", "The Godfather (1972)"],
+    artMovements: ["Hollywood Golden Age portrait photography", "Las Vegas Rat Pack visual culture", "1950s Esquire magazine aesthetic"],
+    searchQueries: [
+      "Sid Avery Sinatra rat pack Las Vegas backstage 1960 candid",
+      "Phil Stern Old Blue Eyes tuxedo spotlight portrait 1955",
+      "Sands Hotel Las Vegas neon sign night 1962 color film",
+      "Bob Willoughby Hollywood golden age candid studio portrait",
+      "Copacabana nightclub stage performer spotlight cigarette 1958",
+      "midcentury modern bachelor pad blue gold midnight atmosphere",
+    ],
+    srefNote: "Search Pinterest or Google Images for these queries, then paste the image URL after --sref in Midjourney.",
+  },
+};
+
 type StoryboardScene = {
   index: number;
   line: string;
@@ -674,8 +882,8 @@ function exportStoryboardAsText(scenes: StoryboardScene[], legend: Legend, model
 
 const OUTPUT_TYPES: { id: OutputType; label: string; desc: string; models: string[] }[] = [
   { id: "still", label: "STILL IMAGE", desc: "Cinematic frame — Midjourney, DALL-E, SDXL, Nano", models: ["Midjourney v6.1", "DALL-E 3", "SDXL", "Nano Banana"] },
-  { id: "video", label: "CINEMATIC VIDEO", desc: "Music video sequence — Runway Gen-3, Sora", models: ["Runway Gen-3", "Sora v2", "Pika 2.0"] },
-  { id: "animation", label: "ANIMATION", desc: "Animated scene — Pika, Kling", models: ["Pika 2.0", "Kling 1.6", "Runway Gen-3"] },
+  { id: "video", label: "CINEMATIC VIDEO", desc: "Music video clip — Veo 3, Runway Gen-3, Pika", models: ["Veo 3", "Runway Gen-3", "Pika 2.0"] },
+  { id: "animation", label: "ANIMATION", desc: "Animated scene — Pika, Kling, Veo 3", models: ["Pika 2.0", "Kling 1.6", "Veo 3"] },
   { id: "loop", label: "LOOPING ART", desc: "Seamless loop — SVD, AnimateDiff", models: ["Stable Video Diffusion", "AnimateDiff", "Pika 2.0"] },
 ];
 
@@ -706,6 +914,7 @@ export function LyricVision() {
   const [storyboardMode, setStoryboardMode] = useState(false);
   const [storyboardModel, setStoryboardModel] = useState<"midjourney" | "runway">("midjourney");
   const [expandedScene, setExpandedScene] = useState<number | null>(null);
+  const [showRefPack, setShowRefPack] = useState(false);
 
   useEffect(() => {
     try {
@@ -750,6 +959,7 @@ export function LyricVision() {
       sdxl: buildSDXLPrompt(selectedLegend, lyricInput, identity, camera, lighting, colorGrade, realism),
       runway: buildRunwayPrompt(selectedLegend, lyricInput, identity, camera, lighting, colorGrade, motionStyle, realism),
       pika: buildPikaPrompt(selectedLegend, lyricInput, identity, camera, lighting, colorGrade, motionStyle, realism),
+      veo3: buildVeo3Prompt(selectedLegend, lyricInput, identity, camera, lighting, colorGrade, motionStyle, realism),
       svd: buildSVDLoopPrompt(selectedLegend, lyricInput, identity, lighting, colorGrade, realism),
     };
   }, [selectedLegend, lyricInput, identity, camera, lighting, colorGrade, motionStyle, realism]);
@@ -789,6 +999,7 @@ export function LyricVision() {
     { key: "sdxl", label: "SDXL" },
   ];
   const videoTabs = [
+    { key: "veo3", label: "VEO 3" },
     { key: "runway", label: "RUNWAY GEN-3" },
     { key: "pika", label: "PIKA 2.0" },
   ];
@@ -1033,6 +1244,114 @@ export function LyricVision() {
                   </div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* Visual Reference Pack */}
+          {selectedLegend && REFERENCE_PACKS[selectedLegend.id] && (
+            <div className="theme-glow-box p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Search className="w-3 h-3 text-[#00ffcc]/50" />
+                  <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">VISUAL REFERENCE PACK</span>
+                  <span className="text-[8px] text-[#ff00ff]/60 border border-[#ff00ff]/30 px-1">--sref READY</span>
+                </div>
+                <button
+                  onClick={() => setShowRefPack(!showRefPack)}
+                  className="text-[9px] text-[#ff00ff] hover:underline"
+                >
+                  {showRefPack ? "HIDE" : "EXPAND"}
+                </button>
+              </div>
+
+              {!showRefPack && (
+                <p className="text-[9px] text-[#00ffcc]/30">
+                  Photographers, films, art movements, and image search queries to find <span className="text-[#ff00ff]/60">--sref</span> URLs for Midjourney — all curated to {selectedLegend.name}'s visual world.
+                </p>
+              )}
+
+              {showRefPack && (() => {
+                const pack = REFERENCE_PACKS[selectedLegend.id];
+                return (
+                  <div className="space-y-4">
+                    {/* Photographers */}
+                    <div>
+                      <p className="text-[9px] text-[#00ffcc]/40 tracking-wider mb-2">PHOTOGRAPHERS — paste their name into Google Images or Pinterest</p>
+                      <div className="grid grid-cols-2 gap-1">
+                        {pack.photographers.map((p) => (
+                          <button
+                            key={p}
+                            onClick={() => handleCopy("ref-" + p, p)}
+                            className="flex items-center justify-between px-2 py-1.5 bg-black/40 border border-[#00ffcc]/15 hover:border-[#ff00ff]/40 text-[9px] text-[#00ffcc]/60 hover:text-[#ff00ff] transition-all group text-left"
+                          >
+                            <span className="truncate">{p}</span>
+                            {copiedKey === "ref-" + p ? (
+                              <Check className="w-2 h-2 text-[#ff00ff] flex-shrink-0" />
+                            ) : (
+                              <Copy className="w-2 h-2 opacity-0 group-hover:opacity-100 flex-shrink-0" />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Films */}
+                    <div>
+                      <p className="text-[9px] text-[#00ffcc]/40 tracking-wider mb-2">REFERENCE FILMS — find stills for --sref</p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
+                        {pack.films.map((f) => (
+                          <button
+                            key={f}
+                            onClick={() => handleCopy("ref-" + f, `"${f}" film still cinematic`)}
+                            className="flex items-center justify-between px-2 py-1.5 bg-black/40 border border-[#00ffcc]/15 hover:border-[#ff00ff]/40 text-[9px] text-[#00ffcc]/60 hover:text-[#ff00ff] transition-all group text-left"
+                          >
+                            <span className="truncate">{f}</span>
+                            {copiedKey === "ref-" + f ? (
+                              <Check className="w-2 h-2 text-[#ff00ff] flex-shrink-0" />
+                            ) : (
+                              <Copy className="w-2 h-2 opacity-0 group-hover:opacity-100 flex-shrink-0" />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Art Movements */}
+                    <div>
+                      <p className="text-[9px] text-[#00ffcc]/40 tracking-wider mb-2">ART MOVEMENTS</p>
+                      <div className="flex flex-wrap gap-1">
+                        {pack.artMovements.map((a) => (
+                          <span key={a} className="px-2 py-1 bg-[#ff00ff]/10 border border-[#ff00ff]/25 text-[8px] text-[#ff00ff]/70">
+                            {a}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Search Queries — the core sref tool */}
+                    <div>
+                      <p className="text-[9px] text-[#00ffcc]/40 tracking-wider mb-1">IMAGE SEARCH QUERIES FOR --sref</p>
+                      <p className="text-[8px] text-[#00ffcc]/25 mb-2">{pack.srefNote}</p>
+                      <div className="space-y-1">
+                        {pack.searchQueries.map((q, i) => (
+                          <button
+                            key={i}
+                            onClick={() => handleCopy("query-" + i, q)}
+                            className="w-full flex items-center justify-between px-2 py-2 bg-black/50 border border-[#00ffcc]/10 hover:border-[#ff00ff]/50 hover:bg-[#ff00ff]/5 text-left group transition-all"
+                          >
+                            <span className="text-[9px] text-[#00ffcc]/60 group-hover:text-[#ff00ff] italic">"{q}"</span>
+                            {copiedKey === "query-" + i ? (
+                              <Check className="w-2.5 h-2.5 text-[#ff00ff] flex-shrink-0 ml-2" />
+                            ) : (
+                              <Copy className="w-2.5 h-2.5 text-[#00ffcc]/25 group-hover:text-[#ff00ff] flex-shrink-0 ml-2 opacity-0 group-hover:opacity-100" />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
 
