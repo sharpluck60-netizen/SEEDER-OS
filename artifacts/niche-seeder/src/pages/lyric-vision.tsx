@@ -11,6 +11,10 @@ import {
   Sparkles,
   Trash2,
   Wand2,
+  Clapperboard,
+  ChevronDown,
+  ChevronUp,
+  Download,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -555,6 +559,119 @@ function buildSVDLoopPrompt(
     `${realismLabel} render quality. Perfect seamless loop. 16:9. 3–6 second loop.`;
 }
 
+type StoryboardScene = {
+  index: number;
+  line: string;
+  camera: string;
+  lighting: string;
+  motion: string;
+  symbol: string;
+  prompt: string;
+  videoPrompt: string;
+  sceneType: string;
+};
+
+const STORYBOARD_CAMERA_PROGRESSION = [
+  "Wide establishing shot",
+  "Slow push-in",
+  "Medium close-up",
+  "Tight face close-up",
+  "Pull-back reveal",
+  "Overhead bird's-eye view",
+  "Crane rise",
+  "Low Dutch angle",
+  "360° orbit",
+  "Dolly zoom",
+];
+
+const STORYBOARD_LIGHTING_PROGRESSION = [
+  "Wide natural ambient light",
+  "Soft rim light entering frame",
+  "High-contrast chiaroscuro",
+  "Single spotlight isolation",
+  "Backlit silhouette",
+  "Golden wash flood",
+  "Cold blue contrast",
+  "Practical torch light",
+  "Neon streak atmospheric",
+  "Harsh overhead key light",
+];
+
+const STORYBOARD_SCENE_TYPES = [
+  "ESTABLISHING",
+  "ENTER",
+  "INTIMACY",
+  "PEAK",
+  "REVELATION",
+  "ASCEND",
+  "REFLECTION",
+  "DESCENT",
+  "BREAK",
+  "RESOLUTION",
+];
+
+function buildStoryboard(
+  legend: Legend,
+  rawLyric: string,
+  identity: string,
+  colorGrade: string,
+  realism: number,
+  model: "midjourney" | "runway",
+): StoryboardScene[] {
+  const lines = rawLyric
+    .split(/\n|\//)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0)
+    .slice(0, 10);
+
+  const realismLabel = REALISM_SCALE[realism];
+  const idBlock = buildIdentityBlock(identity);
+
+  return lines.map((line, i) => {
+    const cam = STORYBOARD_CAMERA_PROGRESSION[i % STORYBOARD_CAMERA_PROGRESSION.length];
+    const light = STORYBOARD_LIGHTING_PROGRESSION[i % STORYBOARD_LIGHTING_PROGRESSION.length];
+    const motion = legend.motionStyle.split(",")[0]?.trim() || "slow organic drift";
+    const sym = legend.symbolism[i % legend.symbolism.length];
+    const sceneType = STORYBOARD_SCENE_TYPES[i % STORYBOARD_SCENE_TYPES.length];
+
+    const prompt =
+      model === "midjourney"
+        ? `${idBlock}[SCENE ${i + 1} — ${sceneType}] ${realismLabel} cinematic still, lyric: "${line}" — ` +
+          `${legend.cinematicMood}, ${light}, ${legend.colorWorld}, color grade: ${colorGrade}, ` +
+          `${cam} composition, visual symbol: ${sym}, ` +
+          `${legend.visualDNA.join(", ")}, ${legend.era} aesthetic, ultra-detailed --ar 16:9 --v 6.1 --style raw`
+        : `[RUNWAY GEN-3 — SCENE ${i + 1} of ${lines.length} — ${sceneType}]\n` +
+          `${idBlock ? idBlock + "\n" : ""}` +
+          `LYRIC: "${line}"\n` +
+          `ARTIST WORLD: ${legend.name} — ${legend.genre}\n` +
+          `CAMERA: ${cam}\nLIGHTING: ${light}\nCOLOR: ${legend.colorWorld}; grade ${colorGrade}\n` +
+          `MOTION: ${motion}\nSYMBOL: ${sym} in frame\nMOOD: ${legend.cinematicMood}\n` +
+          `DURATION: 4s. 16:9 24fps. Music video grade.`;
+
+    const videoPrompt =
+      `[RUNWAY GEN-3 — SCENE ${i + 1} of ${lines.length} — ${sceneType}]\n` +
+      `${idBlock ? idBlock + "\n" : ""}` +
+      `LYRIC: "${line}"\n` +
+      `ARTIST WORLD: ${legend.name} — ${legend.genre}\n` +
+      `CAMERA: ${cam}\nLIGHTING: ${light}\nCOLOR: ${legend.colorWorld}; grade ${colorGrade}\n` +
+      `MOTION: ${motion}\nSYMBOL: ${sym} in frame\nMOOD: ${legend.cinematicMood}\n` +
+      `DURATION: 4s. 16:9 24fps. Music video grade.`;
+
+    return { index: i + 1, line, camera: cam, lighting: light, motion, symbol: sym, prompt, videoPrompt, sceneType };
+  });
+}
+
+function exportStoryboardAsText(scenes: StoryboardScene[], legend: Legend, model: string): string {
+  const header = `═══════════════════════════════════════════════\nLYRIC VISION — STORYBOARD\nLegend: ${legend.name} | Model: ${model.toUpperCase()}\nScenes: ${scenes.length}\n═══════════════════════════════════════════════\n\n`;
+  const body = scenes
+    .map(
+      (s) =>
+        `── SCENE ${s.index} [${s.sceneType}] ──\nLYRIC: "${s.line}"\nCAMERA: ${s.camera}\nLIGHTING: ${s.lighting}\nSYMBOL: ${s.symbol}\n\nPROMPT:\n${s.prompt}\n`,
+    )
+    .join("\n─────────────────────────────────────────────\n\n");
+  return header + body;
+}
+
 const OUTPUT_TYPES: { id: OutputType; label: string; desc: string; models: string[] }[] = [
   { id: "still", label: "STILL IMAGE", desc: "Cinematic frame — Midjourney, DALL-E, SDXL, Nano", models: ["Midjourney v6.1", "DALL-E 3", "SDXL", "Nano Banana"] },
   { id: "video", label: "CINEMATIC VIDEO", desc: "Music video sequence — Runway Gen-3, Sora", models: ["Runway Gen-3", "Sora v2", "Pika 2.0"] },
@@ -586,6 +703,9 @@ export function LyricVision() {
   const [customSymbols, setCustomSymbols] = useState("");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [showCustomForm, setShowCustomForm] = useState(false);
+  const [storyboardMode, setStoryboardMode] = useState(false);
+  const [storyboardModel, setStoryboardModel] = useState<"midjourney" | "runway">("midjourney");
+  const [expandedScene, setExpandedScene] = useState<number | null>(null);
 
   useEffect(() => {
     try {
@@ -633,6 +753,34 @@ export function LyricVision() {
       svd: buildSVDLoopPrompt(selectedLegend, lyricInput, identity, lighting, colorGrade, realism),
     };
   }, [selectedLegend, lyricInput, identity, camera, lighting, colorGrade, motionStyle, realism]);
+
+  const storyboardScenes = useMemo(() => {
+    if (!selectedLegend || !lyricInput.trim() || !storyboardMode) return [];
+    return buildStoryboard(selectedLegend, lyricInput, identity, colorGrade, realism, storyboardModel);
+  }, [selectedLegend, lyricInput, identity, colorGrade, realism, storyboardModel, storyboardMode]);
+
+  function handleExportStoryboard() {
+    if (!selectedLegend || storyboardScenes.length === 0) return;
+    const text = exportStoryboardAsText(storyboardScenes, selectedLegend, storyboardModel);
+    const blob = new Blob([text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `lyric-vision-storyboard-${selectedLegend.id}-${Date.now()}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast({ title: "Storyboard exported", description: `${storyboardScenes.length} scenes saved as .txt` });
+  }
+
+  function handleCopyFullStoryboard() {
+    if (!selectedLegend || storyboardScenes.length === 0) return;
+    const text = exportStoryboardAsText(storyboardScenes, selectedLegend, storyboardModel);
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedKey("storyboard-all");
+      setTimeout(() => setCopiedKey(null), 2000);
+      toast({ title: "Full storyboard copied", description: `${storyboardScenes.length} scenes ready to paste.` });
+    });
+  }
 
   const stillTabs = [
     { key: "midjourney", label: "MIDJOURNEY" },
@@ -911,6 +1059,178 @@ export function LyricVision() {
                   {selectedLegend.lightingSignature.split(",")[0]},{" "}
                   {selectedLegend.symbolism[0]} symbolism
                 </p>
+              </div>
+            )}
+          </div>
+
+          {/* Storyboard Mode */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Clapperboard className="w-3 h-3 text-[#ff00ff]" />
+                <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">LYRIC BREAKDOWN — STORYBOARD MODE</span>
+              </div>
+              <button
+                onClick={() => setStoryboardMode(!storyboardMode)}
+                className={cn(
+                  "px-3 py-1 text-[9px] tracking-wider border transition-all font-bold",
+                  storyboardMode
+                    ? "bg-[#ff00ff] border-[#ff00ff] text-black"
+                    : "border-[#ff00ff]/40 text-[#ff00ff]/60 hover:border-[#ff00ff]",
+                )}
+              >
+                {storyboardMode ? "ON" : "OFF"}
+              </button>
+            </div>
+
+            {!storyboardMode && (
+              <p className="text-[9px] text-[#00ffcc]/30">
+                Paste a verse with multiple lines — activate to split each line into its own cinematic scene with a unique camera, lighting, and symbol treatment.
+              </p>
+            )}
+
+            {storyboardMode && (
+              <div>
+                {/* Model selector */}
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="text-[9px] text-[#00ffcc]/40">STORYBOARD MODEL:</span>
+                  {(["midjourney", "runway"] as const).map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => setStoryboardModel(m)}
+                      className={cn(
+                        "px-2 py-1 text-[9px] tracking-wider border transition-all",
+                        storyboardModel === m
+                          ? "bg-[#ff00ff] border-[#ff00ff] text-black font-bold"
+                          : "border-[#00ffcc]/25 text-[#00ffcc]/50 hover:border-[#00ffcc]/60",
+                      )}
+                    >
+                      {m === "midjourney" ? "MIDJOURNEY STILLS" : "RUNWAY VIDEO"}
+                    </button>
+                  ))}
+                </div>
+
+                {storyboardScenes.length === 0 && (
+                  <div className="text-center py-6 border border-[#00ffcc]/10 bg-black/30">
+                    <Clapperboard className="w-6 h-6 text-[#00ffcc]/20 mx-auto mb-2" />
+                    <p className="text-[9px] text-[#00ffcc]/30">
+                      {!selectedLegend
+                        ? "Select a legend first."
+                        : "Paste multiple lyric lines — each line becomes a separate scene."}
+                    </p>
+                    <p className="text-[8px] text-[#00ffcc]/20 mt-1">Separate scenes with a new line or a "/" character.</p>
+                  </div>
+                )}
+
+                {storyboardScenes.length > 0 && (
+                  <div>
+                    {/* Header actions */}
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-[9px] text-[#00ffcc]/50">
+                        {storyboardScenes.length} SCENE{storyboardScenes.length !== 1 ? "S" : ""} GENERATED
+                        {selectedLegend && <span className="text-[#ff00ff]"> — {selectedLegend.name.toUpperCase()}</span>}
+                      </span>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={handleCopyFullStoryboard}
+                          className="flex items-center gap-1 px-2 py-1 border border-[#00ffcc]/25 hover:border-[#ff00ff] text-[9px] text-[#00ffcc]/50 hover:text-[#ff00ff] transition-all"
+                        >
+                          {copiedKey === "storyboard-all" ? (
+                            <Check className="w-2.5 h-2.5" />
+                          ) : (
+                            <Copy className="w-2.5 h-2.5" />
+                          )}
+                          COPY ALL
+                        </button>
+                        <button
+                          onClick={handleExportStoryboard}
+                          className="flex items-center gap-1 px-2 py-1 border border-[#00ffcc]/25 hover:border-[#ff00ff] text-[9px] text-[#00ffcc]/50 hover:text-[#ff00ff] transition-all"
+                        >
+                          <Download className="w-2.5 h-2.5" />
+                          EXPORT .TXT
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Scene cards */}
+                    <div className="space-y-2">
+                      {storyboardScenes.map((scene) => (
+                        <div
+                          key={scene.index}
+                          className={cn(
+                            "border transition-all",
+                            expandedScene === scene.index
+                              ? "border-[#ff00ff]/60 bg-[#ff00ff]/5"
+                              : "border-[#00ffcc]/15 bg-black/30 hover:border-[#00ffcc]/35",
+                          )}
+                        >
+                          {/* Scene header */}
+                          <button
+                            onClick={() => setExpandedScene(expandedScene === scene.index ? null : scene.index)}
+                            className="w-full flex items-center gap-3 p-3 text-left"
+                          >
+                            <div className="flex-shrink-0 w-7 h-7 border border-[#ff00ff]/50 bg-[#ff00ff]/10 flex items-center justify-center">
+                              <span className="text-[9px] font-bold text-[#ff00ff]">{scene.index}</span>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-0.5">
+                                <span className={cn(
+                                  "text-[8px] tracking-wider font-bold px-1",
+                                  "bg-[#ff00ff]/15 text-[#ff00ff]",
+                                )}>
+                                  {scene.sceneType}
+                                </span>
+                                <span className="text-[8px] text-[#00ffcc]/30">{scene.camera}</span>
+                              </div>
+                              <p className="text-[9px] text-[#00ffcc]/70 truncate italic">"{scene.line}"</p>
+                            </div>
+                            <div className="flex items-center gap-2 flex-shrink-0">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleCopy(`scene-${scene.index}`, scene.prompt);
+                                }}
+                                className="p-1 border border-[#00ffcc]/20 hover:border-[#ff00ff] transition-all"
+                              >
+                                {copiedKey === `scene-${scene.index}` ? (
+                                  <Check className="w-2.5 h-2.5 text-[#ff00ff]" />
+                                ) : (
+                                  <Copy className="w-2.5 h-2.5 text-[#00ffcc]/40" />
+                                )}
+                              </button>
+                              {expandedScene === scene.index ? (
+                                <ChevronUp className="w-3 h-3 text-[#00ffcc]/40" />
+                              ) : (
+                                <ChevronDown className="w-3 h-3 text-[#00ffcc]/40" />
+                              )}
+                            </div>
+                          </button>
+
+                          {/* Expanded scene details */}
+                          {expandedScene === scene.index && (
+                            <div className="px-3 pb-3 border-t border-[#00ffcc]/10">
+                              <div className="grid grid-cols-3 gap-2 my-2">
+                                {[
+                                  ["CAMERA", scene.camera],
+                                  ["LIGHTING", scene.lighting],
+                                  ["SYMBOL", scene.symbol],
+                                ].map(([k, v]) => (
+                                  <div key={k} className="bg-black/40 border border-[#00ffcc]/10 px-2 py-1.5">
+                                    <p className="text-[7px] text-[#00ffcc]/30 tracking-wider">{k}</p>
+                                    <p className="text-[8px] text-[#00ffcc]/70 leading-tight">{v}</p>
+                                  </div>
+                                ))}
+                              </div>
+                              <pre className="bg-black/60 border border-[#00ffcc]/10 p-2 text-[8px] text-[#00ffcc]/60 whitespace-pre-wrap break-words leading-relaxed max-h-40 overflow-y-auto">
+                                {scene.prompt}
+                              </pre>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
