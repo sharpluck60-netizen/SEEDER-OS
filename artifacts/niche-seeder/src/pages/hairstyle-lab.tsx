@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Check, Clock, Copy, Save, Scissors, Shuffle, Sparkles, Trash2, Wand2 } from "lucide-react";
+import { AlertTriangle, Check, Clock, Copy, Lightbulb, Save, Scissors, Search, Shuffle, Sparkles, Trash2, Wand2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -308,6 +308,41 @@ function getQualityScore(hairstyle: LibraryItem, color: Pick<LibraryItem, "id" |
   return { score, label: "Risky", tone: "risk", notes };
 }
 
+function matchesSearch(item: LibraryItem, query: string) {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return [
+    item.name,
+    item.category,
+    item.region,
+    item.gender,
+    ...item.lines,
+  ].some((value) => value.toLowerCase().includes(q));
+}
+
+function getAutoSuggestions(styles: LibraryItem[], selected: LibraryItem, query: string) {
+  const q = query.trim().toLowerCase();
+  const scored = styles
+    .filter((item) => item.id !== selected.id)
+    .map((item) => {
+      let score = 0;
+      if (item.region === selected.region) score += 4;
+      if (item.category === selected.category) score += 3;
+      if (item.name.toLowerCase().includes(q) && q) score += 8;
+      if (item.category.toLowerCase().includes(q) && q) score += 5;
+      if (item.region.toLowerCase().includes(q) && q) score += 5;
+      if (item.lines.some((line) => line.toLowerCase().includes(q)) && q) score += 4;
+      if (item.region === "Celebrity") score += 1;
+      return { item, score };
+    })
+    .sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name));
+
+  return scored
+    .filter(({ score }, index) => score > 0 || index < 6)
+    .slice(0, 6)
+    .map(({ item }) => item);
+}
+
 function SelectionGrid({ title, items, selectedId, onSelect }: { title: string; items: LibraryItem[]; selectedId: string; onSelect: (id: string) => void }) {
   return (
     <section className="border border-border bg-card p-4 space-y-3">
@@ -353,6 +388,7 @@ export function HairstyleLab() {
   const { toast } = useToast();
   const [gender, setGender] = useState<Gender>("female");
   const [regionFilter, setRegionFilter] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState("");
   const [hairstyleId, setHairstyleId] = useState("female-amber-rose-buzz");
   const [colorId, setColorId] = useState(colors[0].id);
   const [styleTypeId, setStyleTypeId] = useState(styleTypes[0].id);
@@ -365,13 +401,15 @@ export function HairstyleLab() {
 
   const genderStyles = hairstyles.filter((item) => item.gender === gender);
   const regionOptions = ["All", ...Array.from(new Set(genderStyles.map((item) => item.region)))];
-  const filteredStyles = regionFilter === "All" ? genderStyles : genderStyles.filter((item) => item.region === regionFilter);
+  const filteredStyles = (regionFilter === "All" ? genderStyles : genderStyles.filter((item) => item.region === regionFilter))
+    .filter((item) => matchesSearch(item, searchQuery));
   const selectedHairstyle = genderStyles.find((item) => item.id === hairstyleId) ?? genderStyles[0];
   const selectedColor = colors.find((item) => item.id === colorId) ?? colors[0];
   const selectedStyleType = styleTypes.find((item) => item.id === styleTypeId) ?? styleTypes[0];
   const selectedLightingType = lightingTypes.find((item) => item.id === lightingTypeId) ?? lightingTypes[0];
   const selectedModelType = modelTypes.find((item) => item.id === modelTypeId) ?? modelTypes[0];
   const quality = getQualityScore(selectedHairstyle, selectedColor, selectedLightingType, selectedModelType);
+  const suggestions = getAutoSuggestions(genderStyles, selectedHairstyle, searchQuery);
 
   const prompt = useMemo(() => buildPrompt(selectedHairstyle, selectedColor, selectedStyleType, selectedLightingType, selectedModelType, aspectRatio), [selectedHairstyle, selectedColor, selectedStyleType, selectedLightingType, selectedModelType, aspectRatio]);
 
@@ -382,6 +420,7 @@ export function HairstyleLab() {
   function switchGender(nextGender: Gender) {
     setGender(nextGender);
     setRegionFilter("All");
+    setSearchQuery("");
     setHairstyleId(hairstyles.find((item) => item.gender === nextGender)?.id ?? hairstyles[0].id);
   }
 
@@ -471,6 +510,43 @@ export function HairstyleLab() {
                 </button>
               ))}
             </div>
+          </section>
+
+          <section className="border border-border bg-card p-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <Search className="w-4 h-4 text-primary" />
+              <h2 className="text-[10px] uppercase tracking-widest text-muted-foreground font-bold">Search Styles</h2>
+            </div>
+            <input
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search celebrity, Asian, bob, fade, waves, braids..."
+              className="w-full bg-background border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary"
+            />
+            <div className="flex items-start gap-2 border border-primary/20 bg-primary/5 p-3">
+              <Lightbulb className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+              <div className="space-y-2 min-w-0">
+                <div className="text-[10px] uppercase tracking-widest text-primary font-bold">Auto Suggestions</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {suggestions.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setHairstyleId(item.id);
+                        setRegionFilter(item.region);
+                      }}
+                      className="border border-primary/30 text-primary hover:bg-primary/10 px-2.5 py-1 text-[9px] uppercase tracking-wider font-bold transition-colors"
+                    >
+                      {item.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <p className="text-[9px] text-muted-foreground">
+              Showing {filteredStyles.length} of {genderStyles.length} {gender === "female" ? "female" : "male"} styles.
+            </p>
           </section>
 
           <SelectionGrid title={`${gender === "female" ? "Female" : "Male"} Hairstyles`} items={filteredStyles} selectedId={selectedHairstyle.id} onSelect={setHairstyleId} />
