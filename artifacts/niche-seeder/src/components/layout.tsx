@@ -25,6 +25,7 @@ import {
   Sparkles,
   LogOut,
   User,
+  Wand2,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useClerk, useUser } from "@clerk/react";
@@ -139,6 +140,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: "/image-lab", label: "IMAGE LAB", icon: Instagram },
     { href: "/photo-studio", label: "PHOTO STUDIO", icon: Camera },
     { href: "/hairstyle-lab", label: "HAIRSTYLE LAB", icon: Scissors },
+    { href: "/tattoo-studio", label: "TATTOO STUDIO", icon: Wand2 },
     { href: "/creative-studio", label: "CREATIVE STUDIO", icon: Film },
     { href: "/director-lab", label: "DIRECTOR LAB", icon: Clapperboard },
     { href: "/story-bible", label: "STORY BIBLE", icon: BookOpen },
