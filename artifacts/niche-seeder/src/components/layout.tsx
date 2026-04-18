@@ -145,6 +145,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: "/cinematographer-studio", label: "DOP STUDIO", icon: Film },
     { href: "/creative-studio", label: "CREATIVE STUDIO", icon: Film },
     { href: "/director-lab", label: "DIRECTOR LAB", icon: Clapperboard },
+    { href: "/movie-production-board", label: "PRODUCTION BOARD", icon: Clapperboard },
     { href: "/story-bible", label: "STORY BIBLE", icon: BookOpen },
     { href: "/drama-engine", label: "DRAMA ENGINE", icon: Sparkles },
     { href: "/caption-lab", label: "CAPTION LAB", icon: Type },

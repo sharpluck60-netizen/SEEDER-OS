@@ -36,6 +36,7 @@ pnpm workspace monorepo using TypeScript.
 - **Director Lab**: Cinematic continuity engine that accepts 1-3 uploaded images as anchor frames, visually analyzes people/settings/props/mood, detects a movie idea, builds a 6-10 shot scene with camera/SFX/VFX/dialogue/next-shot prompts, explains creative choices with Director Notes, offers Creative Rescue options for mismatched images, and seeds Episode 1/2 direction
 - **DOP Studio**: Sidebar-accessible cinematography workflow that explains how a Director of Photography works, casts a DP by visual language, accepts Director Lab handoff notes, builds a production brief and shot list, and generates model-specific prompts with lens, lighting, colour, movement, composition, continuity, VFX, and audio direction.
 - **Director Lab → DOP Studio flow**: Director Lab creates the story/sequence logic and can send a DOP handoff directly into DOP Studio; DOP Studio translates that handoff into production coverage, lens/light/focus decisions, continuity rules, and model-ready shot execution.
+- **Movie Production Board**: Sidebar-accessible local production tracker for moving scenes from idea to Director Lab, DOP Studio, prompts, generated clips/images, and approved status. Director Lab and DOP Studio can save scenes into the board.
 
 ## Creative Tools
 

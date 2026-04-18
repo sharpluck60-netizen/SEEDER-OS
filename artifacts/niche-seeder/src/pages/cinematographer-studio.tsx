@@ -85,6 +85,7 @@ type DOPShot = {
 const promptHistoryKey = "cinematographer-studio-history";
 const customDPsKey = "cinematographer-studio-custom-dps";
 const directorHandoffKey = "director-lab-dop-handoff";
+const productionBoardKey = "movie-production-board-scenes";
 const maxSavedPrompts = 12;
 const maxCustomDPs = 15;
 
@@ -1334,6 +1335,34 @@ export function CinematographerStudio() {
     if (selectedDP?.id === id) setSelectedDP(null);
   }
 
+  function handleSaveShotListToBoard() {
+    if (!selectedDP) {
+      toast({ title: "No DP selected", description: "Choose a DP before saving to the board.", variant: "destructive" });
+      return;
+    }
+    const raw = localStorage.getItem(productionBoardKey);
+    const existing = raw ? JSON.parse(raw) : [];
+    const now = new Date().toISOString();
+    const sceneLabel = SCENE_TYPES.find((s) => s.id === sceneType)?.label || sceneType;
+    const entry = {
+      id: `dop-${Date.now()}`,
+      title: sceneDesc.trim() ? sceneDesc.trim().slice(0, 80) : `${sceneLabel} — ${selectedDP.name}`,
+      project: genre,
+      stage: "dop",
+      description: sceneDesc.trim() || `${sceneLabel} in ${location} at ${timeOfDay}`,
+      directorHandoff,
+      dopName: selectedDP.name,
+      shotList: prompts.shotList || "",
+      promptNotes: currentPrompt,
+      assetUrl: "",
+      notes: `Aspect ratio: ${aspectRatio}\nLocation: ${location}\nTime: ${timeOfDay}\nIdentity: ${identity || "—"}`,
+      createdAt: now,
+      updatedAt: now,
+    };
+    localStorage.setItem(productionBoardKey, JSON.stringify([entry, ...(Array.isArray(existing) ? existing : [])]));
+    toast({ title: "Saved to Production Board", description: "The DOP shot list is now trackable." });
+  }
+
   const currentPrompt = prompts[activeTab] || "";
 
   return (
@@ -1728,6 +1757,14 @@ export function CinematographerStudio() {
                 >
                   {copiedKey === "dop-shot-list" ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
                   COPY LIST
+                </button>
+                <button
+                  onClick={handleSaveShotListToBoard}
+                  disabled={!selectedDP}
+                  className="flex items-center gap-1 px-2 py-1 border border-[#00ffcc]/40 bg-[#00ffcc]/10 hover:bg-[#00ffcc]/20 text-[#00ffcc] text-[9px] font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                  <Save className="w-2.5 h-2.5" />
+                  SAVE BOARD
                 </button>
               </div>
             </div>

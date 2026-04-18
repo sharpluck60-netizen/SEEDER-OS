@@ -17,6 +17,7 @@ import {
   Film,
   AlertCircle,
   Copy,
+  Save,
   ChevronDown,
   ChevronUp,
   MessageSquare,
@@ -128,6 +129,7 @@ const PACES = ["Slow Burn", "Steady", "Fast & Kinetic", "Frenetic"];
 const STYLES = ["Cinematic Realism", "Anime / Cel Shaded", "Cyberpunk", "Vintage 35mm", "Neon Noir", "Ethereal Fantasy"];
 const ACTION_MODES = ["Auto Detect", "Driving Scene", "Dialogue Scene", "Chase / Escape", "Interior Tension", "World Reveal"];
 const DOP_HANDOFF_STORAGE_KEY = "director-lab-dop-handoff";
+const PRODUCTION_BOARD_STORAGE_KEY = "movie-production-board-scenes";
 
 function buildDirectorToDOPHandoff(result: AnalysisResult, controls: { dialogueMode: string; tone: string; pace: string; style: string; actionMode: string }): string {
   return `[DIRECTOR LAB → DOP STUDIO HANDOFF]\n\n` +
@@ -161,6 +163,32 @@ function buildDirectorToDOPHandoff(result: AnalysisResult, controls: { dialogueM
       `Transition: ${shot.transition}`
     ).join("\n\n") +
     `\n\nDOP TASK\nTranslate this direction into a practical cinematography plan: lens package, shot coverage, lighting motivation, camera movement, focus behaviour, continuity rules, and model-ready prompts.`;
+}
+
+function addDirectorResultToProductionBoard(result: AnalysisResult, controls: { dialogueMode: string; tone: string; pace: string; style: string; actionMode: string }) {
+  const handoff = buildDirectorToDOPHandoff(result, controls);
+  const raw = localStorage.getItem(PRODUCTION_BOARD_STORAGE_KEY);
+  const existing = raw ? JSON.parse(raw) : [];
+  const now = new Date().toISOString();
+  const next = [
+    {
+      id: `director-${Date.now()}`,
+      title: result.scene.sceneTitle || result.movieIdea.title,
+      project: result.movieIdea.title,
+      stage: "director",
+      description: result.scene.scenePurpose,
+      directorHandoff: handoff,
+      dopName: "",
+      shotList: "",
+      promptNotes: result.scene.shots.map((shot) => `Shot ${shot.shotNumber}: ${shot.imagePrompt}`).join("\n\n"),
+      assetUrl: "",
+      notes: result.directorNotes,
+      createdAt: now,
+      updatedAt: now,
+    },
+    ...(Array.isArray(existing) ? existing : []),
+  ];
+  localStorage.setItem(PRODUCTION_BOARD_STORAGE_KEY, JSON.stringify(next));
 }
 
 export function DirectorLab() {
@@ -585,6 +613,17 @@ export function DirectorLab() {
                     </p>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="rounded-none border-primary/30 text-primary hover:bg-primary/10 uppercase tracking-wider text-xs"
+                      onClick={() => {
+                        addDirectorResultToProductionBoard(result, controls);
+                        toast({ title: "Added to Production Board", description: "The scene is ready for DOP tracking." });
+                      }}
+                    >
+                      <Save className="w-3 h-3 mr-1.5" /> Add to Board
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"
