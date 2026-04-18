@@ -104,7 +104,9 @@ export function StoryBible() {
     setLoading(true);
     try {
       const r = await fetch(`${BASE()}/api/drama-series`);
-      setSeriesList(await r.json());
+      if (!r.ok) throw new Error(`Server error ${r.status}`);
+      const data = await r.json();
+      setSeriesList(Array.isArray(data) ? data : []);
     } catch { toast({ title: "Failed to load series", variant: "destructive" }); }
     finally { setLoading(false); }
   }
