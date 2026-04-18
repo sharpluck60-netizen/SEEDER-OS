@@ -5,6 +5,7 @@ import {
   ChevronUp,
   Clock,
   Copy,
+  Cpu,
   Eye,
   Film,
   Lock,
@@ -438,10 +439,136 @@ function buildSDXLPrompt(dp: DP, scene: string, genre: string, location: string,
     `NEGATIVE: digital look, sharp HDR, oversaturated, plastic skin, video, TV, watermark, text, logo`;
 }
 
+const DP_VFX_DNA: Record<string, {
+  lensBehavior: string;
+  filmDamage: string;
+  depthOfField: string;
+  motionBlur: string;
+  rackFocus: string;
+}> = {
+  deakins: {
+    lensBehavior: "Clean anamorphic — controlled horizontal flares only on practical light sources. No chromatic aberration. Corrected in camera.",
+    filmDamage: "Minimal grain structure — precise ISO control. Slight halation on practical highlights only. No artefacts.",
+    depthOfField: "Deep focus with sharp highlight falloff. Bokeh smooth and intentional. Wide open but fully controlled.",
+    motionBlur: "180-degree shutter only. Motion always clean during camera moves. No digital motion blur added.",
+    rackFocus: "Slow, deliberate rack focus — earns its movement. Never snap focus. Pull timed to emotional beat, not action.",
+  },
+  lubezki: {
+    lensBehavior: "Ultra-wide anamorphic squeeze on key shots. Heavy lens flare accepted — never corrected. Barrel distortion at edge of frame as immersive texture.",
+    filmDamage: "Organic grain — pushed film stock texture. Exposure variations within a take as intentional texture, not error.",
+    depthOfField: "Shallow to mid — everything in motion, nothing fully resolved. Subjects sharp while world breathes around them.",
+    motionBlur: "Full 360-degree shutter sweep on circular moves. Motion blur is part of the immersion — never fight it.",
+    rackFocus: "No clean rack focus — camera breathes naturally. If focus shifts, it follows the organic choreography of bodies moving through space.",
+  },
+  willis: {
+    lensBehavior: "No flare — light sources fully controlled. No aberration visible. Glass chosen for opacity and shadow depth, not character.",
+    filmDamage: "Heavy grain pushed from high-contrast print. Deep shadow grain is coarse and deliberate — printed darkness.",
+    depthOfField: "Extremely deep focus — everything sharp, nothing soft. Subjects in shadow, backgrounds in focus. Darkness, not blur.",
+    motionBlur: "No motion blur — locked-off camera. When there is motion, it is still and crisp. Stillness is the VFX.",
+    rackFocus: "No rack focus. Willis refused to use the focus pull as an emotional device. If someone is in shadow, they stay in shadow.",
+  },
+  hall: {
+    lensBehavior: "Deliberate lens flare as narrative punctuation — golden, diffused, intentional. Flare arrives when the scene needs it.",
+    filmDamage: "Silk-diffused grain — soft, warm, slightly worn. High-contrast beauty halation on backlit subjects.",
+    depthOfField: "Shallow — creamy bokeh behind backlit subjects. The blurred world behind the subject glows.",
+    motionBlur: "Graceful crane motion with 180-degree shutter warmth. Blur on intentional crane sweeps carries emotional weight.",
+    rackFocus: "Slow revelation rack focus from extreme close-up detail to wide emotional context — his signature reveal.",
+  },
+  doyle: {
+    lensBehavior: "Extreme chromatic aberration on edges — neon bleed, colour fringing left intact. Lens character over technical cleanliness.",
+    filmDamage: "Step-printed motion artefacts in slow-motion sequences. High-speed stock grain — colour noise accepted as texture.",
+    depthOfField: "Mixed — extreme telephoto compression with shallow focus on subject against neon-blurred city wash.",
+    motionBlur: "Speed-ramped blur as emotional punctuation. Slow motion treated as longing, not action. Blur is poetic.",
+    rackFocus: "Snap rack focus from texture to subject — fabric, food, skin, then face. Intimacy through abrupt focus shift.",
+  },
+  kaminski: {
+    lensBehavior: "Bleach-bypass desaturation affecting lens contrast. Overexposed window sources intentionally bloom — clipping as realism.",
+    filmDamage: "High-speed documentary grain — pushed stock artefacts. Crash-zoom introduces focus breathing as intent, not error.",
+    depthOfField: "Shallow in chaos — rack focus during action as the camera fights to find its subject.",
+    motionBlur: "Whip-pan motion blur as war chaos. Shutter left open during action — motion blur as violence.",
+    rackFocus: "Aggressive rack focus during confrontation — camera struggling for focus mirrors subject struggling for survival.",
+  },
+  storaro: {
+    lensBehavior: "Strong colour gel effect on lens — warm source colours bleed into frame. No flare, but colour temperature contamination.",
+    filmDamage: "Rich Technicolor-era grain structure — warm and painterly. Shadow grain carries amber undertone.",
+    depthOfField: "Mid-range focus — entire psychological field in view. Architecture and subject share the depth plane.",
+    motionBlur: "Slow dolly motion with 180-degree shutter warmth. Motion blur is painterly, not kinetic.",
+    rackFocus: "Slow pull from architecture to subject — political and spatial context resolves into human face.",
+  },
+  pfister: {
+    lensBehavior: "IMAX-scale clean optics — maximum resolution, no aberration. Glass chosen for sharpness at epic scale.",
+    filmDamage: "IMAX film grain — coarse at close range, invisible at scale. City surfaces carry grain like infrastructure.",
+    depthOfField: "Deep — everything sharp, scale maximised. Human figure in sharp focus against in-focus city.",
+    motionBlur: "Helicopter aerial motion with clean shutter. Vehicle motion carries motion blur that communicates scale.",
+    rackFocus: "Slow epic rack focus from city infrastructure to human face — scale compression as dramatic reveal.",
+  },
+  young: {
+    lensBehavior: "Vintage Cooke lens character — subtle breathing, warm micro-aberration at edges. No correction of period glass.",
+    filmDamage: "16mm grain texture — intimate, warm, present. Grain is a dignifying texture, not degradation.",
+    depthOfField: "Very shallow — wide open T1.3. Subject fills frame, world falls away into warm darkness.",
+    motionBlur: "Subtle breathing motion — handheld restraint. No dramatic motion blur. The camera waits.",
+    rackFocus: "No rack focus in the traditional sense. Focus placed on skin, held. The face is always the anchor.",
+  },
+  almendros: {
+    lensBehavior: "Shooting directly into the light source — lens flare unavoidable and accepted. Silhouette optics. Naturalistically degraded.",
+    filmDamage: "Impressionist-era grain — organic, golden, imprecise. Grain is warmth, not noise.",
+    depthOfField: "Mid to deep — natural environment sharp. Subject silhouetted, landscape in focus behind.",
+    motionBlur: "No motion — camera still. When the world moves through frame, it moves with natural motion blur.",
+    rackFocus: "No rack focus — time of day IS the focus shift. As magic hour fades, colour temperature IS the transition.",
+  },
+  zsigmond: {
+    lensBehavior: "Pre-flashed stock reduces contrast through the lens — milky highlight roll-off, fog-diffused definition.",
+    filmDamage: "Pre-flashed film artefacts — reduced shadow density, elevated black level, fog-machine atmospheric grain.",
+    depthOfField: "Mid — fog and haze reduce optical sharpness naturally. Focus softened by atmosphere, not optics.",
+    motionBlur: "Slow zoom during action — zoom-as-dolly technique. Motion is creeping, not kinetic.",
+    rackFocus: "Slow zoom-rack combo — Zsigmond's trademark: zoom and focus pulled simultaneously as dread builds.",
+  },
+  lubezki2: {
+    lensBehavior: "Large-format wide clean optics — maximum field of view, controlled flare on environmental light sources.",
+    filmDamage: "Minimal — digital clean large-format. Grain added in grade, not in camera. Technical precision.",
+    depthOfField: "Deep — environmental scale requires everything sharp. Human in focus against sharp alien landscape.",
+    motionBlur: "Phantom Flex high-speed blur for key action beats — technical precision motion blur at exact frame.",
+    rackFocus: "Slow pull from environment scale to human detail — establishing scale before intimacy.",
+  },
+};
+
+const SCENE_VFX_NOTES: Record<string, string> = {
+  opening: "No VFX interruption — let the environment establish itself cleanly. Depth of field and natural exposure build the world.",
+  establishing: "Aerial or wide VFX allowed: drone push or slow dolly establishing. No cuts. Single unbroken reveal.",
+  confrontation: "Subtle push into subject during silence before peak. Minimal VFX — tension is structural, not technical.",
+  reveal: "Shallow depth of field as reveal mechanism — world blurs as subject clarifies. Focus pull IS the VFX.",
+  dialogue: "Locked off or very slow drift. No VFX distraction. The frame is held so the performance can breathe.",
+  monologue: "Single-source motivated light as VFX. Slow imperceptible push into face. Nothing else moves.",
+  action: "Motion blur as kinetic energy. Ramped speed at peak impact only. Camera violence mirrors physical violence.",
+  death: "Everything slows. Shutter opens — motion blur spreads. Focus softens. Depth of field collapses as subject fades.",
+  triumph: "Rack focus from detail to wide — world opening. Lens flare (if DP allows) as emotional release. Frame expands.",
+  dream: "Rack focus drift — in and out of sharp. Grain increases. Motion blur softens all hard edges. Reality loses grip.",
+};
+
+function buildVFXLayer(dp: DP, scene: string): string {
+  const vfx = DP_VFX_DNA[dp.id] || {
+    lensBehavior: "Motivated lens behavior — no gratuitous aberration. Glass serves the story.",
+    filmDamage: "Controlled grain texture — present but not intrusive.",
+    depthOfField: "Depth of field serves the emotional focus of the scene.",
+    motionBlur: "Natural 180-degree shutter motion blur — cinematic standard.",
+    rackFocus: "Focus pulls timed to dramatic beat.",
+  };
+  const sceneNote = SCENE_VFX_NOTES[scene] || "VFX serves the scene — nothing gratuitous.";
+  return `── IN-CAMERA VFX / TECHNICAL LAYER ──────────────────────\n\n` +
+    `LENS BEHAVIOR:\n${vfx.lensBehavior}\n\n` +
+    `FILM DAMAGE / GRAIN:\n${vfx.filmDamage}\n\n` +
+    `DEPTH OF FIELD:\n${vfx.depthOfField}\n\n` +
+    `MOTION BLUR:\n${vfx.motionBlur}\n\n` +
+    `RACK FOCUS TIMING:\n${vfx.rackFocus}\n\n` +
+    `SCENE VFX NOTE:\n${sceneNote}\n\n` +
+    `─────────────────────────────────────────────────────────`;
+}
+
 function buildRunwayPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `[SUBJECT: ${identity.trim()} — identity fixed throughout clip]\n` : "";
   const desc = sceneDesc.trim() ? `SCENE: ${sceneDesc.trim()}\n` : "";
+  const vfxLayer = buildVFXLayer(dp, scene);
   return `[RUNWAY GEN-3 — CINEMATOGRAPHER STUDIO]\n` +
     `${idBlock}${desc}` +
     `SCENE TYPE: ${sceneLabel} — ${genre} film\n` +
@@ -451,8 +578,125 @@ function buildRunwayPrompt(dp: DP, scene: string, genre: string, location: strin
     `LIGHTING: ${dp.lightingPhilosophy.split(".")[0]}\n` +
     `COLOR: ${dp.colorSignature.split(".")[0]}\n` +
     `MOOD: ${dp.moodWords.join(", ")}\n` +
-    `VISUAL REFERENCES: ${dp.iconicFilms.slice(0, 3).join(", ")}\n` +
+    `VISUAL REFERENCES: ${dp.iconicFilms.slice(0, 3).join(", ")}\n\n` +
+    `${vfxLayer}\n\n` +
     `DURATION: 6–8 seconds. ${ar}. 24fps film look. No text overlays.`;
+}
+
+// ── DP CAST ENGINE ───────────────────────────────────────────────────────────
+
+type CastResult = {
+  dp: DP;
+  score: number;
+  matchReasons: string[];
+  dominantMatch: string;
+};
+
+const DP_CAST_SIGNALS: Record<string, { keywords: string[]; weight: number }[]> = {
+  deakins: [
+    { keywords: ["natural light", "single source", "motivated", "desert", "horizon", "amber", "cold blue", "silhouette", "austere", "contemplative", "desolate", "vast", "landscape", "sparse", "restrained", "prime lens", "deliberate", "noir", "night", "winter", "blade runner", "shawshank", "skyfall", "1917", "no country"], weight: 3 },
+    { keywords: ["crime", "thriller", "rural", "barren", "shadow", "deep focus", "natural", "dusk", "dawn", "wide open", "negative space", "slow", "long take"], weight: 2 },
+    { keywords: ["dramatic", "cinematic", "film", "grain", "dark", "moody", "atmospheric", "still"], weight: 1 },
+  ],
+  lubezki: [
+    { keywords: ["long take", "continuous", "unbroken", "circular", "handheld", "magic hour", "available light", "no artificial", "nature", "forest", "jungle", "survival", "wilderness", "immersive", "visceral", "360", "revenant", "gravity", "birdman", "children of men", "tree of life"], weight: 3 },
+    { keywords: ["wind", "breath", "organic", "raw", "natural", "environmental", "wide angle", "ultra wide", "golden hour", "orbit", "choreography"], weight: 2 },
+    { keywords: ["action", "movement", "epic", "world", "sky", "earth", "war", "adventure"], weight: 1 },
+  ],
+  willis: [
+    { keywords: ["shadow", "darkness", "underexposed", "top light", "power", "authority", "mafia", "godfather", "gangster", "manhattan", "ceiling light", "no fill", "high contrast", "symmetrical", "silhouette", "crime family", "organized crime", "locked off", "still camera", "mahogany", "dark interior"], weight: 3 },
+    { keywords: ["crime", "noir", "drama", "male", "authority", "interior", "closed", "confined", "night", "candlelight", "single lamp", "oppressive"], weight: 2 },
+    { keywords: ["dark", "moody", "shadow", "black", "ambiguous", "moral", "complex"], weight: 1 },
+  ],
+  hall: [
+    { keywords: ["backlit", "golden", "lens flare", "suburban", "beauty", "melancholy", "poetic", "american beauty", "road to perdition", "butch cassidy", "in cold blood", "elegy", "nostalgia", "longing", "diffused", "silk diffusion", "backlight"], weight: 3 },
+    { keywords: ["warm", "amber", "glow", "suburban", "family", "loss", "beauty in ugliness", "redemption", "bittersweet", "graceful", "crane"], weight: 2 },
+    { keywords: ["drama", "emotional", "light", "warm", "afternoon", "summer", "golden"], weight: 1 },
+  ],
+  doyle: [
+    { keywords: ["neon", "hong kong", "asian", "urban", "longing", "isolation", "rain", "wet pavement", "saturated", "in the mood for love", "hero", "chungking express", "2046", "happy together", "desire", "slow motion", "step print", "mirror", "reflection", "neon sign", "nightclub"], weight: 3 },
+    { keywords: ["city", "night", "color", "saturated", "red", "green", "gold", "close up", "texture", "fabric", "food", "skin", "handheld", "telephoto", "urban loneliness"], weight: 2 },
+    { keywords: ["romance", "obsession", "city", "night", "rain", "mood", "sensory"], weight: 1 },
+  ],
+  kaminski: [
+    { keywords: ["war", "bleach bypass", "desaturated", "documentary", "schindler", "saving private ryan", "lincoln", "historical", "holocaust", "handheld chaos", "overexposed window", "high speed grain", "witness", "realism", "documentary feel", "crash zoom", "whip pan"], weight: 3 },
+    { keywords: ["history", "violence", "trauma", "monochrome", "cold", "grey", "ash", "smoke", "soldier", "civilian", "survivor", "evidence"], weight: 2 },
+    { keywords: ["drama", "war film", "history", "serious", "heavy", "moral weight"], weight: 1 },
+  ],
+  storaro: [
+    { keywords: ["color psychology", "warm cool", "apocalypse now", "conformist", "reds", "last tango", "dick tracy", "painterly", "operatic", "political", "italian", "colour gel", "amber blue split", "warm cold contrast", "psychological color", "renaissance"], weight: 3 },
+    { keywords: ["war", "revolution", "power", "architecture", "geometry", "political", "oppression", "passion", "sensual", "warm", "cold", "color theory"], weight: 2 },
+    { keywords: ["drama", "political", "historical", "epic", "colour", "warm", "deep"], weight: 1 },
+  ],
+  pfister: [
+    { keywords: ["imax", "batman", "dark knight", "inception", "nolan", "gotham", "city scale", "urban", "night city", "blue steel", "practical light", "helicopter", "aerial", "skyscraper", "architecture", "industrial", "scale", "hero shot", "low angle"], weight: 3 },
+    { keywords: ["city", "action", "thriller", "glass", "steel", "concrete", "night", "rain", "large scale", "superhero", "heist", "psychological"], weight: 2 },
+    { keywords: ["epic", "night", "urban", "crime", "thriller", "large", "imposing"], weight: 1 },
+  ],
+  young: [
+    { keywords: ["underexposed", "intimate", "available light", "dignified", "arrival", "selma", "ain't them bodies saints", "a most violent year", "anti spectacle", "skin tone", "16mm", "35mm", "cooke", "quiet", "restrained", "dignified"], weight: 3 },
+    { keywords: ["intimate", "dark", "shadow", "face", "close", "presence", "quiet", "still", "grace", "dignity", "civil rights", "protest", "community"], weight: 2 },
+    { keywords: ["drama", "intimate", "character", "face", "human", "quiet", "serious"], weight: 1 },
+  ],
+  almendros: [
+    { keywords: ["magic hour", "golden hour", "days of heaven", "silhouette", "pastoral", "impressionist", "wheat", "harvest", "prairie", "sunset", "dusk", "backlit", "nature", "painting", "tableau", "still camera", "landscape painting", "timeless"], weight: 3 },
+    { keywords: ["natural", "outdoor", "field", "sky", "light", "agricultural", "rural", "farming", "historical", "period", "summer", "heat", "warmth"], weight: 2 },
+    { keywords: ["nature", "beauty", "golden", "outdoor", "rural", "pastoral", "warm"], weight: 1 },
+  ],
+  zsigmond: [
+    { keywords: ["mccabe", "deer hunter", "heaven's gate", "close encounters", "long goodbye", "frontier", "pre-flash", "fog", "haze", "snow", "winter", "desaturated", "muted", "earth tone", "desolation", "lonely", "american myth", "western frontier", "zoom"], weight: 3 },
+    { keywords: ["winter", "cold", "fog", "mist", "haze", "frontier", "desolate", "melancholy", "american", "working class", "grief", "isolation", "rural"], weight: 2 },
+    { keywords: ["winter", "cold", "dark", "american", "rural", "sad", "lonely"], weight: 1 },
+  ],
+  lubezki2: [
+    { keywords: ["sci fi", "science fiction", "space", "alien", "martian", "prometheus", "large format", "planet", "hostile environment", "technology", "dariusz wolski", "ridley scott", "scale", "environmental"], weight: 3 },
+    { keywords: ["space", "alien", "future", "technology", "planet", "desert", "survival", "large", "wide", "epic", "clean", "high key"], weight: 2 },
+    { keywords: ["sci fi", "future", "tech", "space", "epic", "large", "scale"], weight: 1 },
+  ],
+};
+
+function castEngine(text: string, dps: DP[]): CastResult[] {
+  const normalized = text.toLowerCase();
+
+  return dps.map((dp) => {
+    const signals = DP_CAST_SIGNALS[dp.id] || [];
+    let score = 0;
+    const matchReasons: string[] = [];
+
+    for (const tier of signals) {
+      for (const kw of tier.keywords) {
+        if (normalized.includes(kw)) {
+          score += tier.weight;
+          if (tier.weight >= 2) {
+            matchReasons.push(kw);
+          }
+        }
+      }
+    }
+
+    // Bonus: direct DP name match
+    if (normalized.includes(dp.name.toLowerCase())) score += 10;
+
+    // Bonus: film title match
+    for (const film of dp.iconicFilms) {
+      if (normalized.includes(film.toLowerCase())) score += 5;
+    }
+
+    // Bonus: mood word match
+    for (const mood of dp.moodWords) {
+      if (normalized.includes(mood.toLowerCase())) score += 2;
+    }
+
+    // Derive dominant match reason from top signals hit
+    const dominantMatch = matchReasons.length > 0
+      ? `Matched on: ${matchReasons.slice(0, 3).join(", ")}`
+      : `Visual affinity with ${dp.moodWords.slice(0, 2).join(", ")} aesthetic`;
+
+    return { dp, score, matchReasons: matchReasons.slice(0, 5), dominantMatch };
+  })
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
 }
 
 const DP_SONIC_DNA: Record<string, { texture: string; scoreTone: string; signature: string }> = {
@@ -647,6 +891,13 @@ export function CinematographerStudio() {
   const [customColor, setCustomColor] = useState("");
   const [customMood, setCustomMood] = useState("");
 
+  // Cast Engine
+  const [castText, setCastText] = useState("");
+  const [castResults, setCastResults] = useState<CastResult[]>([]);
+  const [castRunning, setCastRunning] = useState(false);
+  const [castDone, setCastDone] = useState(false);
+  const [showCastEngine, setShowCastEngine] = useState(false);
+
   // Scene Sequence Mode
   const [sequenceMode, setSequenceMode] = useState(false);
   const [lockedWorld, setLockedWorld] = useState<LockedWorld | null>(null);
@@ -818,6 +1069,25 @@ export function CinematographerStudio() {
     });
   }
 
+  function handleCast() {
+    if (!castText.trim()) return;
+    setCastRunning(true);
+    setCastDone(false);
+    setCastResults([]);
+    // Simulate analysis delay for UX
+    setTimeout(() => {
+      const results = castEngine(castText, allDPs);
+      setCastResults(results);
+      setCastRunning(false);
+      setCastDone(true);
+      if (results.length === 0) {
+        toast({ title: "No strong match found", description: "Try adding more visual language — lighting, tone, location, genre cues.", variant: "destructive" });
+      } else {
+        toast({ title: `Cast complete — ${results[0].dp.name} recommended`, description: results[0].dominantMatch });
+      }
+    }, 1200);
+  }
+
   function handleRandomize() {
     const pool = filteredDPs.length > 0 ? filteredDPs : DPS;
     setSelectedDP(pool[Math.floor(Math.random() * pool.length)]);
@@ -890,6 +1160,150 @@ export function CinematographerStudio() {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
         {/* LEFT COLUMN */}
         <div className="xl:col-span-2 space-y-4">
+
+          {/* Cast Engine */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Cpu className="w-3 h-3 text-[#ff00ff]" />
+                <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">DP CAST ENGINE</span>
+                <span className="text-[8px] bg-[#ff00ff]/15 border border-[#ff00ff]/30 text-[#ff00ff]/70 px-1.5 py-0.5">AI MATCH</span>
+              </div>
+              <button
+                onClick={() => setShowCastEngine(!showCastEngine)}
+                className="text-[9px] text-[#00ffcc]/40 hover:text-[#00ffcc] transition-all"
+              >
+                {showCastEngine ? "CLOSE" : "OPEN"}
+              </button>
+            </div>
+
+            {!showCastEngine && (
+              <p className="text-[9px] text-[#00ffcc]/35">
+                Paste a script, scene description, or full treatment — the engine reads it and assigns the best DP for the job.
+              </p>
+            )}
+
+            {showCastEngine && (
+              <div className="space-y-3">
+                <p className="text-[9px] text-[#00ffcc]/40 leading-relaxed">
+                  Paste any scene description, script extract, episode treatment, or visual brief. The engine reads the visual language and matches it against each DP's lighting philosophy, lens grammar, mood vocabulary, and cinematic references.
+                </p>
+                <textarea
+                  value={castText}
+                  onChange={(e) => { setCastText(e.target.value); setCastDone(false); setCastResults([]); }}
+                  placeholder={`Example:\n"Rain-soaked urban alleyway at deep night. A detective stands under a single practical lamp. Deep shadow. High contrast. Crime noir. The city is a character. Hard, geometric architecture. Desolate beauty."`}
+                  rows={5}
+                  className="w-full bg-black/50 border border-[#00ffcc]/20 text-[#00ffcc] text-[9px] px-3 py-2 outline-none focus:border-[#ff00ff]/50 placeholder:text-[#00ffcc]/20 resize-none leading-relaxed"
+                />
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleCast}
+                    disabled={!castText.trim() || castRunning}
+                    className={cn(
+                      "flex items-center gap-1.5 px-4 py-1.5 border text-[9px] font-bold tracking-wider transition-all",
+                      castRunning
+                        ? "border-[#ff00ff]/30 text-[#ff00ff]/40 cursor-wait"
+                        : "border-[#ff00ff]/60 bg-[#ff00ff]/10 hover:bg-[#ff00ff]/20 text-[#ff00ff]",
+                    )}
+                  >
+                    <Cpu className="w-2.5 h-2.5" />
+                    {castRunning ? "ANALYSING..." : "CAST DP"}
+                  </button>
+                  {castDone && castResults.length > 0 && (
+                    <span className="text-[9px] text-[#00ffcc]/40">{castResults.length} match{castResults.length > 1 ? "es" : ""} ranked</span>
+                  )}
+                </div>
+
+                {castRunning && (
+                  <div className="border border-[#ff00ff]/15 bg-black/30 p-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1.5 h-1.5 rounded-full bg-[#ff00ff] animate-pulse" />
+                      <span className="text-[9px] text-[#ff00ff]/60">Reading visual language — matching against {allDPs.length} cinematographers...</span>
+                    </div>
+                  </div>
+                )}
+
+                {castDone && castResults.length === 0 && (
+                  <div className="border border-red-500/20 bg-red-500/5 p-3">
+                    <p className="text-[9px] text-red-400/70">No strong visual match found. Add more specific language — lighting type, location, mood words, genre, or reference films.</p>
+                  </div>
+                )}
+
+                {castResults.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-[8px] text-[#00ffcc]/30 tracking-wider">CAST RESULTS — RANKED BY VISUAL AFFINITY</p>
+                    {castResults.map((result, i) => (
+                      <div
+                        key={result.dp.id}
+                        className={cn(
+                          "border p-3 transition-all",
+                          i === 0
+                            ? "border-[#ff00ff]/50 bg-[#ff00ff]/5"
+                            : "border-[#00ffcc]/15 bg-black/20",
+                        )}
+                      >
+                        <div className="flex items-start justify-between gap-2 mb-2">
+                          <div className="flex items-center gap-2">
+                            <span className={cn("text-[8px] font-bold w-4", i === 0 ? "text-[#ff00ff]" : "text-[#00ffcc]/40")}>
+                              #{i + 1}
+                            </span>
+                            <div>
+                              <p className={cn("text-[11px] font-bold leading-tight", i === 0 ? "text-white" : "text-[#00ffcc]/70")}>
+                                {result.dp.name}
+                              </p>
+                              <p className="text-[8px] text-[#00ffcc]/35">{result.dp.nationality} · {result.dp.era}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            <div className="text-right">
+                              <p className={cn("text-sm font-bold", i === 0 ? "text-[#ff00ff]" : "text-[#00ffcc]/50")}>
+                                {Math.min(100, Math.round((result.score / Math.max(1, castResults[0].score)) * 100))}
+                                <span className="text-[8px] font-normal opacity-50">%</span>
+                              </p>
+                            </div>
+                            <button
+                              onClick={() => {
+                                setSelectedDP(result.dp);
+                                toast({ title: `${result.dp.name} cast`, description: "Visual system is now active in the studio." });
+                              }}
+                              className={cn(
+                                "px-2 py-1 text-[8px] font-bold border transition-all",
+                                i === 0
+                                  ? "border-[#ff00ff]/60 bg-[#ff00ff]/20 hover:bg-[#ff00ff]/30 text-[#ff00ff]"
+                                  : "border-[#00ffcc]/20 hover:border-[#00ffcc]/50 text-[#00ffcc]/50 hover:text-[#00ffcc]",
+                              )}
+                            >
+                              CAST
+                            </button>
+                          </div>
+                        </div>
+
+                        <p className="text-[8px] text-[#ff00ff]/60 mb-1.5 leading-snug">{result.dominantMatch}</p>
+
+                        {result.matchReasons.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {result.matchReasons.map((reason, j) => (
+                              <span key={j} className="text-[7px] bg-black/40 border border-[#00ffcc]/15 text-[#00ffcc]/50 px-1.5 py-0.5">
+                                {reason}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {i === 0 && (
+                          <div className="mt-2 border-t border-[#ff00ff]/10 pt-2">
+                            <p className="text-[7px] text-[#00ffcc]/30 leading-snug">
+                              {result.dp.moodWords.slice(0, 3).join(" · ")} — {result.dp.iconicFilms[0]}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
           {/* DP Search + Library */}
           <div className="theme-glow-box p-4">
