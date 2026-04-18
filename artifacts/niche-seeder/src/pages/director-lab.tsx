@@ -127,6 +127,7 @@ const TONES = ["Dark & Gritty", "Uplifting & Bright", "Mysterious & Tense", "Sur
 const PACES = ["Slow Burn", "Steady", "Fast & Kinetic", "Frenetic"];
 const STYLES = ["Cinematic Realism", "Anime / Cel Shaded", "Cyberpunk", "Vintage 35mm", "Neon Noir", "Ethereal Fantasy"];
 const ACTION_MODES = ["Auto Detect", "Driving Scene", "Dialogue Scene", "Chase / Escape", "Interior Tension", "World Reveal"];
+const DOP_HANDOFF_STORAGE_KEY = "director-lab-dop-handoff";
 
 function buildDirectorToDOPHandoff(result: AnalysisResult, controls: { dialogueMode: string; tone: string; pace: string; style: string; actionMode: string }): string {
   return `[DIRECTOR LAB → DOP STUDIO HANDOFF]\n\n` +
@@ -597,8 +598,12 @@ export function DirectorLab() {
                         variant="outline"
                         size="sm"
                         className="rounded-none border-red-500/30 text-red-300 hover:bg-red-500/10 hover:text-red-200 uppercase tracking-wider text-xs"
+                        onClick={() => {
+                          localStorage.setItem(DOP_HANDOFF_STORAGE_KEY, buildDirectorToDOPHandoff(result, controls));
+                          toast({ title: "Sent to DOP Studio", description: "Open DOP Studio to build the shot list." });
+                        }}
                       >
-                        Open DOP Studio <MoveRight className="w-3 h-3 ml-1.5" />
+                        Send to DOP Studio <MoveRight className="w-3 h-3 ml-1.5" />
                       </Button>
                     </Link>
                   </div>
@@ -614,7 +619,7 @@ export function DirectorLab() {
                   </div>
                   <div className="border border-cyan-500/15 bg-background/50 p-3">
                     <span className="text-cyan-400 uppercase tracking-widest block mb-1">Best flow</span>
-                    Copy this handoff, open DOP Studio, paste it into Director Lab Handoff, then build the shot list.
+                    Send this handoff to DOP Studio, choose the DP, then build the shot list and production prompts.
                   </div>
                 </div>
               </div>

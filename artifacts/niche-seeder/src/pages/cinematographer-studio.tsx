@@ -84,6 +84,7 @@ type DOPShot = {
 
 const promptHistoryKey = "cinematographer-studio-history";
 const customDPsKey = "cinematographer-studio-custom-dps";
+const directorHandoffKey = "director-lab-dop-handoff";
 const maxSavedPrompts = 12;
 const maxCustomDPs = 15;
 
@@ -1096,8 +1097,14 @@ export function CinematographerStudio() {
       if (saved) setSavedPrompts(JSON.parse(saved));
       const customs = localStorage.getItem(customDPsKey);
       if (customs) setCustomDPs(JSON.parse(customs));
+      const handoff = localStorage.getItem(directorHandoffKey);
+      if (handoff) {
+        setDirectorHandoff(handoff);
+        localStorage.removeItem(directorHandoffKey);
+        toast({ title: "Director Lab handoff loaded", description: "Choose a DP, then build the shot list." });
+      }
     } catch {}
-  }, []);
+  }, [toast]);
 
   const allDPs = useMemo(() => [...DPS, ...customDPs], [customDPs]);
 
@@ -1682,7 +1689,7 @@ export function CinematographerStudio() {
               className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-3 py-2 outline-none focus:border-[#ff00ff]/60 placeholder:text-[#00ffcc]/20 resize-none"
             />
             <p className="text-[8px] text-[#00ffcc]/30 mt-2 leading-relaxed">
-              Flow: Director Lab decides story, scene purpose, blocking, emotion, sound, and next beats. DOP Studio decides how to photograph it: lens, light, movement, composition, focus, and continuity.
+              Flow: Director Lab can send this automatically. DOP Studio decides how to photograph it: lens, light, movement, composition, focus, and continuity.
             </p>
           </div>
 
