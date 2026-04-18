@@ -455,10 +455,161 @@ function buildRunwayPrompt(dp: DP, scene: string, genre: string, location: strin
     `DURATION: 6–8 seconds. ${ar}. 24fps film look. No text overlays.`;
 }
 
+const DP_SONIC_DNA: Record<string, { texture: string; scoreTone: string; signature: string }> = {
+  deakins: {
+    texture: "Deliberate room tone as emotional mass. Single motivated ambient cue at a time. Silence between sounds is structural.",
+    scoreTone: "Barely perceptible sustained string or low brass — one note held long. Score never announces itself. Restraint is the philosophy.",
+    signature: "Deakins sonic world: every sound is earned and motivated. Nothing decorative. The quiet fills the frame the way his negative space does.",
+  },
+  lubezki: {
+    texture: "Immersive environmental roar — wind against skin, breath, layered organic textures that build and recede. The world breathes.",
+    scoreTone: "No conventional score. Environmental sound IS the music. Wind swell, rainfall density, distant thunder treated as orchestration.",
+    signature: "Lubezki sound world: survival audio. Unprocessed nature. Distance and intimacy collapse into the same breath.",
+  },
+  willis: {
+    texture: "Sub-bass room presence. Low-frequency hum of enclosed spaces. Deliberate near-silence punctuated by single stark diegetic sounds.",
+    scoreTone: "No score — or a single low sustained organ or bass note barely audible. Sound as authority, not decoration.",
+    signature: "Willis sonic world: the sound of power. Rooms hold silence. Dialogue lands like stones. The absence of ambient sound IS the sound design.",
+  },
+  hall: {
+    texture: "Warm ambient wash — suburban hum, distant lawnmower, the specific sound of late afternoon. Beauty in the ordinary.",
+    scoreTone: "Sparse piano with wide intervals. Strings enter reluctantly, only at the emotional peak. Warm analogue feel, slightly worn.",
+    signature: "Hall sonic world: the sound of longing. Familiar environments made luminous. Everyday sound transformed into elegy.",
+  },
+  doyle: {
+    texture: "Neon-soaked urban texture — rain on pavement, distant traffic, fluorescent flicker, muffled music from another room.",
+    scoreTone: "Lo-fi string fragment or solo erhu/cello — melancholy, unresolved. Rhythm of city as percussion. Never clean or perfect.",
+    signature: "Doyle sonic world: saturated urban longing. Sound bleeds between spaces the way his colour bleeds between frames.",
+  },
+  kaminski: {
+    texture: "Documentary sound grain — field recording rawness, slight distortion, the noise of history. No acoustic treatment.",
+    scoreTone: "Minimal, functional. Sparse strings in minor key — grief without sentimentality. Harsh ambient dominates over any score.",
+    signature: "Kaminski sonic world: witness audio. Sound as evidence. The grain and distortion of events recorded as they happen.",
+  },
+  storaro: {
+    texture: "Architecturally resonant — the sound of spaces with history. Stone, wood, the breath of old rooms. Rich reverb as narrative.",
+    scoreTone: "Full orchestral underscore — warm strings, brass undertone. Colour and sound operate as one system. Sound is psychological.",
+    signature: "Storaro sonic world: painterly, operatic. Sound has colour. Warm orchestration as emotional temperature.",
+  },
+  pfister: {
+    texture: "City-scale practical ambience — vehicular roar, glass and steel resonance, the acoustic signature of infrastructure at night.",
+    scoreTone: "Industrial electronic pulse — low synth drone beneath orchestral swell. Scale is everything. Sound fills the IMAX frame.",
+    signature: "Pfister sonic world: urban mythology. The city breathes like a living machine. Sound matches the scale of architecture.",
+  },
+  young: {
+    texture: "Intimate near-silence — the specific ambient of a room where someone is present. Breath. Fabric. Proximity.",
+    scoreTone: "Minimal or absent score. What exists is sparse — low piano or quiet bass. Silence used with dignity and intention.",
+    signature: "Young sonic world: anti-spectacle audio. Sound respects its subjects. Intimacy over drama. Quiet presence as power.",
+  },
+  almendros: {
+    texture: "Pastoral natural environment — wind through crop fields, distant birdsong, the ambient of open sky. Time of day IS the sound.",
+    scoreTone: "Near-absent score. Natural world as soundtrack. Magic hour sounds — insects, settling air, silence before dark.",
+    signature: "Almendros sonic world: impressionist landscape audio. Sound is painted, not engineered. Nature as the only music.",
+  },
+  zsigmond: {
+    texture: "Fog-diffused ambient — muffled frontier sounds, wind across open land, the acoustic isolation of remote environments.",
+    scoreTone: "Sparse, melancholic strings or solo fiddle at distance. American frontier desolation. Score is heard through fog.",
+    signature: "Zsigmond sonic world: epic loneliness. The acoustic space of myth-scale landscapes. Sound pre-flashed like his film stocks.",
+  },
+  lubezki2: {
+    texture: "Scale ambient — vast planetary or atmospheric textures, the sound of environments hostile to human presence.",
+    scoreTone: "Synthetic texture meeting orchestral swell. Technology and nature as opposing sonic forces. Grandeur over intimacy.",
+    signature: "Wolski sonic world: monumental. The acoustic signature of civilisation encountering the incomprehensible.",
+  },
+};
+
+const GENRE_SCORE_TONE: Record<string, string> = {
+  "Crime / Noir": "Sparse low-register jazz — muted trumpet at distance, solo upright bass. Slow, deliberate, inevitable. Night tempo.",
+  "Drama": "Single piano line with wide intervals. Strings enter softly and late. Emotionally honest — never manipulative or swelling ahead of the moment.",
+  "Western": "Wind and distance as primary score. Spare acoustic guitar fragment. The land is the orchestra. Silence between notes matches the space between characters.",
+  "Thriller": "Electronic tension drone — low oscillating pulse. Near-silence with sub-bass presence. Sound design and score fused into one texture.",
+  "Sci-Fi": "Synthetic ambient texture — processed breath, low-frequency spatial hum, the acoustic signature of environments built, not born.",
+  "Romance": "Warm string fragment — cello or violin, unresolved. Melody arrives incomplete. Ambient warmth beneath the musical line.",
+  "Horror": "Sub-bass LFE presence. High-frequency absence that creates unease. Dissonant sustained tones. Sound design as threat before any image confirms it.",
+  "War": "Reality sound over score. Distant artillery as ambient. Score only in the aftermath — sparse, grief-register. Sound never aestheticises violence.",
+  "Fantasy": "Orchestral texture with unusual timbres — prepared piano, alto flute, period instruments. The score tells you this world has its own physics.",
+  "Biography": "Period-authentic instrumental — sparse, chamber scale. No anachronistic production. Score is restrained and respectful of documented fact.",
+};
+
+const SCENE_SOUND_EVENTS: Record<string, string> = {
+  opening: "Establish the acoustic environment before any visual information resolves. Ambient layers build slowly — let sound announce the world.",
+  establishing: "Full location signature — the acoustic DNA of the space reads before the cut. Off-screen world audible. Spatial depth in the mix.",
+  confrontation: "Ambient pulls back as tension peaks — brief near-silence before the break, then release. Sound mirrors the structural pressure of the scene.",
+  reveal: "Silence, then single sound cue that belongs only to this subject. Their sonic signature. The world pauses to acknowledge them.",
+  dialogue: "Stripped ambient — only what the room naturally holds. Breath is audible. The space between lines carries as much weight as the words.",
+  monologue: "Single voice owns the acoustic space. The world recedes. Ambient barely present — the speaker and the void.",
+  action: "Kinetic layered sound — movement, impact, environment responding to bodies in space. Rhythm of chaos, not randomness.",
+  death: "Sound design collapses. Ambient drops. The texture of the world thins. One sustained tone remains where there was fullness.",
+  triumph: "Sound opens — ambient releases, score enters with permission. The world expands acoustically to match the emotional release.",
+  dream: "Real environmental sounds abstracted and distorted — familiar but wrong. Temporal blur in the processing. Memory texture.",
+};
+
+function getDiegeticSounds(location: string, timeOfDay: string): string {
+  const loc = location.toLowerCase();
+  const time = timeOfDay.toLowerCase();
+
+  const locSounds: Record<string, string> = {
+    "urban cityscape": "distant traffic flow, occasional siren at distance, concrete echo, vehicular low-frequency presence",
+    "rural / countryside": "wind through foliage, birdsong, insect texture, the specific silence of land without architecture",
+    "interior room": "room tone specific to surface materials, HVAC presence, the ambient of an enclosed human space",
+    "wilderness / nature": "layered natural ambient — wind, water, animal presence, the acoustic depth of environments without human construction",
+    "industrial space": "machinery low-frequency hum, metal resonance, the acoustic echo of large functional volumes",
+    "historic architecture": "stone and wood resonance, centuries of acoustic memory, the specific reverb of walls that have held many voices",
+    "desert / barren": "near-silence punctuated by wind, extreme spatial openness, the acoustic signature of absence",
+    "coastal / ocean": "ocean breathing — wave rhythm as pulse, salt-air ambient, distant foghorn or buoy",
+    "snow / winter": "muffled ambient, sound absorbed by snowfall, the acoustic compression of cold air",
+    "underground": "subterranean resonance, pressure in the ears, the specific damp echo of spaces below the surface",
+  };
+
+  const timeSounds: Record<string, string> = {
+    "magic hour (dusk)": "insects beginning, birds settling for night, the ambient shift as daylight colour temperature drops",
+    "golden hour (dawn)": "first birdsong, dew-wet silence, the world before it has committed to the day",
+    "midday harsh sun": "peak ambient — full insect texture, heat shimmer acoustic, the volume of maximum daylight",
+    "overcast flat light": "muted ambient, sound slightly softened, the acoustic of a world under a lid",
+    "deep night": "night ambient — reduced spatial presence, isolated sounds carry further, the acoustic of low activity",
+    "blue hour pre-dawn": "pre-dawn near-silence — the quietest ambient of the day, the world holding its breath",
+    "interior — artificial": "controlled ambient, HVAC systems, the sound of spaces designed to exclude the outside world",
+    "storm light": "pressure change in the air, distant rolling thunder, wind gusts, the anticipatory acoustic of weather",
+  };
+
+  const locKey = Object.keys(locSounds).find((k) => loc.includes(k.split(" ")[0])) || "";
+  const timeKey = Object.keys(timeSounds).find((k) => time.includes(k.split(" ")[0])) || "";
+
+  const locStr = locSounds[locKey] || "environmental ambient specific to the location";
+  const timeStr = timeSounds[timeKey] || "time-appropriate ambient texture";
+
+  return `${locStr} — layered with ${timeStr}`;
+}
+
+function buildAudioDirection(dp: DP, scene: string, genre: string, location: string, timeOfDay: string): string {
+  const sonic = DP_SONIC_DNA[dp.id] || {
+    texture: "Motivated ambient — only sounds that belong to the scene. Cinematic restraint.",
+    scoreTone: "Sparse underscore — score supports without leading emotion.",
+    signature: "Every sound serves the visual grammar of the frame.",
+  };
+  const diegetic = getDiegeticSounds(location, timeOfDay);
+  const scoreTone = GENRE_SCORE_TONE[genre] || "Cinematic underscore — tempo and tone derived from scene and character state.";
+  const sceneEvent = SCENE_SOUND_EVENTS[scene] || "Scene-appropriate sound design — ambient and score in service of the dramatic moment.";
+  const indoorOutdoor = location.toLowerCase().includes("interior") ? "indoor" : "outdoor";
+  const envNote = indoorOutdoor === "indoor"
+    ? "Indoor acoustic treatment: controlled reverb tail, low-frequency room presence, sound bounded by walls."
+    : "Outdoor acoustic field: open stereo image, natural reverb decay, spatial depth in the environment.";
+
+  return `── AUDIO DIRECTION (Veo 3 Native Audio) ──────────────────\n\n` +
+    `DIEGETIC ENVIRONMENT:\n${diegetic}\n\n` +
+    `AMBIENT TEXTURE — ${dp.name} sonic world:\n${sonic.texture}\n\n` +
+    `SCENE EVENT DIRECTION — ${(SCENE_TYPES.find((s) => s.id === scene)?.label || scene)}:\n${sceneEvent}\n\n` +
+    `SCORE TONE — ${genre}:\n${scoreTone}\n\n` +
+    `ACOUSTIC SPACE: ${envNote}\n\n` +
+    `DP SONIC SIGNATURE:\n${sonic.signature}\n\n` +
+    `─────────────────────────────────────────────────────────`;
+}
+
 function buildVeo3Prompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `The subject is ${identity.trim()} — their appearance must remain exactly consistent throughout the clip. ` : "";
   const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
+  const audio = buildAudioDirection(dp, scene, genre, location, timeOfDay);
   return `[GOOGLE VEO 3 — CINEMATOGRAPHER STUDIO]\n\n` +
     `Generate an 8-second cinematic film clip — a ${sceneLabel.toLowerCase()} from a ${genre.toLowerCase()} film.\n\n` +
     `${idBlock}${desc}` +
@@ -468,9 +619,7 @@ function buildVeo3Prompt(dp: DP, scene: string, genre: string, location: string,
     `${dp.movementStyle}\n\n` +
     `TECHNICAL SPECS:\nLens: ${dp.lensSignature.split(",")[0]}. Location: ${location}. Time of day: ${timeOfDay}. ` +
     `Compositional approach: ${dp.compositionalRules[0]}. ${dp.compositionalRules[1]}.\n\n` +
-    `AUDIO DIRECTION (Veo 3 native):\n` +
-    `Ambient sound design appropriate for ${genre.toLowerCase()} — ` +
-    `${location} environmental sound, no music, ${dp.moodWords[0].toLowerCase()} sonic atmosphere. Subtle and cinematic.\n\n` +
+    `${audio}\n\n` +
     `OUTPUT: ${ar}, 24fps, film grain, analog aesthetic. No text. No watermarks. Feature-film quality.`;
 }
 
@@ -545,6 +694,7 @@ export function CinematographerStudio() {
       sdxl: buildSDXLPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
       runway: buildRunwayPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
       veo3: buildVeo3Prompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      audioDirection: buildAudioDirection(selectedDP, sceneType, genre, location, timeOfDay),
     };
   }, [selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity]);
 
@@ -942,16 +1092,40 @@ export function CinematographerStudio() {
             </div>
 
             {selectedDP ? (
-              <div className="relative">
-                <pre className="bg-black/60 border border-[#00ffcc]/15 p-3 text-[9px] text-[#00ffcc]/70 whitespace-pre-wrap break-words leading-relaxed max-h-64 overflow-y-auto">
-                  {currentPrompt}
-                </pre>
-                <button
-                  onClick={() => handleCopy(activeTab, currentPrompt)}
-                  className="absolute top-2 right-2 p-1.5 border border-[#00ffcc]/25 hover:border-[#ff00ff] bg-black/60 transition-all"
-                >
-                  {copiedKey === activeTab ? <Check className="w-3 h-3 text-[#ff00ff]" /> : <Copy className="w-3 h-3 text-[#00ffcc]/50" />}
-                </button>
+              <div className="space-y-3">
+                <div className="relative">
+                  <pre className="bg-black/60 border border-[#00ffcc]/15 p-3 text-[9px] text-[#00ffcc]/70 whitespace-pre-wrap break-words leading-relaxed max-h-64 overflow-y-auto">
+                    {currentPrompt}
+                  </pre>
+                  <button
+                    onClick={() => handleCopy(activeTab, currentPrompt)}
+                    className="absolute top-2 right-2 p-1.5 border border-[#00ffcc]/25 hover:border-[#ff00ff] bg-black/60 transition-all"
+                  >
+                    {copiedKey === activeTab ? <Check className="w-3 h-3 text-[#ff00ff]" /> : <Copy className="w-3 h-3 text-[#00ffcc]/50" />}
+                  </button>
+                </div>
+
+                {activeTab === "veo3" && (
+                  <div className="border border-[#ff00ff]/20 bg-black/40">
+                    <div className="flex items-center justify-between px-3 py-2 border-b border-[#ff00ff]/15">
+                      <div className="flex items-center gap-2">
+                        <div className="w-1.5 h-1.5 rounded-full bg-[#ff00ff] animate-pulse" />
+                        <span className="text-[9px] tracking-[0.25em] text-[#ff00ff]/80 font-bold">AUDIO DIRECTION BLOCK</span>
+                        <span className="text-[8px] text-[#ff00ff]/35 border border-[#ff00ff]/20 px-1.5 py-0.5">VEO 3 NATIVE AUDIO</span>
+                      </div>
+                      <button
+                        onClick={() => handleCopy("audio-direction", prompts["audioDirection"] || "")}
+                        className="flex items-center gap-1 px-2 py-1 border border-[#ff00ff]/30 hover:border-[#ff00ff] text-[8px] text-[#ff00ff]/50 hover:text-[#ff00ff] transition-all"
+                      >
+                        {copiedKey === "audio-direction" ? <Check className="w-2.5 h-2.5 text-[#ff00ff]" /> : <Copy className="w-2.5 h-2.5" />}
+                        COPY AUDIO BLOCK
+                      </button>
+                    </div>
+                    <pre className="px-3 py-3 text-[9px] text-[#ff00ff]/60 whitespace-pre-wrap break-words leading-relaxed max-h-72 overflow-y-auto">
+                      {prompts["audioDirection"] || ""}
+                    </pre>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="bg-black/30 border border-[#00ffcc]/10 p-6 text-center">
