@@ -156,13 +156,20 @@ function buildDirectorToDOPHandoff(result: AnalysisResult, controls: { dialogueM
     result.scene.shots.map((shot) =>
       `Shot ${shot.shotNumber}: ${shot.title}\n` +
       `Description: ${shot.description}\n` +
-      `Camera: ${shot.cameraAngle}, ${shot.cameraMovement}\n` +
-      `Lighting: ${shot.lighting}\n` +
+      `Camera suggestion: ${shot.cameraAngle}, ${shot.cameraMovement}\n` +
+      `Lighting intention: ${shot.lighting}\n` +
       `Action: ${shot.action}\n` +
       `Sound: ${shot.sfx} / ${shot.ambience} / ${shot.music}\n` +
-      `Transition: ${shot.transition}`
+      `Transition: ${shot.transition}\n` +
+      (shot.source !== "Provided" ? `Director's brief (for DOP): ${shot.imagePrompt}` : `Anchor frame — DOP to match existing look`)
     ).join("\n\n") +
-    `\n\nDOP TASK\nTranslate this direction into a practical cinematography plan: lens package, shot coverage, lighting motivation, camera movement, focus behaviour, continuity rules, and model-ready prompts.`;
+    (result.nextImages && result.nextImages.length > 0
+      ? `\n\nSHOTS STILL NEEDED (Director's requests for DOP to plan)\n` +
+        result.nextImages.map((img, i) =>
+          `${i + 1}. ${img.title} — ${img.purpose}\nBrief: ${img.prompt}`
+        ).join("\n\n")
+      : "") +
+    `\n\nDOP TASK\nTranslate this direction into a practical cinematography plan: lens package, shot coverage, lighting motivation, camera movement, focus behaviour, continuity rules, and model-ready prompts. For each "Director's brief" entry above, replace it with a DOP-grade production prompt.`;
 }
 
 function addDirectorResultToProductionBoard(result: AnalysisResult, controls: { dialogueMode: string; tone: string; pace: string; style: string; actionMode: string }) {
@@ -634,9 +641,8 @@ export function DirectorLab() {
                     </Button>
                     <Link href="/cinematographer-studio">
                       <Button
-                        variant="outline"
                         size="sm"
-                        className="rounded-none border-red-500/30 text-red-300 hover:bg-red-500/10 hover:text-red-200 uppercase tracking-wider text-xs"
+                        className="rounded-none bg-cyan-600 hover:bg-cyan-500 text-white uppercase tracking-wider text-xs font-bold"
                         onClick={() => {
                           localStorage.setItem(DOP_HANDOFF_STORAGE_KEY, buildDirectorToDOPHandoff(result, controls));
                           toast({ title: "Sent to DOP Studio", description: "Open DOP Studio to build the shot list." });
@@ -658,7 +664,7 @@ export function DirectorLab() {
                   </div>
                   <div className="border border-cyan-500/15 bg-background/50 p-3">
                     <span className="text-cyan-400 uppercase tracking-widest block mb-1">Best flow</span>
-                    Send this handoff to DOP Studio, choose the DP, then build the shot list and production prompts.
+                    Send to DOP Studio → choose the DP → build the shot list. Director's briefs and shots still needed are included — DOP upgrades all to production-ready prompts.
                   </div>
                 </div>
               </div>
@@ -835,18 +841,19 @@ export function DirectorLab() {
                           </div>
 
                           {shot.source !== "Provided" && (
-                            <div className="mt-3 pt-3 border-t border-border/50 flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center bg-secondary/10 p-3">
+                            <div className="mt-3 pt-3 border-t border-border/50 flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center bg-cyan-500/5 border border-cyan-500/15 p-3">
                               <div className="flex-1">
-                                <span className="text-[10px] uppercase tracking-widest text-amber-500 font-bold mb-1 block">Image Prompt</span>
+                                <span className="text-[10px] uppercase tracking-widest text-cyan-400 font-bold mb-1 block">Director's Brief → DOP</span>
                                 <p className="text-xs font-mono text-muted-foreground line-clamp-2">{shot.imagePrompt}</p>
+                                <p className="text-[9px] font-mono text-cyan-500/60 mt-1">DOP Studio will upgrade this into a production-ready prompt</p>
                               </div>
                               <Button 
                                 variant="outline" 
                                 size="sm" 
-                                className="shrink-0 h-8 text-xs border-amber-500/30 hover:bg-amber-500/10 hover:text-amber-500 rounded-none"
-                                onClick={() => copyText(shot.imagePrompt, "Image Prompt")}
+                                className="shrink-0 h-8 text-xs border-cyan-500/30 hover:bg-cyan-500/10 hover:text-cyan-400 rounded-none"
+                                onClick={() => copyText(shot.imagePrompt, "Director's Brief")}
                               >
-                                <Copy className="w-3 h-3 mr-1.5" /> Copy Prompt
+                                <Copy className="w-3 h-3 mr-1.5" /> Copy Brief
                               </Button>
                             </div>
                           )}
@@ -882,19 +889,24 @@ export function DirectorLab() {
                 </Card>
 
                 <div className="space-y-4">
-                  <h4 className="text-sm font-bold uppercase tracking-widest border-b border-border pb-2 flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-primary" /> Generate Next Shots
-                  </h4>
+                  <div className="border-b border-border pb-2 flex items-start justify-between gap-2">
+                    <h4 className="text-sm font-bold uppercase tracking-widest flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-cyan-400" /> Shots Still Needed
+                    </h4>
+                    <span className="text-[9px] font-mono text-cyan-500/70 uppercase tracking-wider text-right">Director's requests → DOP plans</span>
+                  </div>
+                  <p className="text-[10px] font-mono text-muted-foreground -mt-2">These are director-level briefs. Send the full handoff to DOP Studio to get production-ready prompts for each.</p>
                   {result.nextImages.map((nextImg, i) => (
-                    <div key={i} className="border border-border bg-card p-3">
+                    <div key={i} className="border border-cyan-500/20 bg-cyan-500/5 p-3">
                       <div className="flex justify-between items-start mb-2">
                         <div>
                           <span className="text-xs font-bold uppercase tracking-wider">{nextImg.title}</span>
                           <span className="text-[10px] text-muted-foreground ml-2 block sm:inline">{nextImg.purpose}</span>
                         </div>
                         <button 
-                          onClick={() => copyText(nextImg.prompt, "Prompt")}
-                          className="text-muted-foreground hover:text-primary"
+                          onClick={() => copyText(nextImg.prompt, "Director's Brief")}
+                          className="text-muted-foreground hover:text-cyan-400"
+                          title="Copy director's brief"
                         >
                           <Copy className="w-4 h-4" />
                         </button>
@@ -902,6 +914,7 @@ export function DirectorLab() {
                       <p className="text-xs font-mono text-muted-foreground bg-secondary/30 p-2 line-clamp-2">
                         {nextImg.prompt}
                       </p>
+                      <p className="text-[9px] font-mono text-cyan-500/60 mt-1.5">Included in DOP handoff — DOP will upgrade to a production prompt</p>
                     </div>
                   ))}
                 </div>
