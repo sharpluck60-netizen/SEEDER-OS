@@ -64,6 +64,24 @@ type AnalysisResult = {
   };
 };
 
+// ─── Safe string coercion ────────────────────────────────────────────────────
+// AI responses occasionally return objects where strings are expected.
+// This helper prevents "Objects are not valid as a React child" errors.
+function str(val: unknown): string {
+  if (val === null || val === undefined) return "";
+  if (typeof val === "string") return val;
+  if (typeof val === "object") {
+    const o = val as Record<string, unknown>;
+    if (typeof o.title === "string" && typeof o.description === "string")
+      return `${o.title} — ${o.description}`;
+    if (typeof o.title === "string" && typeof o.howItWorks === "string")
+      return `${o.title} — ${o.howItWorks}`;
+    if (typeof o.title === "string") return o.title;
+    return JSON.stringify(val);
+  }
+  return String(val);
+}
+
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const TONES = ["Dark & Gritty", "Uplifting & Bright", "Mysterious & Tense", "Surreal & Dreamy", "Action-Packed", "Melancholic"];
@@ -169,23 +187,23 @@ function ShotRow({ shot, onCopy }: { shot: Shot; onCopy: (t: string, l: string) 
           isAnchor ? "bg-red-500" : "bg-white/20"
         )} title={shot.source} />
         <div className="flex-1 min-w-0">
-          <span className="text-xs font-bold uppercase tracking-wider text-white/80 group-hover:text-white">{shot.title}</span>
-          <span className="text-[10px] font-mono text-white/30 ml-3">{shot.cameraAngle}</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-white/80 group-hover:text-white">{str(shot.title)}</span>
+          <span className="text-[10px] font-mono text-white/30 ml-3">{str(shot.cameraAngle)}</span>
         </div>
-        <span className="text-[10px] font-mono text-white/25 truncate max-w-[200px] hidden md:block">{shot.description.slice(0, 60)}…</span>
+        <span className="text-[10px] font-mono text-white/25 truncate max-w-[200px] hidden md:block">{str(shot.description).slice(0, 60)}…</span>
         {open ? <ChevronUp className="w-3.5 h-3.5 text-white/30 shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-white/20 shrink-0" />}
       </button>
 
       {open && (
         <div className="px-5 pb-5 space-y-4 border-t border-white/5">
-          <p className="text-sm text-white/70 font-serif leading-relaxed pt-4">{shot.description}</p>
+          <p className="text-sm text-white/70 font-serif leading-relaxed pt-4">{str(shot.description)}</p>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { label: "Camera", value: `${shot.cameraAngle}\n${shot.cameraMovement}` },
-              { label: "Lighting", value: shot.lighting },
-              { label: "Sound", value: `${shot.sfx}\n${shot.music}` },
-              { label: "Transition", value: shot.transition },
+              { label: "Camera", value: `${str(shot.cameraAngle)}\n${str(shot.cameraMovement)}` },
+              { label: "Lighting", value: str(shot.lighting) },
+              { label: "Sound", value: `${str(shot.sfx)}\n${str(shot.music)}` },
+              { label: "Transition", value: str(shot.transition) },
             ].map(({ label, value }) => (
               <div key={label}>
                 <p className="text-[9px] uppercase tracking-widest text-white/25 mb-1">{label}</p>
@@ -197,24 +215,24 @@ function ShotRow({ shot, onCopy }: { shot: Shot; onCopy: (t: string, l: string) 
           {shot.action && (
             <div>
               <p className="text-[9px] uppercase tracking-widest text-white/25 mb-1">Action</p>
-              <p className="text-xs font-mono text-white/60">{shot.action}</p>
+              <p className="text-xs font-mono text-white/60">{str(shot.action)}</p>
             </div>
           )}
           {shot.dialogue && shot.dialogue !== "None" && (
             <div className="border-l-2 border-red-500/40 pl-3">
               <p className="text-[9px] uppercase tracking-widest text-red-500/60 mb-1">Dialogue</p>
-              <p className="text-sm font-serif italic text-white/70">"{shot.dialogue}"</p>
+              <p className="text-sm font-serif italic text-white/70">"{str(shot.dialogue)}"</p>
             </div>
           )}
 
           <div className="bg-[#0a1a2e] border border-[#00ffcc]/10 p-3 flex gap-3 items-start">
             <div className="flex-1">
               <p className="text-[9px] uppercase tracking-widest text-[#00ffcc]/50 mb-1">Director's Brief → DOP</p>
-              <p className="text-[11px] font-mono text-white/50 leading-relaxed">{shot.imagePrompt}</p>
+              <p className="text-[11px] font-mono text-white/50 leading-relaxed">{str(shot.imagePrompt)}</p>
               <p className="text-[9px] font-mono text-[#00ffcc]/30 mt-1.5">DOP Studio upgrades this to a production-ready prompt</p>
             </div>
             <button
-              onClick={() => onCopy(shot.imagePrompt, "Director's Brief")}
+              onClick={() => onCopy(str(shot.imagePrompt), "Director's Brief")}
               className="shrink-0 text-white/25 hover:text-[#00ffcc]/60 transition-colors"
             >
               <Copy className="w-3.5 h-3.5" />
@@ -557,7 +575,7 @@ export function DirectorLab() {
                       </p>
                       {result.continuity.contradictions.map((c, i) => (
                         <p key={i} className="text-[11px] font-mono text-white/50 flex gap-2 mb-1">
-                          <span className="text-red-500/50">·</span> {c}
+                          <span className="text-red-500/50">·</span> {str(c)}
                         </p>
                       ))}
                     </div>
@@ -567,23 +585,32 @@ export function DirectorLab() {
                       <p className="text-[9px] uppercase tracking-widest text-amber-500/60 mb-2 flex items-center gap-1.5">
                         <Sparkles className="w-3 h-3" /> Creative Rescue
                       </p>
-                      {result.continuity.creativeRescueOptions.map((r, i) => (
-                        <div key={i} className="text-[11px] font-mono text-white/45 mb-2 flex gap-2">
-                          <span className="text-amber-500/40 shrink-0">↳</span>
-                          {typeof r === "string" ? r : (
+                      {result.continuity.creativeRescueOptions.map((r, i) => {
+                        if (typeof r === "string") return (
+                          <div key={i} className="text-[11px] font-mono text-white/45 mb-2 flex gap-2">
+                            <span className="text-amber-500/40 shrink-0">↳</span>
+                            {r}
+                          </div>
+                        );
+                        const ro = r as Record<string, unknown>;
+                        const title = str(ro.title);
+                        const body = str(ro.howItWorks ?? ro.description ?? ro.method ?? "");
+                        return (
+                          <div key={i} className="text-[11px] font-mono text-white/45 mb-2 flex gap-2">
+                            <span className="text-amber-500/40 shrink-0">↳</span>
                             <span>
-                              <span className="text-amber-400/70 font-bold">{r.title}</span>
-                              {r.howItWorks && <span className="block text-white/30 mt-0.5">{r.howItWorks}</span>}
+                              {title && <span className="text-amber-400/70 font-bold">{title}</span>}
+                              {body && <span className="block text-white/30 mt-0.5">{body}</span>}
                             </span>
-                          )}
-                        </div>
-                      ))}
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
                 <div className="border border-white/8 bg-white/[0.02] p-4">
                   <Label>Director's Notes</Label>
-                  <p className="text-xs font-mono text-white/50 leading-relaxed whitespace-pre-wrap">{result.directorNotes}</p>
+                  <p className="text-xs font-mono text-white/50 leading-relaxed whitespace-pre-wrap">{str(result.directorNotes)}</p>
                 </div>
               </div>
             </section>
@@ -725,16 +752,19 @@ export function DirectorLab() {
               <section>
                 <SectionHeader label="Try a Different Direction" />
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  {result.styleRegenerationIdeas.map((idea, i) => (
-                    <button
-                      key={i}
-                      onClick={() => { setStory(s => s ? `${s}\n\n[DIRECTION: ${idea}]` : idea); reset(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-                      className="text-left border border-white/8 bg-white/[0.02] p-3 hover:border-white/20 hover:bg-white/[0.04] transition-all group"
-                    >
-                      <span className="text-[9px] font-mono text-white/20 group-hover:text-white/40">{String(i + 1).padStart(2, "0")} →</span>
-                      <p className="text-[11px] font-mono text-white/50 group-hover:text-white/70 mt-1 leading-relaxed">{idea}</p>
-                    </button>
-                  ))}
+                  {result.styleRegenerationIdeas.map((idea, i) => {
+                    const ideaStr = str(idea);
+                    return (
+                      <button
+                        key={i}
+                        onClick={() => { setStory(s => s ? `${s}\n\n[DIRECTION: ${ideaStr}]` : ideaStr); reset(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                        className="text-left border border-white/8 bg-white/[0.02] p-3 hover:border-white/20 hover:bg-white/[0.04] transition-all group"
+                      >
+                        <span className="text-[9px] font-mono text-white/20 group-hover:text-white/40">{String(i + 1).padStart(2, "0")} →</span>
+                        <p className="text-[11px] font-mono text-white/50 group-hover:text-white/70 mt-1 leading-relaxed">{ideaStr}</p>
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
             )}
