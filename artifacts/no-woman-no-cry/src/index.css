@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #D4800A; /* amber gold */
+  --color-secondary: #1B4D2E; /* deep forest green */
+  --color-accent: #C0392B; /* Rasta red */
+  
+  --color-bg-light: #FFFFFF;
+  --color-bg-dark: #1A0A00; /* warm black */
+  --color-bg-muted: #F8FAFC;
+  
+  --color-text-primary: #1A0A00;
+  --color-text-secondary: #D4800A;
+  --color-text-inverse: #F0C040; /* bright gold text */
+  
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-secondary: var(--color-secondary);
+  --color-accent: var(--color-accent);
+  --color-bg-light: var(--color-bg-light);
+  --color-bg-dark: var(--color-bg-dark);
+  --color-bg-muted: var(--color-bg-muted);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-inverse: var(--color-text-inverse);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+}
+
+body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--color-bg-dark);
+  color: var(--color-text-inverse);
+}
+
+.text-stroke {
+  -webkit-text-stroke: 2px var(--color-primary);
+  color: transparent;
+}
