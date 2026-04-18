@@ -3,6 +3,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Clapperboard,
   Clock,
   Copy,
   Cpu,
@@ -67,6 +68,18 @@ type QualityScore = {
   label: string;
   tone: "good" | "warn" | "risk";
   notes: string[];
+};
+
+type DOPShot = {
+  number: number;
+  setup: string;
+  purpose: string;
+  frame: string;
+  lens: string;
+  movement: string;
+  lighting: string;
+  focus: string;
+  continuity: string;
 };
 
 const promptHistoryKey = "cinematographer-studio-history";
@@ -410,7 +423,7 @@ function buildQualityScore(
   return { score, label, tone, notes };
 }
 
-function buildDOPBrief(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+function buildDOPBrief(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff: string): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const subjectLine = identity.trim()
     ? `Subject continuity: ${identity.trim()} — preserve face, body, wardrobe, and silhouette across every shot.`
@@ -418,6 +431,9 @@ function buildDOPBrief(dp: DP, scene: string, genre: string, location: string, t
   const actionLine = sceneDesc.trim()
     ? sceneDesc.trim()
     : "No action entered yet — add the dramatic action, blocking, or emotional beat before final export.";
+  const directorLine = directorHandoff.trim()
+    ? `\nDIRECTOR LAB HANDOFF\n${directorHandoff.trim()}\n`
+    : "";
 
   return `[DOP PRODUCTION BRIEF — ${dp.name.toUpperCase()}]\n\n` +
     `SCENE INTENT\n` +
@@ -427,7 +443,7 @@ function buildDOPBrief(dp: DP, scene: string, genre: string, location: string, t
     `Location: ${location}\n` +
     `Time / light condition: ${timeOfDay}\n` +
     `Frame: ${ar}\n` +
-    `${subjectLine}\n\n` +
+    `${subjectLine}\n${directorLine}\n` +
     `VISUAL STRATEGY\n` +
     `Mood: ${dp.moodWords.join(", ")}.\n` +
     `Colour world: ${dp.colorSignature}\n` +
@@ -450,6 +466,96 @@ function buildDOPBrief(dp: DP, scene: string, genre: string, location: string, t
     `- Avoid generic "cinematic" output; specify lens, source, shadow, movement, and composition.\n\n` +
     `MODEL HANDOFF\n` +
     `Use this brief as the master visual bible. For image models, prioritise composition, lighting, and subject identity. For video models, prioritise camera movement, blocking, duration, focus behaviour, and sound/ambient continuity.`;
+}
+
+function buildDOPShotList(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, sceneDesc: string, identity: string, directorHandoff: string, shotCount: number): DOPShot[] {
+  const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
+  const subject = identity.trim() || "main subject";
+  const action = sceneDesc.trim() || directorHandoff.trim() || `${sceneLabel.toLowerCase()} in a ${genre.toLowerCase()} scene`;
+  const coverage = [
+    {
+      setup: "Opening geography",
+      purpose: "Tell the audience where they are and what pressure the location creates.",
+      frame: `Wide establishing frame of ${location}; ${action}.`,
+      movement: "Hold long enough for the world to read, then move only if the story reveals new information.",
+      focus: "Deep enough to make space readable before isolating the subject.",
+    },
+    {
+      setup: "Subject reveal",
+      purpose: "Introduce the person or emotional center of the scene.",
+      frame: `Controlled reveal of ${subject}, framed by the strongest compositional rule.`,
+      movement: dp.movementStyle,
+      focus: "Focus lands on the subject at the emotional beat, not before.",
+    },
+    {
+      setup: "Point-of-view pressure",
+      purpose: "Show what the character sees, fears, wants, or hides from.",
+      frame: `POV or over-shoulder angle connecting ${subject} to the source of tension.`,
+      movement: "Camera distance reflects emotional distance; closer means more trapped, wider means more isolated.",
+      focus: "Rack only if the shift changes story information.",
+    },
+    {
+      setup: "Texture insert",
+      purpose: "Give the scene physical detail: hand, prop, light source, vehicle control, doorway, weapon, photo, rain, dust, or screen.",
+      frame: "Insert shot built around one tactile detail that carries story meaning.",
+      movement: "Minimal movement; let texture and light do the work.",
+      focus: "Shallow focus with intentional falloff, unless the DP system calls for deep focus.",
+    },
+    {
+      setup: "Conflict angle",
+      purpose: "Capture the decision, confrontation, reveal, or irreversible action.",
+      frame: `Medium or close frame where composition makes the power relationship clear.`,
+      movement: "Push, hold, orbit, or lock off according to the selected DP grammar.",
+      focus: "Focus must stay motivated by the character with the most dramatic power.",
+    },
+    {
+      setup: "Exit image",
+      purpose: "Leave the audience with the visual memory of the scene.",
+      frame: `Final image that preserves ${dp.moodWords[0].toLowerCase()} tone and points toward the next beat.`,
+      movement: "Let the shot resolve; avoid decorative motion at the end.",
+      focus: "Hold focus until the emotional idea lands.",
+    },
+    {
+      setup: "Reverse coverage",
+      purpose: "Protect edit continuity and give the scene an alternate emotional angle.",
+      frame: "Reverse or complementary angle that respects the same lighting direction and screen geography.",
+      movement: "Match energy with the previous shot; do not invent a new visual language.",
+      focus: "Focus distance should feel continuous with the prior setup.",
+    },
+    {
+      setup: "Transition bridge",
+      purpose: "Create a cut point into the next scene or next generated clip.",
+      frame: "Bridge image using movement, sound cue, object, shadow, or empty space.",
+      movement: "Simple move that can cut cleanly into the next beat.",
+      focus: "Focus can drift only if the scene is entering dream, memory, or uncertainty.",
+    },
+  ];
+
+  return coverage.slice(0, shotCount).map((shot, index) => ({
+    number: index + 1,
+    setup: shot.setup,
+    purpose: shot.purpose,
+    frame: shot.frame,
+    lens: dp.lensSignature,
+    movement: shot.movement,
+    lighting: `${dp.lightingPhilosophy} Time condition: ${timeOfDay}. Every source must be motivated by ${location}.`,
+    focus: shot.focus,
+    continuity: `Maintain ${dp.colorSignature.split(".")[0].toLowerCase()}, ${dp.compositionalRules[index % dp.compositionalRules.length].toLowerCase()}, ${dp.keyTechniques[index % dp.keyTechniques.length].toLowerCase()}, ${genre.toLowerCase()} tone, and ${identity.trim() ? "exact subject identity" : "stable subject design"}.`,
+  }));
+}
+
+function buildDOPShotListExport(dp: DP, shots: DOPShot[]): string {
+  return `[DOP SHOT LIST — ${dp.name.toUpperCase()}]\n\n` +
+    shots.map((shot) =>
+      `SHOT ${String(shot.number).padStart(2, "0")} — ${shot.setup.toUpperCase()}\n` +
+      `Purpose: ${shot.purpose}\n` +
+      `Frame: ${shot.frame}\n` +
+      `Lens: ${shot.lens}\n` +
+      `Movement: ${shot.movement}\n` +
+      `Lighting: ${shot.lighting}\n` +
+      `Focus: ${shot.focus}\n` +
+      `Continuity: ${shot.continuity}`
+    ).join("\n\n");
 }
 
 function buildMidjourneyPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
@@ -965,6 +1071,8 @@ export function CinematographerStudio() {
   const [customLight, setCustomLight] = useState("");
   const [customColor, setCustomColor] = useState("");
   const [customMood, setCustomMood] = useState("");
+  const [directorHandoff, setDirectorHandoff] = useState("");
+  const [shotCount, setShotCount] = useState(6);
 
   // Cast Engine
   const [castText, setCastText] = useState("");
@@ -1013,8 +1121,10 @@ export function CinematographerStudio() {
 
   const prompts = useMemo(() => {
     if (!selectedDP) return {} as Record<string, string>;
+    const shotList = buildDOPShotList(selectedDP, sceneType, genre, location, timeOfDay, sceneDesc, identity, directorHandoff, shotCount);
     return {
-      dopBrief: buildDOPBrief(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      dopBrief: buildDOPBrief(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff),
+      shotList: buildDOPShotListExport(selectedDP, shotList),
       midjourney: buildMidjourneyPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
       nano: buildNanoBananaPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
       dalle: buildDALLEPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
@@ -1023,10 +1133,16 @@ export function CinematographerStudio() {
       veo3: buildVeo3Prompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
       audioDirection: buildAudioDirection(selectedDP, sceneType, genre, location, timeOfDay),
     };
-  }, [selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity]);
+  }, [selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff, shotCount]);
+
+  const dopShots = useMemo(
+    () => selectedDP ? buildDOPShotList(selectedDP, sceneType, genre, location, timeOfDay, sceneDesc, identity, directorHandoff, shotCount) : [],
+    [selectedDP, sceneType, genre, location, timeOfDay, sceneDesc, identity, directorHandoff, shotCount],
+  );
 
   const TABS = [
     { key: "dopBrief", label: "DOP BRIEF" },
+    { key: "shotList", label: "SHOT LIST" },
     { key: "midjourney", label: "MIDJOURNEY" },
     { key: "nano", label: "NANO BANANA" },
     { key: "dalle", label: "DALL-E 3" },
@@ -1552,6 +1668,24 @@ export function CinematographerStudio() {
             />
           </div>
 
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Clapperboard className="w-3 h-3 text-[#ff00ff]" />
+              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">DIRECTOR LAB HANDOFF</span>
+              <span className="ml-auto text-[9px] text-[#00ffcc]/30">{directorHandoff.length} chars</span>
+            </div>
+            <textarea
+              value={directorHandoff}
+              onChange={(e) => setDirectorHandoff(e.target.value)}
+              placeholder="Paste the Director Lab handoff here. DOP Studio will translate story, blocking, camera ideas, and continuity notes into a practical cinematography plan."
+              rows={4}
+              className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-3 py-2 outline-none focus:border-[#ff00ff]/60 placeholder:text-[#00ffcc]/20 resize-none"
+            />
+            <p className="text-[8px] text-[#00ffcc]/30 mt-2 leading-relaxed">
+              Flow: Director Lab decides story, scene purpose, blocking, emotion, sound, and next beats. DOP Studio decides how to photograph it: lens, light, movement, composition, focus, and continuity.
+            </p>
+          </div>
+
           {/* Subject Identity */}
           <div className="theme-glow-box p-4">
             <div className="flex items-center gap-2 mb-2">
@@ -1564,6 +1698,57 @@ export function CinematographerStudio() {
               placeholder="Describe subject — e.g. 'tall man in black coat, 50s, weathered face, silver hair'"
               className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-3 py-2 outline-none focus:border-[#00ffcc]/60 placeholder:text-[#00ffcc]/20"
             />
+          </div>
+
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <div className="flex items-center gap-2">
+                <Film className="w-3 h-3 text-[#ff00ff]" />
+                <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">SHOT LIST BUILDER</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  value={shotCount}
+                  onChange={(e) => setShotCount(Number(e.target.value))}
+                  className="bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-[9px] px-2 py-1 outline-none"
+                >
+                  {[4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n} shots</option>)}
+                </select>
+                <button
+                  onClick={() => handleCopy("dop-shot-list", prompts.shotList || "")}
+                  disabled={!selectedDP}
+                  className="flex items-center gap-1 px-2 py-1 border border-[#ff00ff]/40 bg-[#ff00ff]/10 hover:bg-[#ff00ff]/20 text-[#ff00ff] text-[9px] font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                  {copiedKey === "dop-shot-list" ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
+                  COPY LIST
+                </button>
+              </div>
+            </div>
+            {selectedDP ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {dopShots.map((shot) => (
+                  <div key={shot.number} className="border border-[#00ffcc]/15 bg-black/30 p-3">
+                    <div className="flex items-start gap-2 mb-2">
+                      <span className="text-[#ff00ff] text-[10px] font-bold w-6">{String(shot.number).padStart(2, "0")}</span>
+                      <div>
+                        <p className="text-[10px] text-white font-bold uppercase leading-tight">{shot.setup}</p>
+                        <p className="text-[8px] text-[#00ffcc]/40 leading-relaxed">{shot.purpose}</p>
+                      </div>
+                    </div>
+                    <div className="space-y-1 text-[8px] text-[#00ffcc]/55 leading-relaxed">
+                      <p><span className="text-[#ff00ff]/70">FRAME:</span> {shot.frame}</p>
+                      <p><span className="text-[#ff00ff]/70">MOVEMENT:</span> {shot.movement}</p>
+                      <p><span className="text-[#ff00ff]/70">LIGHT:</span> {shot.lighting}</p>
+                      <p><span className="text-[#ff00ff]/70">CONTINUITY:</span> {shot.continuity}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-black/30 border border-[#00ffcc]/10 p-4 text-center">
+                <p className="text-[#00ffcc]/30 text-xs">Select a DP to build a practical shot list.</p>
+              </div>
+            )}
           </div>
 
           {/* Generated Prompt */}

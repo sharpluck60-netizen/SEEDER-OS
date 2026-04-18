@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from "react";
+import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -126,6 +127,40 @@ const TONES = ["Dark & Gritty", "Uplifting & Bright", "Mysterious & Tense", "Sur
 const PACES = ["Slow Burn", "Steady", "Fast & Kinetic", "Frenetic"];
 const STYLES = ["Cinematic Realism", "Anime / Cel Shaded", "Cyberpunk", "Vintage 35mm", "Neon Noir", "Ethereal Fantasy"];
 const ACTION_MODES = ["Auto Detect", "Driving Scene", "Dialogue Scene", "Chase / Escape", "Interior Tension", "World Reveal"];
+
+function buildDirectorToDOPHandoff(result: AnalysisResult, controls: { dialogueMode: string; tone: string; pace: string; style: string; actionMode: string }): string {
+  return `[DIRECTOR LAB → DOP STUDIO HANDOFF]\n\n` +
+    `MOVIE: ${result.movieIdea.title}\n` +
+    `GENRE: ${result.movieIdea.genre}\n` +
+    `LOGLINE: ${result.movieIdea.logline}\n` +
+    `EMOTIONAL HOOK: ${result.movieIdea.emotionalHook}\n` +
+    `CORE CONFLICT: ${result.movieIdea.coreConflict}\n\n` +
+    `CREATIVE CONTROLS\n` +
+    `Tone: ${controls.tone}\n` +
+    `Pace: ${controls.pace}\n` +
+    `Style: ${controls.style}\n` +
+    `Dialogue: ${controls.dialogueMode}\n` +
+    `Action mode: ${controls.actionMode}\n\n` +
+    `CONTINUITY READING\n` +
+    `Status: ${result.continuity.status}\n` +
+    `${result.continuity.reading}\n` +
+    `${result.continuity.contradictions.length ? `Contradictions: ${result.continuity.contradictions.join(" | ")}\n` : ""}\n` +
+    `SCENE\n` +
+    `Title: ${result.scene.sceneTitle}\n` +
+    `Purpose: ${result.scene.scenePurpose}\n\n` +
+    `DIRECTOR NOTES\n${result.directorNotes}\n\n` +
+    `DIRECTOR SHOT PLAN\n` +
+    result.scene.shots.map((shot) =>
+      `Shot ${shot.shotNumber}: ${shot.title}\n` +
+      `Description: ${shot.description}\n` +
+      `Camera: ${shot.cameraAngle}, ${shot.cameraMovement}\n` +
+      `Lighting: ${shot.lighting}\n` +
+      `Action: ${shot.action}\n` +
+      `Sound: ${shot.sfx} / ${shot.ambience} / ${shot.music}\n` +
+      `Transition: ${shot.transition}`
+    ).join("\n\n") +
+    `\n\nDOP TASK\nTranslate this direction into a practical cinematography plan: lens package, shot coverage, lighting motivation, camera movement, focus behaviour, continuity rules, and model-ready prompts.`;
+}
 
 export function DirectorLab() {
   const [images, setImages] = useState<UploadedImage[]>([]);
@@ -533,6 +568,53 @@ export function DirectorLab() {
                         <span className="text-foreground/90">{result.movieIdea.coreConflict}</span>
                       </div>
                     </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border border-cyan-500/30 bg-cyan-500/5 p-5 space-y-4">
+                <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Camera className="w-4 h-4 text-cyan-400" />
+                      <h3 className="text-sm font-bold uppercase tracking-widest text-cyan-300">DOP Studio Handoff</h3>
+                    </div>
+                    <p className="text-xs font-mono text-muted-foreground leading-relaxed max-w-2xl">
+                      Director Lab builds the movie logic: story, scene purpose, blocking, emotion, sound, and next beats. DOP Studio turns this into the cinematography plan: lenses, lighting, shot coverage, focus, movement, and continuity.
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="rounded-none border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/10 hover:text-cyan-200 uppercase tracking-wider text-xs"
+                      onClick={() => copyText(buildDirectorToDOPHandoff(result, controls), "DOP handoff")}
+                    >
+                      <Copy className="w-3 h-3 mr-1.5" /> Copy Handoff
+                    </Button>
+                    <Link href="/cinematographer-studio">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="rounded-none border-red-500/30 text-red-300 hover:bg-red-500/10 hover:text-red-200 uppercase tracking-wider text-xs"
+                      >
+                        Open DOP Studio <MoveRight className="w-3 h-3 ml-1.5" />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[10px] font-mono">
+                  <div className="border border-cyan-500/15 bg-background/50 p-3">
+                    <span className="text-cyan-400 uppercase tracking-widest block mb-1">Director decides</span>
+                    Story purpose, performance, blocking, pacing, sound, and emotional turn.
+                  </div>
+                  <div className="border border-cyan-500/15 bg-background/50 p-3">
+                    <span className="text-cyan-400 uppercase tracking-widest block mb-1">DOP decides</span>
+                    Lens, exposure, colour, lighting source, camera height, movement, and focus.
+                  </div>
+                  <div className="border border-cyan-500/15 bg-background/50 p-3">
+                    <span className="text-cyan-400 uppercase tracking-widest block mb-1">Best flow</span>
+                    Copy this handoff, open DOP Studio, paste it into Director Lab Handoff, then build the shot list.
                   </div>
                 </div>
               </div>
