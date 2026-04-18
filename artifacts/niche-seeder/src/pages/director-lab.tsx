@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState } from "react";
 import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6,9 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Clapperboard,
-  Upload,
   Loader2,
-  Image as ImageIcon,
   X,
   Play,
   FileText,
@@ -18,31 +16,17 @@ import {
   AlertCircle,
   Copy,
   Save,
-  ChevronDown,
-  ChevronUp,
   MessageSquare,
   Sparkles,
   MonitorPlay,
-  Lightbulb,
   AlertTriangle,
   MoveRight,
   Car,
   Gauge,
-  Footprints,
-  UserRound,
-  MapPinned
+  BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import drivingReferenceUrl from "@assets/a7b5fca3de097f2d91401093c8afeee1_1776227284038.jpg";
-
-type UploadedImage = {
-  id: string;
-  dataUrl: string;
-  base64: string;
-  mimeType: string;
-  fileName: string;
-};
 
 type CreativeRescueOption = string | { title: string; method: string; howItWorks: string };
 
@@ -161,7 +145,7 @@ function buildDirectorToDOPHandoff(result: AnalysisResult, controls: { dialogueM
       `Action: ${shot.action}\n` +
       `Sound: ${shot.sfx} / ${shot.ambience} / ${shot.music}\n` +
       `Transition: ${shot.transition}\n` +
-      (shot.source !== "Provided" ? `Director's brief (for DOP): ${shot.imagePrompt}` : `Anchor frame — DOP to match existing look`)
+      (shot.source === "Story beat" ? `Director's brief (for DOP): ${shot.imagePrompt}` : `Director's brief (for DOP): ${shot.imagePrompt}`)
     ).join("\n\n") +
     (result.nextImages && result.nextImages.length > 0
       ? `\n\nSHOTS STILL NEEDED (Director's requests for DOP to plan)\n` +
@@ -199,8 +183,7 @@ function addDirectorResultToProductionBoard(result: AnalysisResult, controls: { 
 }
 
 export function DirectorLab() {
-  const [images, setImages] = useState<UploadedImage[]>([]);
-  const [dragActive, setDragActive] = useState(false);
+  const [story, setStory] = useState("");
   const [controls, setControls] = useState({
     dialogueMode: "Minimal",
     tone: "Dark & Gritty",
@@ -208,94 +191,15 @@ export function DirectorLab() {
     style: "Cinematic Realism",
     actionMode: "Auto Detect"
   });
-  const [userIdea, setUserIdea] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  
-  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const { toast } = useToast();
 
-  const processFiles = useCallback((files: FileList | File[]) => {
-    const validFiles = Array.from(files).filter(f => f.type.startsWith("image/") && f.size <= 15 * 1024 * 1024);
-    
-    if (validFiles.length === 0) {
-      toast({ title: "Invalid files", description: "Please upload valid images under 15MB.", variant: "destructive" });
-      return;
-    }
-
-    if (images.length + validFiles.length > 3) {
-      toast({ title: "Too many images", description: "You can only upload up to 3 images.", variant: "destructive" });
-      return;
-    }
-
-    validFiles.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
-        const base64 = dataUrl.split(",")[1];
-        setImages(prev => [...prev, {
-          id: Math.random().toString(36).substring(7),
-          dataUrl,
-          base64,
-          mimeType: file.type,
-          fileName: file.name
-        }].slice(0, 3));
-      };
-      reader.readAsDataURL(file);
-    });
-  }, [images, toast]);
-
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setDragActive(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      processFiles(e.dataTransfer.files);
-    }
-  }, [processFiles]);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      processFiles(e.target.files);
-    }
-  };
-
-  const removeImage = (id: string) => {
-    setImages(prev => prev.filter(img => img.id !== id));
-  };
-
-  const loadDrivingReference = async () => {
-    if (images.length >= 3) {
-      toast({ title: "Maximum reached", description: "Remove an image before adding the driving reference.", variant: "destructive" });
-      return;
-    }
-
-    try {
-      const response = await fetch(drivingReferenceUrl);
-      const blob = await response.blob();
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
-        const base64 = dataUrl.split(",")[1];
-        setImages(prev => [...prev, {
-          id: `driving-${Date.now()}`,
-          dataUrl,
-          base64,
-          mimeType: blob.type || "image/jpeg",
-          fileName: "driving-reference.jpg"
-        }].slice(0, 3));
-        setControls(prev => ({ ...prev, actionMode: "Driving Scene", pace: "Fast & Kinetic", style: "Cinematic Realism" }));
-        setUserIdea((current) => current || "Make my character/model drive like a real movie: changing gear, pedal cutaways, full car interior, passenger beside them, streets through the windshield, car movement, lane changes, and overtaking other vehicles.");
-      };
-      reader.readAsDataURL(blob);
-    } catch {
-      toast({ title: "Could not load reference", description: "Try uploading the driving image manually.", variant: "destructive" });
-    }
-  };
-
   const handleSubmit = async () => {
-    if (images.length === 0) {
-      toast({ title: "No images", description: "Upload at least 1 image.", variant: "destructive" });
+    if (story.trim().length < 20) {
+      toast({ title: "Story too short", description: "Paste at least a sentence or two to begin.", variant: "destructive" });
       return;
     }
 
@@ -308,15 +212,7 @@ export function DirectorLab() {
       const response = await fetch(`${baseUrl}/api/director-lab/analyze`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          images: images.map(img => ({
-            imageBase64: img.base64,
-            mimeType: img.mimeType,
-            fileName: img.fileName
-          })),
-          controls,
-          userIdea: userIdea.trim() || undefined
-        }),
+        body: JSON.stringify({ story: story.trim(), controls }),
       });
 
       if (!response.ok) {
@@ -326,11 +222,11 @@ export function DirectorLab() {
 
       const data = await response.json();
       setResult(data);
-      
+
       setTimeout(() => {
         document.getElementById("cinematic-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 100);
-      
+
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Something went wrong";
       setError(msg);
@@ -356,8 +252,7 @@ export function DirectorLab() {
               Director Lab
             </h1>
             <p className="text-muted-foreground mt-2 font-mono text-sm max-w-2xl">
-              Turn 1-3 cinematic images into a connected short-movie sequence.
-              Extract continuity, sound design, camera language, and next-shot prompts.
+              Paste your story or scene description. Director Lab reads it like a film director — extracting the movie concept, building a shot-by-shot sequence, and handing it off to DOP Studio.
             </p>
           </div>
           <div className="px-4 py-2 border border-red-500/30 bg-red-500/10 text-red-500 text-xs uppercase font-bold tracking-widest self-start md:self-auto">
@@ -367,87 +262,46 @@ export function DirectorLab() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
+
         {/* Left Column: Input */}
         <div className="lg:col-span-5 space-y-6">
+
+          {/* Story Input */}
           <Card className="bg-card border-border overflow-hidden">
             <CardHeader className="border-b border-border bg-secondary/30 py-4">
               <CardTitle className="uppercase text-sm tracking-wider text-foreground flex items-center gap-2">
-                <Upload className="w-4 h-4 text-red-500" /> Upload Frames (Max 3)
+                <BookOpen className="w-4 h-4 text-red-500" /> Your Story
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-0">
-              <div 
-                className={cn(
-                  "p-6 border-b border-border flex flex-col items-center justify-center min-h-[200px] transition-all cursor-pointer text-center",
-                  dragActive ? "bg-red-500/10 border-red-500 border-dashed" : "bg-card hover:bg-secondary/20",
-                  images.length >= 3 && "opacity-50 pointer-events-none"
+            <CardContent className="p-5 space-y-4">
+              <Textarea
+                placeholder={`Paste your story, script excerpt, or scene description here.\n\nExamples:\n• A woman discovers a glowing object in a ruined city. Behind her, a shadow moves between the buildings. She doesn't look back.\n• Two strangers share a car ride across a dark highway. The driver knows something the passenger doesn't.\n• A soldier returns home to find everything the same — except for one door that was never there before.`}
+                className="resize-none font-mono text-sm focus-visible:ring-red-500 border-border rounded-none bg-background min-h-[240px]"
+                value={story}
+                onChange={(e) => setStory(e.target.value)}
+              />
+              <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+                <span>{story.trim().length} characters</span>
+                {story.trim().length > 0 && story.trim().length < 20 && (
+                  <span className="text-amber-500">Need a little more to work with</span>
                 )}
-                onDragEnter={(e) => { e.preventDefault(); setDragActive(true); }}
-                onDragLeave={(e) => { e.preventDefault(); setDragActive(false); }}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={handleDrop}
-                onClick={() => images.length < 3 && fileInputRef.current?.click()}
-              >
-                <ImageIcon className="w-10 h-10 text-muted-foreground mb-3" />
-                <p className="text-sm font-bold uppercase tracking-wider mb-1">
-                  {images.length >= 3 ? "Maximum reached" : "Drop frames here"}
-                </p>
-                <p className="text-xs text-muted-foreground font-mono">
-                  {images.length}/3 uploaded
-                </p>
-                <input 
-                  type="file" 
-                  ref={fileInputRef} 
-                  className="hidden" 
-                  accept="image/*" 
-                  multiple
-                  onChange={handleFileChange}
-                />
+                {story.trim().length >= 20 && (
+                  <span className="text-green-500">Ready to direct</span>
+                )}
               </div>
 
-              {images.length > 0 && (
-                <div className="p-4 grid grid-cols-3 gap-3 bg-secondary/10">
-                  {images.map((img, i) => (
-                    <div key={img.id} className="relative aspect-video group border border-border bg-black">
-                      <img src={img.dataUrl} alt={`Frame ${i+1}`} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
-                      <div className="absolute top-1 left-1 bg-black/80 px-1.5 py-0.5 text-[9px] font-mono text-white">
-                        {i + 1}
-                      </div>
-                      <button 
-                        onClick={() => removeImage(img.id)}
-                        className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </div>
-                  ))}
-                  {images.length < 3 && (
-                    <div 
-                      onClick={() => fileInputRef.current?.click()}
-                      className="aspect-video border border-dashed border-border flex items-center justify-center cursor-pointer hover:border-red-500/50 hover:bg-red-500/5 transition-all text-muted-foreground hover:text-red-500"
-                    >
-                      <Upload className="w-4 h-4" />
-                    </div>
-                  )}
-                </div>
-              )}
-              {images.length < 3 && (
-                <div className="p-4 border-t border-border bg-red-950/10">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={loadDrivingReference}
-                    className="w-full rounded-none border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300 uppercase tracking-wider text-xs"
-                  >
-                    <Car className="w-4 h-4 mr-2" />
-                    Use Attached Driving Reference
-                  </Button>
-                </div>
+              {story.trim().length > 0 && (
+                <button
+                  onClick={() => setStory("")}
+                  className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground hover:text-destructive transition-colors"
+                >
+                  <X className="w-3 h-3" /> Clear story
+                </button>
               )}
             </CardContent>
           </Card>
 
+          {/* Creative Direction */}
           <Card className="bg-card border-border">
             <CardHeader className="border-b border-border bg-secondary/30 py-4">
               <CardTitle className="uppercase text-sm tracking-wider text-foreground flex items-center gap-2">
@@ -455,73 +309,58 @@ export function DirectorLab() {
               </CardTitle>
             </CardHeader>
             <CardContent className="p-5 space-y-5">
-              
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Tone</label>
-                    <select 
-                      className="w-full bg-background border border-border rounded-none px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
-                      value={controls.tone}
-                      onChange={e => setControls({...controls, tone: e.target.value})}
-                    >
-                      {TONES.map(t => <option key={t} value={t}>{t}</option>)}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Pace</label>
-                    <select 
-                      className="w-full bg-background border border-border rounded-none px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
-                      value={controls.pace}
-                      onChange={e => setControls({...controls, pace: e.target.value})}
-                    >
-                      {PACES.map(p => <option key={p} value={p}>{p}</option>)}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Style</label>
-                    <select 
-                      className="w-full bg-background border border-border rounded-none px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
-                      value={controls.style}
-                      onChange={e => setControls({...controls, style: e.target.value})}
-                    >
-                      {STYLES.map(s => <option key={s} value={s}>{s}</option>)}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Dialogue</label>
-                    <select 
-                      className="w-full bg-background border border-border rounded-none px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
-                      value={controls.dialogueMode}
-                      onChange={e => setControls({...controls, dialogueMode: e.target.value})}
-                    >
-                      {DIALOGUE_MODES.map(d => <option key={d} value={d}>{d}</option>)}
-                    </select>
-                  </div>
-                  <div className="space-y-1.5 col-span-2">
-                    <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Action Mode</label>
-                    <select 
-                      className="w-full bg-background border border-border rounded-none px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
-                      value={controls.actionMode}
-                      onChange={e => setControls({...controls, actionMode: e.target.value})}
-                    >
-                      {ACTION_MODES.map(mode => <option key={mode} value={mode}>{mode}</option>)}
-                    </select>
-                  </div>
-                </div>
-              </div>
 
-              <div className="space-y-1.5 pt-2 border-t border-border">
-                <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                  <Lightbulb className="w-3 h-3" /> Initial Idea / Context (Optional)
-                </label>
-                <Textarea 
-                  placeholder="E.g., 'Make my character drive like a real movie: gear shift, pedal cutaway, passenger, street POV, overtaking traffic.'"
-                  className="resize-none font-mono text-sm focus-visible:ring-red-500 border-border rounded-none bg-background"
-                  value={userIdea}
-                  onChange={(e) => setUserIdea(e.target.value)}
-                  rows={3}
-                />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Tone</label>
+                  <select
+                    className="w-full bg-background border border-border rounded-none px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                    value={controls.tone}
+                    onChange={e => setControls({ ...controls, tone: e.target.value })}
+                  >
+                    {TONES.map(t => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Pace</label>
+                  <select
+                    className="w-full bg-background border border-border rounded-none px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                    value={controls.pace}
+                    onChange={e => setControls({ ...controls, pace: e.target.value })}
+                  >
+                    {PACES.map(p => <option key={p} value={p}>{p}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Style</label>
+                  <select
+                    className="w-full bg-background border border-border rounded-none px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                    value={controls.style}
+                    onChange={e => setControls({ ...controls, style: e.target.value })}
+                  >
+                    {STYLES.map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Dialogue</label>
+                  <select
+                    className="w-full bg-background border border-border rounded-none px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                    value={controls.dialogueMode}
+                    onChange={e => setControls({ ...controls, dialogueMode: e.target.value })}
+                  >
+                    {DIALOGUE_MODES.map(d => <option key={d} value={d}>{d}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-1.5 col-span-2">
+                  <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Action Mode</label>
+                  <select
+                    className="w-full bg-background border border-border rounded-none px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                    value={controls.actionMode}
+                    onChange={e => setControls({ ...controls, actionMode: e.target.value })}
+                  >
+                    {ACTION_MODES.map(mode => <option key={mode} value={mode}>{mode}</option>)}
+                  </select>
+                </div>
               </div>
 
               {error && (
@@ -531,15 +370,15 @@ export function DirectorLab() {
                 </div>
               )}
 
-              <Button 
+              <Button
                 className="w-full uppercase font-bold tracking-widest h-12 bg-red-600 hover:bg-red-700 text-white border-none shadow-[0_0_15px_rgba(220,38,38,0.3)] hover:shadow-[0_0_25px_rgba(220,38,38,0.5)] transition-all rounded-none"
                 onClick={handleSubmit}
-                disabled={isAnalyzing || images.length === 0}
+                disabled={isAnalyzing || story.trim().length < 20}
               >
                 {isAnalyzing ? (
-                  <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Processing Sequence...</>
+                  <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Reading Your Story...</>
                 ) : (
-                  <><Play className="w-5 h-5 mr-2 fill-current" /> Action</>
+                  <><Play className="w-5 h-5 mr-2 fill-current" /> Direct This</>
                 )}
               </Button>
 
@@ -553,7 +392,10 @@ export function DirectorLab() {
             <div className="h-full min-h-[400px] border border-border bg-card flex flex-col items-center justify-center p-8 text-center opacity-50">
               <Clapperboard className="w-16 h-16 text-muted-foreground mb-4 opacity-20" />
               <p className="text-sm font-mono text-muted-foreground uppercase tracking-widest">
-                Awaiting Frames
+                Awaiting Your Story
+              </p>
+              <p className="text-xs font-mono text-muted-foreground mt-2">
+                Paste any story, scene, or idea on the left
               </p>
             </div>
           )}
@@ -564,15 +406,13 @@ export function DirectorLab() {
               <Loader2 className="w-12 h-12 text-red-500 animate-spin mb-6" />
               <div className="space-y-2 relative z-10">
                 <p className="text-sm font-bold uppercase tracking-widest text-red-400">
-                  Director AI Processing
+                  Director AI Reading
                 </p>
                 <div className="flex flex-col gap-1 text-xs text-muted-foreground font-mono">
-                  <span className="animate-pulse">Analyzing continuity...</span>
-                  <span className="animate-pulse" style={{animationDelay: '0.2s'}}>Plotting camera moves...</span>
-                  <span className="animate-pulse" style={{animationDelay: '0.4s'}}>Generating sound design...</span>
-                  {controls.actionMode === "Driving Scene" && (
-                    <span className="animate-pulse" style={{animationDelay: '0.6s'}}>Blocking pedals, passenger, road POV, and overtakes...</span>
-                  )}
+                  <span className="animate-pulse">Extracting cinematic beats...</span>
+                  <span className="animate-pulse" style={{ animationDelay: '0.2s' }}>Plotting camera moves...</span>
+                  <span className="animate-pulse" style={{ animationDelay: '0.4s' }}>Generating sound design...</span>
+                  <span className="animate-pulse" style={{ animationDelay: '0.6s' }}>Building DOP handoff...</span>
                 </div>
               </div>
             </div>
@@ -580,7 +420,7 @@ export function DirectorLab() {
 
           {result && (
             <div id="cinematic-result" className="space-y-6">
-              
+
               {/* Movie Header */}
               <div className="border border-border bg-card overflow-hidden">
                 <div className="bg-red-950/30 border-b border-border p-6 relative overflow-hidden">
@@ -608,6 +448,7 @@ export function DirectorLab() {
                 </div>
               </div>
 
+              {/* DOP Studio Handoff */}
               <div className="border border-cyan-500/30 bg-cyan-500/5 p-5 space-y-4">
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                   <div>
@@ -669,13 +510,13 @@ export function DirectorLab() {
                 </div>
               </div>
 
-              {/* Anchor Image Analysis */}
+              {/* Key Story Beats */}
               {result.anchorImages && result.anchorImages.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 border-b border-border pb-3">
-                    <UserRound className="w-5 h-5 text-red-500" />
-                    <h3 className="text-sm font-bold uppercase tracking-widest">Anchor Frame Analysis</h3>
-                    <span className="ml-auto text-[10px] font-mono text-muted-foreground">{result.anchorImages.length} frame{result.anchorImages.length > 1 ? "s" : ""} read</span>
+                    <BookOpen className="w-5 h-5 text-red-500" />
+                    <h3 className="text-sm font-bold uppercase tracking-widest">Key Story Beats</h3>
+                    <span className="ml-auto text-[10px] font-mono text-muted-foreground">{result.anchorImages.length} beat{result.anchorImages.length > 1 ? "s" : ""} extracted</span>
                   </div>
                   <div className={cn("grid gap-4", result.anchorImages.length === 1 ? "grid-cols-1" : result.anchorImages.length === 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 md:grid-cols-3")}>
                     {result.anchorImages.map((anchor, i) => (
@@ -686,7 +527,7 @@ export function DirectorLab() {
                         <div className="relative z-10">
                           <div className="flex items-center gap-2 mb-3">
                             <span className="text-[9px] font-mono bg-red-500/20 text-red-400 border border-red-500/30 px-2 py-0.5 uppercase tracking-widest">
-                              Frame {anchor.imageNumber}
+                              Beat {anchor.imageNumber}
                             </span>
                             <span className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider truncate">
                               {anchor.cinematicRole}
@@ -694,7 +535,7 @@ export function DirectorLab() {
                           </div>
                           <div className="space-y-2.5">
                             <div>
-                              <span className="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">What's Visible</span>
+                              <span className="text-[10px] uppercase tracking-widest text-muted-foreground block mb-1">Scene Description</span>
                               <p className="text-xs font-mono text-foreground/80 leading-relaxed">{anchor.whatIsVisible}</p>
                             </div>
                             <div className="border-t border-border/50 pt-2.5">
@@ -703,7 +544,7 @@ export function DirectorLab() {
                             </div>
                             {anchor.continuityNotes && (
                               <div className="border-t border-border/50 pt-2.5">
-                                <span className="text-[10px] uppercase tracking-widest text-amber-500 block mb-1">Continuity Notes</span>
+                                <span className="text-[10px] uppercase tracking-widest text-amber-500 block mb-1">DOP Continuity Note</span>
                                 <p className="text-xs font-mono text-foreground/70 leading-relaxed">{anchor.continuityNotes}</p>
                               </div>
                             )}
@@ -720,8 +561,8 @@ export function DirectorLab() {
                 <Card className="bg-card border-border rounded-none">
                   <CardHeader className="border-b border-border bg-secondary/20 py-3 px-4">
                     <CardTitle className="uppercase text-xs tracking-widest text-foreground flex items-center justify-between">
-                      <span className="flex items-center gap-2"><FileText className="w-4 h-4 text-amber-500" /> Frame Reading</span>
-                      <span className={cn("text-[9px] px-2 py-0.5 border", 
+                      <span className="flex items-center gap-2"><FileText className="w-4 h-4 text-amber-500" /> Story Reading</span>
+                      <span className={cn("text-[9px] px-2 py-0.5 border",
                         result.continuity.status.includes("Warning") ? "text-amber-500 border-amber-500/30" : "text-green-500 border-green-500/30"
                       )}>
                         {result.continuity.status}
@@ -795,7 +636,7 @@ export function DirectorLab() {
                     {result.scene.sceneTitle}
                   </span>
                 </div>
-                
+
                 <p className="text-sm text-muted-foreground font-mono italic mb-4">{result.scene.scenePurpose}</p>
 
                 <div className="space-y-4">
@@ -809,7 +650,7 @@ export function DirectorLab() {
                           </div>
                           <Badge variant="outline" className={cn(
                             "text-[9px] uppercase tracking-wider",
-                            shot.source === "Provided" ? "border-primary text-primary" : "border-amber-500 text-amber-500"
+                            shot.source === "Story beat" ? "border-primary text-primary" : "border-amber-500 text-amber-500"
                           )}>
                             {shot.source}
                           </Badge>
@@ -821,7 +662,7 @@ export function DirectorLab() {
                               <p className="text-sm text-foreground/80 font-serif">{shot.description}</p>
                             </div>
                           </div>
-                          
+
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-3 border-t border-border/50">
                             <div>
                               <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-muted-foreground mb-1"><Camera className="w-3 h-3" /> Camera</span>
@@ -840,23 +681,21 @@ export function DirectorLab() {
                             </div>
                           </div>
 
-                          {shot.source !== "Provided" && (
-                            <div className="mt-3 pt-3 border-t border-border/50 flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center bg-cyan-500/5 border border-cyan-500/15 p-3">
-                              <div className="flex-1">
-                                <span className="text-[10px] uppercase tracking-widest text-cyan-400 font-bold mb-1 block">Director's Brief → DOP</span>
-                                <p className="text-xs font-mono text-muted-foreground line-clamp-2">{shot.imagePrompt}</p>
-                                <p className="text-[9px] font-mono text-cyan-500/60 mt-1">DOP Studio will upgrade this into a production-ready prompt</p>
-                              </div>
-                              <Button 
-                                variant="outline" 
-                                size="sm" 
-                                className="shrink-0 h-8 text-xs border-cyan-500/30 hover:bg-cyan-500/10 hover:text-cyan-400 rounded-none"
-                                onClick={() => copyText(shot.imagePrompt, "Director's Brief")}
-                              >
-                                <Copy className="w-3 h-3 mr-1.5" /> Copy Brief
-                              </Button>
+                          <div className="mt-3 pt-3 border-t border-border/50 flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center bg-cyan-500/5 border border-cyan-500/15 p-3">
+                            <div className="flex-1">
+                              <span className="text-[10px] uppercase tracking-widest text-cyan-400 font-bold mb-1 block">Director's Brief → DOP</span>
+                              <p className="text-xs font-mono text-muted-foreground line-clamp-2">{shot.imagePrompt}</p>
+                              <p className="text-[9px] font-mono text-cyan-500/60 mt-1">DOP Studio will upgrade this into a production-ready prompt</p>
                             </div>
-                          )}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="shrink-0 h-8 text-xs border-cyan-500/30 hover:bg-cyan-500/10 hover:text-cyan-400 rounded-none"
+                              onClick={() => copyText(shot.imagePrompt, "Director's Brief")}
+                            >
+                              <Copy className="w-3 h-3 mr-1.5" /> Copy Brief
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -864,7 +703,7 @@ export function DirectorLab() {
                 </div>
               </div>
 
-              {/* Episode Direction */}
+              {/* Episode Direction + Shots Still Needed */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                 <Card className="bg-card border-border rounded-none h-full">
                   <CardHeader className="border-b border-border bg-secondary/20 py-3 px-4">
@@ -903,7 +742,7 @@ export function DirectorLab() {
                           <span className="text-xs font-bold uppercase tracking-wider">{nextImg.title}</span>
                           <span className="text-[10px] text-muted-foreground ml-2 block sm:inline">{nextImg.purpose}</span>
                         </div>
-                        <button 
+                        <button
                           onClick={() => copyText(nextImg.prompt, "Director's Brief")}
                           className="text-muted-foreground hover:text-cyan-400"
                           title="Copy director's brief"
@@ -925,13 +764,16 @@ export function DirectorLab() {
                 <div className="border border-border bg-card p-5 space-y-3">
                   <div className="flex items-center gap-2 border-b border-border pb-3">
                     <Sparkles className="w-4 h-4 text-primary" />
-                    <h4 className="text-sm font-bold uppercase tracking-widest">Regenerate in a Different Style</h4>
+                    <h4 className="text-sm font-bold uppercase tracking-widest">Try a Different Direction</h4>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {result.styleRegenerationIdeas.map((idea, i) => (
                       <button
                         key={i}
-                        onClick={() => { setUserIdea(idea); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                        onClick={() => {
+                          setStory((current) => current ? `${current}\n\n[DIRECTION: ${idea}]` : idea);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
                         className="text-left p-3 border border-border hover:border-primary/50 hover:bg-secondary/40 transition-all group"
                       >
                         <span className="text-[10px] font-mono text-muted-foreground group-hover:text-primary transition-colors">
@@ -941,7 +783,7 @@ export function DirectorLab() {
                       </button>
                     ))}
                   </div>
-                  <p className="text-[10px] font-mono text-muted-foreground pt-1">Click any variation to pre-fill the idea field, then re-upload your frames and run the analysis again.</p>
+                  <p className="text-[10px] font-mono text-muted-foreground pt-1">Click any direction to append it to your story, then run the director again.</p>
                 </div>
               )}
 
@@ -964,7 +806,6 @@ function DrivingSequencePanel({
 }) {
   return (
     <div className="border border-red-500/30 bg-red-950/10 space-y-0 overflow-hidden">
-      {/* Header */}
       <div className="bg-red-950/30 border-b border-red-500/30 px-5 py-3 flex items-center gap-3">
         <Car className="w-4 h-4 text-red-400" />
         <span className="text-xs font-bold uppercase tracking-widest text-red-400">Driving Sequence</span>
@@ -972,13 +813,11 @@ function DrivingSequencePanel({
       </div>
 
       <div className="p-5 space-y-5">
-        {/* Vehicle Setup */}
         <div>
           <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1.5">Vehicle Setup</p>
           <p className="text-xs font-mono text-foreground/80 leading-relaxed">{drivingSequence.vehicleSetup}</p>
         </div>
 
-        {/* Continuity Rules */}
         {drivingSequence.continuityRules.length > 0 && (
           <div>
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2">Continuity Rules</p>
@@ -992,7 +831,6 @@ function DrivingSequencePanel({
           </div>
         )}
 
-        {/* Cabin Coverage */}
         {drivingSequence.cabinCoverage.length > 0 && (
           <div>
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
@@ -1015,7 +853,6 @@ function DrivingSequencePanel({
           </div>
         )}
 
-        {/* Motion Beats */}
         {drivingSequence.motionBeats.length > 0 && (
           <div>
             <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
@@ -1044,7 +881,6 @@ function DrivingSequencePanel({
           </div>
         )}
 
-        {/* Safety Note */}
         {drivingSequence.safetyNote && (
           <div className="border border-amber-500/20 bg-amber-500/5 px-3 py-2 flex items-start gap-2">
             <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
