@@ -337,6 +337,39 @@ const LOCATIONS = [
 
 const ASPECT_RATIOS = ["2.39:1 Scope", "1.85:1 Flat", "1.33:1 Academy", "16:9 HD", "IMAX 1.43:1", "4:3 Square"];
 
+const DOP_WORKFLOW_STEPS = [
+  {
+    phase: "01 READ",
+    title: "Decode story intent",
+    detail: "Identify the emotion, power shift, point of view, and what the audience must feel before choosing gear.",
+  },
+  {
+    phase: "02 DESIGN",
+    title: "Set visual grammar",
+    detail: "Define contrast, colour temperature, aspect ratio, framing rules, texture, and visual references.",
+  },
+  {
+    phase: "03 CAMERA",
+    title: "Choose lens and movement",
+    detail: "Pick focal length, camera height, distance, focus behaviour, and whether the frame should move or hold.",
+  },
+  {
+    phase: "04 LIGHT",
+    title: "Motivate every source",
+    detail: "Decide key direction, practical sources, shadow density, exposure bias, and time-of-day logic.",
+  },
+  {
+    phase: "05 CONTINUITY",
+    title: "Protect the visual world",
+    detail: "Keep lens, lighting direction, subject identity, palette, and camera language consistent across scenes.",
+  },
+  {
+    phase: "06 HANDOFF",
+    title: "Deliver prompt-ready notes",
+    detail: "Translate the cinematography plan into image/video prompts with clear technical constraints.",
+  },
+];
+
 function buildQualityScore(
   dp: DP | null,
   scene: string,
@@ -375,6 +408,48 @@ function buildQualityScore(
   else if (score >= 30) { label = "PARTIAL"; tone = "warn"; }
 
   return { score, label, tone, notes };
+}
+
+function buildDOPBrief(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+  const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
+  const subjectLine = identity.trim()
+    ? `Subject continuity: ${identity.trim()} — preserve face, body, wardrobe, and silhouette across every shot.`
+    : "Subject continuity: define the subject before generation if this becomes a sequence.";
+  const actionLine = sceneDesc.trim()
+    ? sceneDesc.trim()
+    : "No action entered yet — add the dramatic action, blocking, or emotional beat before final export.";
+
+  return `[DOP PRODUCTION BRIEF — ${dp.name.toUpperCase()}]\n\n` +
+    `SCENE INTENT\n` +
+    `Scene type: ${sceneLabel}\n` +
+    `Genre: ${genre}\n` +
+    `Dramatic action: ${actionLine}\n` +
+    `Location: ${location}\n` +
+    `Time / light condition: ${timeOfDay}\n` +
+    `Frame: ${ar}\n` +
+    `${subjectLine}\n\n` +
+    `VISUAL STRATEGY\n` +
+    `Mood: ${dp.moodWords.join(", ")}.\n` +
+    `Colour world: ${dp.colorSignature}\n` +
+    `Reference discipline: borrow the cinematographic grammar of ${dp.iconicFilms.slice(0, 3).join(", ")} without copying costumes, actors, or exact scenes.\n\n` +
+    `CAMERA PLAN\n` +
+    `Lens package: ${dp.lensSignature}\n` +
+    `Movement rule: ${dp.movementStyle}\n` +
+    `Camera behaviour for this scene: ${SCENE_TYPES.find((s) => s.id === scene)?.desc || "Serve the dramatic beat"} — movement must reveal story information, not decorate the shot.\n\n` +
+    `LIGHTING PLAN\n` +
+    `Lighting philosophy: ${dp.lightingPhilosophy}\n` +
+    `Practical motivation: every light source must belong to the location and time of day.\n` +
+    `Exposure note: protect highlights, keep shadow density intentional, avoid flat beauty lighting unless the scene requires it.\n\n` +
+    `COMPOSITION RULES\n` +
+    `${dp.compositionalRules.map((rule) => `- ${rule}`).join("\n")}\n\n` +
+    `CONTINUITY CHECKLIST\n` +
+    `- Keep aspect ratio, palette, grain, and lighting direction consistent.\n` +
+    `- Do not switch lens language mid-sequence without story motivation.\n` +
+    `- Preserve subject identity and wardrobe if provided.\n` +
+    `- Keep camera height and movement tied to the emotional point of view.\n` +
+    `- Avoid generic "cinematic" output; specify lens, source, shadow, movement, and composition.\n\n` +
+    `MODEL HANDOFF\n` +
+    `Use this brief as the master visual bible. For image models, prioritise composition, lighting, and subject identity. For video models, prioritise camera movement, blocking, duration, focus behaviour, and sound/ambient continuity.`;
 }
 
 function buildMidjourneyPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
@@ -878,7 +953,7 @@ export function CinematographerStudio() {
   const [aspectRatio, setAspectRatio] = useState("2.39:1 Scope");
   const [sceneDesc, setSceneDesc] = useState("");
   const [identity, setIdentity] = useState("");
-  const [activeTab, setActiveTab] = useState("midjourney");
+  const [activeTab, setActiveTab] = useState("dopBrief");
   const [searchTerm, setSearchTerm] = useState("");
   const [savedPrompts, setSavedPrompts] = useState<SavedPrompt[]>([]);
   const [customDPs, setCustomDPs] = useState<DP[]>([]);
@@ -939,6 +1014,7 @@ export function CinematographerStudio() {
   const prompts = useMemo(() => {
     if (!selectedDP) return {} as Record<string, string>;
     return {
+      dopBrief: buildDOPBrief(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
       midjourney: buildMidjourneyPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
       nano: buildNanoBananaPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
       dalle: buildDALLEPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
@@ -950,6 +1026,7 @@ export function CinematographerStudio() {
   }, [selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity]);
 
   const TABS = [
+    { key: "dopBrief", label: "DOP BRIEF" },
     { key: "midjourney", label: "MIDJOURNEY" },
     { key: "nano", label: "NANO BANANA" },
     { key: "dalle", label: "DALL-E 3" },
@@ -1147,13 +1224,13 @@ export function CinematographerStudio() {
           <div>
             <p className="text-[10px] text-[#00ffcc]/50 tracking-[0.3em]">PROMPTCOMPILERAI</p>
             <h1 className="text-2xl md:text-3xl font-bold tracking-wider">
-              <span className="text-white">CINEMATOGRAPHER'S</span>{" "}
+              <span className="text-white">DOP</span>{" "}
               <span className="text-[#ff00ff] glitch-text">STUDIO</span>
             </h1>
           </div>
         </div>
         <p className="text-[#00ffcc]/60 text-xs mt-2 max-w-2xl">
-          Generate cinematic scene prompts through the visual systems of legendary directors of photography — Deakins, Lubezki, Willis, Doyle, and more. Every prompt embeds lens choice, lighting philosophy, and compositional grammar.
+          Build production-ready cinematography plans the way a Director of Photography works: read the story, define the visual grammar, choose lens and movement, motivate light, protect continuity, then hand off clean prompts for image or video tools.
         </p>
       </div>
 
@@ -1162,6 +1239,22 @@ export function CinematographerStudio() {
         <div className="xl:col-span-2 space-y-4">
 
           {/* Cast Engine */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Eye className="w-3 h-3 text-[#ff00ff]" />
+              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">HOW THE DOP WORKFLOW WORKS</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              {DOP_WORKFLOW_STEPS.map((step) => (
+                <div key={step.phase} className="border border-[#00ffcc]/15 bg-black/30 p-3">
+                  <p className="text-[8px] text-[#ff00ff]/70 tracking-widest mb-1">{step.phase}</p>
+                  <p className="text-[10px] text-white font-bold mb-1">{step.title}</p>
+                  <p className="text-[8px] text-[#00ffcc]/45 leading-relaxed">{step.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="theme-glow-box p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">

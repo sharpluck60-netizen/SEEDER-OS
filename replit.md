@@ -34,6 +34,7 @@ pnpm workspace monorepo using TypeScript.
 - **Photo Studio**: Sidebar-accessible prompt studio with 38 photo filter types inspired by user-provided examples, searchable categories, optional direction notes, prompt strength controls for identity/style/finish, filter-applied editable prompts, regenerate controls, recently used filters, and copyable output
 - **Hairstyle Lab**: Sidebar-accessible PromptCompilerAI-style hairstyle prompt builder with no image upload flow, separate Female and Male labs, celebrity-inspired/Asian/American/European/natural/protective hairstyle libraries, browser-local custom hairstyle entries, search by name/region/category/details with auto suggestions, curated color/style/lighting/model/aspect-ratio selectors, fixed identity preservation rules, model-specific output formatting for Nano Banana, SDXL, Midjourney, and DALL·E, prompt quality scoring, one copyable structured final prompt, one-click copy for any model, and capped browser-local saved prompt history that does not use server/database/app storage
 - **Director Lab**: Cinematic continuity engine that accepts 1-3 uploaded images as anchor frames, visually analyzes people/settings/props/mood, detects a movie idea, builds a 6-10 shot scene with camera/SFX/VFX/dialogue/next-shot prompts, explains creative choices with Director Notes, offers Creative Rescue options for mismatched images, and seeds Episode 1/2 direction
+- **DOP Studio**: Sidebar-accessible cinematography workflow that explains how a Director of Photography works, casts a DP by visual language, builds a production brief, and generates model-specific prompts with lens, lighting, colour, movement, composition, continuity, VFX, and audio direction.
 
 ## Creative Tools
 
@@ -55,7 +56,7 @@ pnpm workspace monorepo using TypeScript.
 ## Known Architecture Notes
 
 - Dashboard niche IDs use stable string hash (not Math.random) to prevent flickering
-- Sidebar has exactly 13 nav items; promo card duplicates were removed (April 2026)
+- Sidebar includes creator tools for image, photo, hairstyle, tattoo, lyric, DOP, creative, director, story, drama, caption, dance, and map workflows; promo card duplicates were removed (April 2026)
 - Intel Archive has live search filtering by title, micro-niche, and platform
 - Drama Engine fetch functions guard against non-array API responses
 - Instagram added as 4th platform in analyzer alongside YouTube, TikTok, Facebook
