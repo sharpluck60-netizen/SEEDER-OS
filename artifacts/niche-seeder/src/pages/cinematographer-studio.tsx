@@ -2188,22 +2188,15 @@ export function CinematographerStudio() {
   const currentPrompt = prompts[activeTab] || "";
 
   return (
-    <div className="min-h-screen bg-[#050a0f] text-[#00ffcc] font-mono p-4 md:p-6">
+    <div className="min-h-screen bg-[#050a0f] text-white p-4 md:p-6">
       {/* Header */}
-      <div className="mb-6 theme-glow-box p-4">
-        <div className="flex items-center gap-3 mb-1">
-          <div className="w-10 h-10 border border-[#00ffcc] flex items-center justify-center">
-            <Eye className="w-5 h-5 text-[#ff00ff]" />
-          </div>
-          <div>
-            <p className="text-[10px] text-[#00ffcc]/50 tracking-[0.3em]">PROMPTCOMPILERAI</p>
-            <h1 className="text-2xl md:text-3xl font-bold tracking-wider">
-              <span className="text-white">DOP</span>{" "}
-              <span className="text-[#ff00ff] glitch-text">STUDIO</span>
-            </h1>
-          </div>
+      <div className="mb-6 pb-5 border-b border-white/8">
+        <div className="flex items-center gap-3 mb-2">
+          <Film className="w-4 h-4 text-red-500" />
+          <h1 className="text-xl md:text-2xl font-bold tracking-wider text-white">DOP STUDIO</h1>
+          <span className="text-[9px] tracking-[0.2em] text-white/30 border border-white/15 px-2 py-0.5 uppercase">Cinematography Co-Director</span>
         </div>
-        <p className="text-[#00ffcc]/60 text-xs mt-2 max-w-2xl">
+        <p className="text-white/40 text-xs max-w-2xl leading-relaxed">
           Build production-ready cinematography plans the way a Director of Photography works: read the story, define the visual grammar, choose lens and movement, motivate light, protect continuity, then hand off clean prompts for image or video tools.
         </p>
       </div>
@@ -2213,27 +2206,27 @@ export function CinematographerStudio() {
         <div className="xl:col-span-2 space-y-4">
 
           {/* Cast Engine */}
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Eye className="w-3 h-3 text-[#ff00ff]" />
-              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">HOW THE DOP WORKFLOW WORKS</span>
+              <Eye className="w-3 h-3 text-red-500" />
+              <span className="text-[10px] tracking-[0.25em] text-white/50">HOW THE DOP WORKFLOW WORKS</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               {DOP_WORKFLOW_STEPS.map((step) => (
-                <div key={step.phase} className="border border-[#00ffcc]/15 bg-black/30 p-3">
-                  <p className="text-[8px] text-[#ff00ff]/70 tracking-widest mb-1">{step.phase}</p>
+                <div key={step.phase} className="border border-white/8 bg-black/30 p-3">
+                  <p className="text-[8px] text-red-500/70 tracking-widest mb-1">{step.phase}</p>
                   <p className="text-[10px] text-white font-bold mb-1">{step.title}</p>
-                  <p className="text-[8px] text-[#00ffcc]/45 leading-relaxed">{step.detail}</p>
+                  <p className="text-[8px] text-white/30 leading-relaxed">{step.detail}</p>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Sound / Dialogue Ownership Panel */}
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Film className="w-3 h-3 text-[#ff00ff]" />
-              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">SOUND · DIALOGUE · VFX — WHO HANDLES WHAT</span>
+              <Film className="w-3 h-3 text-red-500" />
+              <span className="text-[10px] tracking-[0.25em] text-white/50">SOUND · DIALOGUE · VFX — WHO HANDLES WHAT</span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="border border-red-500/30 bg-red-500/5 p-3">
@@ -2247,8 +2240,8 @@ export function CinematographerStudio() {
                   <p>· <span className="text-white/80">Continuity narrative</span> — what must remain consistent across scenes</p>
                 </div>
               </div>
-              <div className="border border-[#00ffcc]/30 bg-[#00ffcc]/5 p-3">
-                <p className="text-[9px] text-[#00ffcc] font-bold tracking-widest mb-2">DOP STUDIO OWNS</p>
+              <div className="border border-white/10 bg-white/[0.02] p-3">
+                <p className="text-[9px] text-white/60 font-bold tracking-widest mb-2">DOP STUDIO OWNS</p>
                 <div className="space-y-1.5 text-[9px] text-white/55 leading-relaxed">
                   <p>· <span className="text-white/80">Lens &amp; focal length</span> — how it is photographed, not what happens</p>
                   <p>· <span className="text-white/80">Light motivation</span> — translates Director Lab's ambience into actual light sources</p>
@@ -2260,26 +2253,26 @@ export function CinematographerStudio() {
                 </div>
               </div>
             </div>
-            <div className="mt-3 border border-[#ff00ff]/20 bg-black/30 p-2.5">
-              <p className="text-[8px] text-[#ff00ff]/60 leading-relaxed">
-                <span className="text-[#ff00ff]/80 font-bold">RULE:</span> Director Lab gives the emotional and narrative reason for every sound and visual. DOP Studio decides HOW to photograph and output it. For models with native audio (Veo 3), DOP Studio's Audio Direction block handles the full translation. For all other video models (Grok, Runway, Kling), sound is added in your DAW/edit suite after export.
+            <div className="mt-3 border border-red-500/15 bg-black/30 p-2.5">
+              <p className="text-[8px] text-red-500/60 leading-relaxed">
+                <span className="text-red-500/80 font-bold">RULE:</span> Director Lab gives the emotional and narrative reason for every sound and visual. DOP Studio decides HOW to photograph and output it. For models with native audio (Veo 3), DOP Studio's Audio Direction block handles the full translation. For all other video models (Grok, Runway, Kling), sound is added in your DAW/edit suite after export.
               </p>
             </div>
           </div>
 
           {/* AI Model Duration Guide */}
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Clock className="w-3 h-3 text-[#ff00ff]" />
-              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">AI MODEL CLIP LIMITS — KNOW BEFORE YOU GENERATE</span>
+              <Clock className="w-3 h-3 text-red-500" />
+              <span className="text-[10px] tracking-[0.25em] text-white/50">AI MODEL CLIP LIMITS — KNOW BEFORE YOU GENERATE</span>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               {Object.entries(AI_MODEL_LIMITS).filter(([, m]) => m.clip > 0).map(([key, m]) => (
-                <div key={key} className={cn("border p-2.5", m.audioNative ? "border-[#ff00ff]/40 bg-[#ff00ff]/5" : "border-[#00ffcc]/20 bg-black/30")}>
-                  <p className="text-[8px] text-[#ff00ff]/70 font-bold tracking-widest mb-1">{m.label}</p>
+                <div key={key} className={cn("border p-2.5", m.audioNative ? "border-red-500/30 bg-red-500/5" : "border-white/8 bg-black/30")}>
+                  <p className="text-[8px] text-red-500/70 font-bold tracking-widest mb-1">{m.label}</p>
                   <p className="text-xl font-black text-white leading-none">{m.clip}s</p>
-                  <p className="text-[8px] text-[#00ffcc]/40 mt-1 leading-relaxed">{m.notes}</p>
-                  {m.audioNative && <p className="text-[7px] text-[#ff00ff]/60 mt-1 font-bold">✦ NATIVE AUDIO</p>}
+                  <p className="text-[8px] text-white/25 mt-1 leading-relaxed">{m.notes}</p>
+                  {m.audioNative && <p className="text-[7px] text-red-500/60 mt-1 font-bold">✦ NATIVE AUDIO</p>}
                 </div>
               ))}
             </div>
@@ -2288,30 +2281,30 @@ export function CinematographerStudio() {
             </p>
           </div>
 
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Cpu className="w-3 h-3 text-[#ff00ff]" />
-                <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">DP CAST ENGINE</span>
-                <span className="text-[8px] bg-[#ff00ff]/15 border border-[#ff00ff]/30 text-[#ff00ff]/70 px-1.5 py-0.5">AI MATCH</span>
+                <Cpu className="w-3 h-3 text-red-500" />
+                <span className="text-[10px] tracking-[0.25em] text-white/50">DP CAST ENGINE</span>
+                <span className="text-[8px] bg-red-500/8 border border-red-500/20 text-red-500/70 px-1.5 py-0.5">AI MATCH</span>
               </div>
               <button
                 onClick={() => setShowCastEngine(!showCastEngine)}
-                className="text-[9px] text-[#00ffcc]/40 hover:text-[#00ffcc] transition-all"
+                className="text-[9px] text-white/25 hover:text-white/60 transition-all"
               >
                 {showCastEngine ? "CLOSE" : "OPEN"}
               </button>
             </div>
 
             {!showCastEngine && (
-              <p className="text-[9px] text-[#00ffcc]/35">
+              <p className="text-[9px] text-white/20">
                 Paste a script, scene description, or full treatment — the engine reads it and assigns the best DP for the job.
               </p>
             )}
 
             {showCastEngine && (
               <div className="space-y-3">
-                <p className="text-[9px] text-[#00ffcc]/40 leading-relaxed">
+                <p className="text-[9px] text-white/25 leading-relaxed">
                   Paste any scene description, script extract, episode treatment, or visual brief. The engine reads the visual language and matches it against each DP's lighting philosophy, lens grammar, mood vocabulary, and cinematic references.
                 </p>
                 <textarea
@@ -2319,7 +2312,7 @@ export function CinematographerStudio() {
                   onChange={(e) => { setCastText(e.target.value); setCastDone(false); setCastResults([]); }}
                   placeholder={`Example:\n"Rain-soaked urban alleyway at deep night. A detective stands under a single practical lamp. Deep shadow. High contrast. Crime noir. The city is a character. Hard, geometric architecture. Desolate beauty."`}
                   rows={5}
-                  className="w-full bg-black/50 border border-[#00ffcc]/20 text-[#00ffcc] text-[9px] px-3 py-2 outline-none focus:border-[#ff00ff]/50 placeholder:text-[#00ffcc]/20 resize-none leading-relaxed"
+                  className="w-full bg-black/50 border border-white/8 text-white/60 text-[9px] px-3 py-2 outline-none focus:border-red-500/40 placeholder:text-white/15 resize-none leading-relaxed"
                 />
                 <div className="flex items-center gap-2">
                   <button
@@ -2328,23 +2321,23 @@ export function CinematographerStudio() {
                     className={cn(
                       "flex items-center gap-1.5 px-4 py-1.5 border text-[9px] font-bold tracking-wider transition-all",
                       castRunning
-                        ? "border-[#ff00ff]/30 text-[#ff00ff]/40 cursor-wait"
-                        : "border-[#ff00ff]/60 bg-[#ff00ff]/10 hover:bg-[#ff00ff]/20 text-[#ff00ff]",
+                        ? "border-red-500/20 text-red-500/40 cursor-wait"
+                        : "border-red-500/50 bg-red-500/5 hover:bg-red-500/10 text-red-500",
                     )}
                   >
                     <Cpu className="w-2.5 h-2.5" />
                     {castRunning ? "ANALYSING..." : "CAST DP"}
                   </button>
                   {castDone && castResults.length > 0 && (
-                    <span className="text-[9px] text-[#00ffcc]/40">{castResults.length} match{castResults.length > 1 ? "es" : ""} ranked</span>
+                    <span className="text-[9px] text-white/25">{castResults.length} match{castResults.length > 1 ? "es" : ""} ranked</span>
                   )}
                 </div>
 
                 {castRunning && (
-                  <div className="border border-[#ff00ff]/15 bg-black/30 p-3">
+                  <div className="border border-red-500/10 bg-black/30 p-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#ff00ff] animate-pulse" />
-                      <span className="text-[9px] text-[#ff00ff]/60">Reading visual language — matching against {allDPs.length} cinematographers...</span>
+                      <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                      <span className="text-[9px] text-red-500/60">Reading visual language — matching against {allDPs.length} cinematographers...</span>
                     </div>
                   </div>
                 )}
@@ -2357,32 +2350,32 @@ export function CinematographerStudio() {
 
                 {castResults.length > 0 && (
                   <div className="space-y-2">
-                    <p className="text-[8px] text-[#00ffcc]/30 tracking-wider">CAST RESULTS — RANKED BY VISUAL AFFINITY</p>
+                    <p className="text-[8px] text-white/20 tracking-wider">CAST RESULTS — RANKED BY VISUAL AFFINITY</p>
                     {castResults.map((result, i) => (
                       <div
                         key={result.dp.id}
                         className={cn(
                           "border p-3 transition-all",
                           i === 0
-                            ? "border-[#ff00ff]/50 bg-[#ff00ff]/5"
-                            : "border-[#00ffcc]/15 bg-black/20",
+                            ? "border-red-500/40 bg-red-500/5"
+                            : "border-white/8 bg-black/20",
                         )}
                       >
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <div className="flex items-center gap-2">
-                            <span className={cn("text-[8px] font-bold w-4", i === 0 ? "text-[#ff00ff]" : "text-[#00ffcc]/40")}>
+                            <span className={cn("text-[8px] font-bold w-4", i === 0 ? "text-red-500" : "text-white/25")}>
                               #{i + 1}
                             </span>
                             <div>
-                              <p className={cn("text-[11px] font-bold leading-tight", i === 0 ? "text-white" : "text-[#00ffcc]/70")}>
+                              <p className={cn("text-[11px] font-bold leading-tight", i === 0 ? "text-white" : "text-white/50")}>
                                 {result.dp.name}
                               </p>
-                              <p className="text-[8px] text-[#00ffcc]/35">{result.dp.nationality} · {result.dp.era}</p>
+                              <p className="text-[8px] text-white/20">{result.dp.nationality} · {result.dp.era}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2 flex-shrink-0">
                             <div className="text-right">
-                              <p className={cn("text-sm font-bold", i === 0 ? "text-[#ff00ff]" : "text-[#00ffcc]/50")}>
+                              <p className={cn("text-sm font-bold", i === 0 ? "text-red-500" : "text-white/35")}>
                                 {Math.min(100, Math.round((result.score / Math.max(1, castResults[0].score)) * 100))}
                                 <span className="text-[8px] font-normal opacity-50">%</span>
                               </p>
@@ -2395,8 +2388,8 @@ export function CinematographerStudio() {
                               className={cn(
                                 "px-2 py-1 text-[8px] font-bold border transition-all",
                                 i === 0
-                                  ? "border-[#ff00ff]/60 bg-[#ff00ff]/20 hover:bg-[#ff00ff]/30 text-[#ff00ff]"
-                                  : "border-[#00ffcc]/20 hover:border-[#00ffcc]/50 text-[#00ffcc]/50 hover:text-[#00ffcc]",
+                                  ? "border-red-500/50 bg-red-500/10 hover:bg-red-500/15 text-red-500"
+                                  : "border-white/8 hover:border-white/20 text-white/35 hover:text-white/60",
                               )}
                             >
                               CAST
@@ -2404,12 +2397,12 @@ export function CinematographerStudio() {
                           </div>
                         </div>
 
-                        <p className="text-[8px] text-[#ff00ff]/60 mb-1.5 leading-snug">{result.dominantMatch}</p>
+                        <p className="text-[8px] text-red-500/60 mb-1.5 leading-snug">{result.dominantMatch}</p>
 
                         {result.matchReasons.length > 0 && (
                           <div className="flex flex-wrap gap-1">
                             {result.matchReasons.map((reason, j) => (
-                              <span key={j} className="text-[7px] bg-black/40 border border-[#00ffcc]/15 text-[#00ffcc]/50 px-1.5 py-0.5">
+                              <span key={j} className="text-[7px] bg-black/40 border border-white/8 text-white/35 px-1.5 py-0.5">
                                 {reason}
                               </span>
                             ))}
@@ -2417,8 +2410,8 @@ export function CinematographerStudio() {
                         )}
 
                         {i === 0 && (
-                          <div className="mt-2 border-t border-[#ff00ff]/10 pt-2">
-                            <p className="text-[7px] text-[#00ffcc]/30 leading-snug">
+                          <div className="mt-2 border-t border-red-500/10 pt-2">
+                            <p className="text-[7px] text-white/20 leading-snug">
                               {result.dp.moodWords.slice(0, 3).join(" · ")} — {result.dp.iconicFilms[0]}
                             </p>
                           </div>
@@ -2432,16 +2425,16 @@ export function CinematographerStudio() {
           </div>
 
           {/* DP Search + Library */}
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Search className="w-3 h-3 text-[#00ffcc]/50" />
-              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">DIRECTOR OF PHOTOGRAPHY</span>
+              <Search className="w-3 h-3 text-white/35" />
+              <span className="text-[10px] tracking-[0.25em] text-white/50">DIRECTOR OF PHOTOGRAPHY</span>
             </div>
             <input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search Deakins, Lubezki, noir, Mexican, sci-fi, 1970s..."
-              className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-3 py-2 outline-none focus:border-[#00ffcc]/60 placeholder:text-[#00ffcc]/25 mb-3"
+              className="w-full bg-black/40 border border-white/8 text-white/60 text-xs px-3 py-2 outline-none focus:border-white/25 placeholder:text-white/15 mb-3"
             />
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
               {filteredDPs.map((dp) => (
@@ -2451,25 +2444,25 @@ export function CinematographerStudio() {
                   className={cn(
                     "p-3 border text-left transition-all group",
                     selectedDP?.id === dp.id
-                      ? "border-[#ff00ff] bg-[#ff00ff]/10"
-                      : "border-[#00ffcc]/20 hover:border-[#00ffcc]/50 bg-black/30",
+                      ? "border-red-500/50 bg-red-500/5"
+                      : "border-white/8 hover:border-white/20 bg-black/30",
                   )}
                 >
                   <div className="flex items-start justify-between mb-1">
-                    <Film className={cn("w-3 h-3 flex-shrink-0 mt-0.5", selectedDP?.id === dp.id ? "text-[#ff00ff]" : "text-[#00ffcc]/30")} />
+                    <Film className={cn("w-3 h-3 flex-shrink-0 mt-0.5", selectedDP?.id === dp.id ? "text-red-500" : "text-white/20")} />
                     {dp.id.startsWith("custom") && (
                       <button
                         onClick={(e) => { e.stopPropagation(); handleDeleteCustom(dp.id); }}
-                        className="text-[8px] text-[#00ffcc]/30 hover:text-red-400"
+                        className="text-[8px] text-white/20 hover:text-red-400"
                       >✕</button>
                     )}
                   </div>
-                  <p className={cn("text-[10px] font-bold leading-tight mb-1", selectedDP?.id === dp.id ? "text-[#ff00ff]" : "text-[#00ffcc]")}>
+                  <p className={cn("text-[10px] font-bold leading-tight mb-1", selectedDP?.id === dp.id ? "text-red-500" : "text-white/60")}>
                     {dp.name}
                   </p>
-                  <p className="text-[8px] text-[#00ffcc]/40">{dp.nationality}</p>
-                  <p className="text-[8px] text-[#00ffcc]/30">{dp.era}</p>
-                  {selectedDP?.id === dp.id && <Check className="w-2.5 h-2.5 text-[#ff00ff] mt-1" />}
+                  <p className="text-[8px] text-white/25">{dp.nationality}</p>
+                  <p className="text-[8px] text-white/20">{dp.era}</p>
+                  {selectedDP?.id === dp.id && <Check className="w-2.5 h-2.5 text-red-500 mt-1" />}
                 </button>
               ))}
             </div>
@@ -2477,39 +2470,39 @@ export function CinematographerStudio() {
 
           {/* DP Visual System */}
           {selectedDP && (
-            <div className="theme-glow-box p-4 border-l-2 border-[#ff00ff]">
-              <p className="text-[10px] tracking-[0.25em] text-[#ff00ff] mb-2">VISUAL SYSTEM — {selectedDP.name.toUpperCase()}</p>
+            <div className="border border-white/8 bg-white/[0.02] p-4 border-l-2 border-red-500/50">
+              <p className="text-[10px] tracking-[0.25em] text-red-500 mb-2">VISUAL SYSTEM — {selectedDP.name.toUpperCase()}</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[10px] mb-3">
                 <div>
-                  <p className="text-[#00ffcc]/40 text-[9px] mb-0.5">LENS SIGNATURE</p>
-                  <p className="text-[#00ffcc]/80">{selectedDP.lensSignature}</p>
+                  <p className="text-white/25 text-[9px] mb-0.5">LENS SIGNATURE</p>
+                  <p className="text-white/60/80">{selectedDP.lensSignature}</p>
                 </div>
                 <div>
-                  <p className="text-[#00ffcc]/40 text-[9px] mb-0.5">LIGHTING PHILOSOPHY</p>
-                  <p className="text-[#00ffcc]/80">{selectedDP.lightingPhilosophy}</p>
+                  <p className="text-white/25 text-[9px] mb-0.5">LIGHTING PHILOSOPHY</p>
+                  <p className="text-white/60/80">{selectedDP.lightingPhilosophy}</p>
                 </div>
                 <div>
-                  <p className="text-[#00ffcc]/40 text-[9px] mb-0.5">COLOR SIGNATURE</p>
-                  <p className="text-[#00ffcc]/80">{selectedDP.colorSignature}</p>
+                  <p className="text-white/25 text-[9px] mb-0.5">COLOR SIGNATURE</p>
+                  <p className="text-white/60/80">{selectedDP.colorSignature}</p>
                 </div>
                 <div>
-                  <p className="text-[#00ffcc]/40 text-[9px] mb-0.5">MOVEMENT STYLE</p>
-                  <p className="text-[#00ffcc]/80">{selectedDP.movementStyle}</p>
+                  <p className="text-white/25 text-[9px] mb-0.5">MOVEMENT STYLE</p>
+                  <p className="text-white/60/80">{selectedDP.movementStyle}</p>
                 </div>
               </div>
               <div className="mb-2">
-                <p className="text-[#00ffcc]/40 text-[9px] mb-1">COMPOSITIONAL RULES</p>
+                <p className="text-white/25 text-[9px] mb-1">COMPOSITIONAL RULES</p>
                 <div className="space-y-0.5">
                   {selectedDP.compositionalRules.map((r) => (
-                    <p key={r} className="text-[9px] text-[#00ffcc]/60">· {r}</p>
+                    <p key={r} className="text-[9px] text-white/40">· {r}</p>
                   ))}
                 </div>
               </div>
               <div>
-                <p className="text-[#00ffcc]/40 text-[9px] mb-1">ICONIC FILMS</p>
+                <p className="text-white/25 text-[9px] mb-1">ICONIC FILMS</p>
                 <div className="flex flex-wrap gap-1">
                   {selectedDP.iconicFilms.map((f) => (
-                    <span key={f} className="px-1.5 py-0.5 bg-[#ff00ff]/10 border border-[#ff00ff]/30 text-[8px] text-[#ff00ff]">{f}</span>
+                    <span key={f} className="px-1.5 py-0.5 bg-red-500/5 border border-red-500/20 text-[8px] text-red-500">{f}</span>
                   ))}
                 </div>
               </div>
@@ -2517,8 +2510,8 @@ export function CinematographerStudio() {
           )}
 
           {/* Scene Type */}
-          <div className="theme-glow-box p-4">
-            <p className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70 mb-3">SCENE TYPE</p>
+          <div className="border border-white/8 bg-white/[0.02] p-4">
+            <p className="text-[10px] tracking-[0.25em] text-white/50 mb-3">SCENE TYPE</p>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
               {SCENE_TYPES.map((s) => (
                 <button
@@ -2526,43 +2519,43 @@ export function CinematographerStudio() {
                   onClick={() => setSceneType(s.id)}
                   className={cn(
                     "p-2 border text-left transition-all",
-                    sceneType === s.id ? "border-[#ff00ff] bg-[#ff00ff]/10" : "border-[#00ffcc]/20 hover:border-[#00ffcc]/50",
+                    sceneType === s.id ? "border-red-500/50 bg-red-500/5" : "border-white/8 hover:border-white/20",
                   )}
                 >
-                  <p className={cn("text-[9px] font-bold leading-tight mb-0.5", sceneType === s.id ? "text-[#ff00ff]" : "text-[#00ffcc]")}>
+                  <p className={cn("text-[9px] font-bold leading-tight mb-0.5", sceneType === s.id ? "text-red-500" : "text-white/60")}>
                     {s.label}
                   </p>
-                  <p className="text-[8px] text-[#00ffcc]/35">{s.desc}</p>
+                  <p className="text-[8px] text-white/20">{s.desc}</p>
                 </button>
               ))}
             </div>
           </div>
 
           {/* Scene Parameters */}
-          <div className="theme-glow-box p-4">
-            <p className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70 mb-3">SCENE PARAMETERS</p>
+          <div className="border border-white/8 bg-white/[0.02] p-4">
+            <p className="text-[10px] tracking-[0.25em] text-white/50 mb-3">SCENE PARAMETERS</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <p className="text-[9px] text-[#00ffcc]/40 mb-1 tracking-wider">GENRE</p>
-                <select value={genre} onChange={(e) => setGenre(e.target.value)} className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none focus:border-[#00ffcc]/60">
+                <p className="text-[9px] text-white/25 mb-1 tracking-wider">GENRE</p>
+                <select value={genre} onChange={(e) => setGenre(e.target.value)} className="w-full bg-black/60 border border-white/8 text-white/60 text-xs px-2 py-1.5 outline-none focus:border-white/25">
                   {GENRES.map((g) => <option key={g} value={g}>{g}</option>)}
                 </select>
               </div>
               <div>
-                <p className="text-[9px] text-[#00ffcc]/40 mb-1 tracking-wider">LOCATION</p>
-                <select value={location} onChange={(e) => setLocation(e.target.value)} className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none focus:border-[#00ffcc]/60">
+                <p className="text-[9px] text-white/25 mb-1 tracking-wider">LOCATION</p>
+                <select value={location} onChange={(e) => setLocation(e.target.value)} className="w-full bg-black/60 border border-white/8 text-white/60 text-xs px-2 py-1.5 outline-none focus:border-white/25">
                   {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
                 </select>
               </div>
               <div>
-                <p className="text-[9px] text-[#00ffcc]/40 mb-1 tracking-wider">TIME OF DAY / LIGHT</p>
-                <select value={timeOfDay} onChange={(e) => setTimeOfDay(e.target.value)} className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none focus:border-[#00ffcc]/60">
+                <p className="text-[9px] text-white/25 mb-1 tracking-wider">TIME OF DAY / LIGHT</p>
+                <select value={timeOfDay} onChange={(e) => setTimeOfDay(e.target.value)} className="w-full bg-black/60 border border-white/8 text-white/60 text-xs px-2 py-1.5 outline-none focus:border-white/25">
                   {TIME_OF_DAY.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
               <div>
-                <p className="text-[9px] text-[#00ffcc]/40 mb-1 tracking-wider">ASPECT RATIO</p>
-                <select value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value)} className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none focus:border-[#00ffcc]/60">
+                <p className="text-[9px] text-white/25 mb-1 tracking-wider">ASPECT RATIO</p>
+                <select value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value)} className="w-full bg-black/60 border border-white/8 text-white/60 text-xs px-2 py-1.5 outline-none focus:border-white/25">
                   {ASPECT_RATIOS.map((a) => <option key={a} value={a}>{a}</option>)}
                 </select>
               </div>
@@ -2570,71 +2563,71 @@ export function CinematographerStudio() {
           </div>
 
           {/* Scene Description */}
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center gap-2 mb-2">
-              <Wand2 className="w-3 h-3 text-[#ff00ff]" />
-              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">SCENE DESCRIPTION</span>
-              <span className="ml-auto text-[9px] text-[#00ffcc]/30">{sceneDesc.length} chars</span>
+              <Wand2 className="w-3 h-3 text-red-500" />
+              <span className="text-[10px] tracking-[0.25em] text-white/50">SCENE DESCRIPTION</span>
+              <span className="ml-auto text-[9px] text-white/20">{sceneDesc.length} chars</span>
             </div>
             <textarea
               value={sceneDesc}
               onChange={(e) => setSceneDesc(e.target.value)}
               placeholder="Describe what's happening — e.g. 'A detective enters a rainy rooftop, silhouetted against neon city lights below'"
               rows={3}
-              className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-3 py-2 outline-none focus:border-[#ff00ff]/60 placeholder:text-[#00ffcc]/20 resize-none"
+              className="w-full bg-black/40 border border-white/8 text-white/60 text-xs px-3 py-2 outline-none focus:border-red-500/50 placeholder:text-white/15 resize-none"
             />
           </div>
 
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center gap-2 mb-2">
-              <Clapperboard className="w-3 h-3 text-[#ff00ff]" />
-              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">DIRECTOR LAB HANDOFF</span>
-              <span className="ml-auto text-[9px] text-[#00ffcc]/30">{directorHandoff.length} chars</span>
+              <Clapperboard className="w-3 h-3 text-red-500" />
+              <span className="text-[10px] tracking-[0.25em] text-white/50">DIRECTOR LAB HANDOFF</span>
+              <span className="ml-auto text-[9px] text-white/20">{directorHandoff.length} chars</span>
             </div>
             <textarea
               value={directorHandoff}
               onChange={(e) => setDirectorHandoff(e.target.value)}
               placeholder="Paste the Director Lab handoff here. DOP Studio will translate story, blocking, camera ideas, and continuity notes into a practical cinematography plan."
               rows={4}
-              className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-3 py-2 outline-none focus:border-[#ff00ff]/60 placeholder:text-[#00ffcc]/20 resize-none"
+              className="w-full bg-black/40 border border-white/8 text-white/60 text-xs px-3 py-2 outline-none focus:border-red-500/50 placeholder:text-white/15 resize-none"
             />
-            <p className="text-[8px] text-[#00ffcc]/30 mt-2 leading-relaxed">
+            <p className="text-[8px] text-white/20 mt-2 leading-relaxed">
               Flow: Director Lab can send this automatically. DOP Studio decides how to photograph it: lens, light, movement, composition, focus, and continuity.
             </p>
           </div>
 
           {/* Subject Identity */}
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center gap-2 mb-2">
-              <Film className="w-3 h-3 text-[#00ffcc]/50" />
-              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">SUBJECT IDENTITY (OPTIONAL)</span>
+              <Film className="w-3 h-3 text-white/35" />
+              <span className="text-[10px] tracking-[0.25em] text-white/50">SUBJECT IDENTITY (OPTIONAL)</span>
             </div>
             <input
               value={identity}
               onChange={(e) => setIdentity(e.target.value)}
               placeholder="Describe subject — e.g. 'tall man in black coat, 50s, weathered face, silver hair'"
-              className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-3 py-2 outline-none focus:border-[#00ffcc]/60 placeholder:text-[#00ffcc]/20"
+              className="w-full bg-black/40 border border-white/8 text-white/60 text-xs px-3 py-2 outline-none focus:border-white/25 placeholder:text-white/15"
             />
           </div>
 
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center justify-between gap-3 mb-3">
               <div className="flex items-center gap-2">
-                <Film className="w-3 h-3 text-[#ff00ff]" />
-                <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">SHOT LIST BUILDER</span>
+                <Film className="w-3 h-3 text-red-500" />
+                <span className="text-[10px] tracking-[0.25em] text-white/50">SHOT LIST BUILDER</span>
               </div>
               <div className="flex items-center gap-2">
                 <select
                   value={shotCount}
                   onChange={(e) => setShotCount(Number(e.target.value))}
-                  className="bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-[9px] px-2 py-1 outline-none"
+                  className="bg-black/60 border border-white/8 text-white/60 text-[9px] px-2 py-1 outline-none"
                 >
                   {[4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n} shots</option>)}
                 </select>
                 <button
                   onClick={() => handleCopy("dop-shot-list", prompts.shotList || "")}
                   disabled={!selectedDP}
-                  className="flex items-center gap-1 px-2 py-1 border border-[#ff00ff]/40 bg-[#ff00ff]/10 hover:bg-[#ff00ff]/20 text-[#ff00ff] text-[9px] font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1 px-2 py-1 border border-red-500/30 bg-red-500/5 hover:bg-red-500/10 text-red-500 text-[9px] font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   {copiedKey === "dop-shot-list" ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
                   COPY LIST
@@ -2642,7 +2635,7 @@ export function CinematographerStudio() {
                 <button
                   onClick={handleSaveShotListToBoard}
                   disabled={!selectedDP}
-                  className="flex items-center gap-1 px-2 py-1 border border-[#00ffcc]/40 bg-[#00ffcc]/10 hover:bg-[#00ffcc]/20 text-[#00ffcc] text-[9px] font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1 px-2 py-1 border border-white/10 bg-white/[0.04] hover:bg-white/[0.06] text-white/60 text-[9px] font-bold transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   <Save className="w-2.5 h-2.5" />
                   SAVE BOARD
@@ -2652,42 +2645,42 @@ export function CinematographerStudio() {
             {selectedDP ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {dopShots.map((shot) => (
-                  <div key={shot.number} className="border border-[#00ffcc]/15 bg-black/30 p-3">
+                  <div key={shot.number} className="border border-white/8 bg-black/30 p-3">
                     <div className="flex items-start gap-2 mb-2">
-                      <span className="text-[#ff00ff] text-[10px] font-bold w-6">{String(shot.number).padStart(2, "0")}</span>
+                      <span className="text-red-500 text-[10px] font-bold w-6">{String(shot.number).padStart(2, "0")}</span>
                       <div>
                         <p className="text-[10px] text-white font-bold uppercase leading-tight">{shot.setup}</p>
-                        <p className="text-[8px] text-[#00ffcc]/40 leading-relaxed">{shot.purpose}</p>
+                        <p className="text-[8px] text-white/25 leading-relaxed">{shot.purpose}</p>
                       </div>
                     </div>
-                    <div className="space-y-1 text-[8px] text-[#00ffcc]/55 leading-relaxed">
-                      <p><span className="text-[#ff00ff]/70">FRAME:</span> {shot.frame}</p>
-                      <p><span className="text-[#ff00ff]/70">MOVEMENT:</span> {shot.movement}</p>
-                      <p><span className="text-[#ff00ff]/70">LIGHT:</span> {shot.lighting}</p>
-                      <p><span className="text-[#ff00ff]/70">CONTINUITY:</span> {shot.continuity}</p>
+                    <div className="space-y-1 text-[8px] text-white/60/55 leading-relaxed">
+                      <p><span className="text-red-500/70">FRAME:</span> {shot.frame}</p>
+                      <p><span className="text-red-500/70">MOVEMENT:</span> {shot.movement}</p>
+                      <p><span className="text-red-500/70">LIGHT:</span> {shot.lighting}</p>
+                      <p><span className="text-red-500/70">CONTINUITY:</span> {shot.continuity}</p>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="bg-black/30 border border-[#00ffcc]/10 p-4 text-center">
-                <p className="text-[#00ffcc]/30 text-xs">Select a DP to build a practical shot list.</p>
+              <div className="bg-black/30 border border-white/20/10 p-4 text-center">
+                <p className="text-white/20 text-xs">Select a DP to build a practical shot list.</p>
               </div>
             )}
           </div>
 
           {/* Generated Prompt */}
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Eye className="w-3 h-3 text-[#ff00ff]" />
-                <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">GENERATED PROMPT</span>
+                <Eye className="w-3 h-3 text-red-500" />
+                <span className="text-[10px] tracking-[0.25em] text-white/50">GENERATED PROMPT</span>
               </div>
               <div className="flex gap-2">
-                <button onClick={handleRandomize} className="flex items-center gap-1 px-2 py-1 border border-[#00ffcc]/25 hover:border-[#00ffcc] text-[9px] text-[#00ffcc]/60 hover:text-[#00ffcc] transition-all">
+                <button onClick={handleRandomize} className="flex items-center gap-1 px-2 py-1 border border-white/10 hover:border-white/20 text-[9px] text-white/40 hover:text-white/60 transition-all">
                   <Shuffle className="w-2.5 h-2.5" />RANDOMIZE
                 </button>
-                <button onClick={handleSave} className="flex items-center gap-1 px-2 py-1 border border-[#00ffcc]/25 hover:border-[#ff00ff] text-[9px] text-[#00ffcc]/60 hover:text-[#ff00ff] transition-all">
+                <button onClick={handleSave} className="flex items-center gap-1 px-2 py-1 border border-white/10 hover:border-red-500/50 text-[9px] text-white/40 hover:text-red-500 transition-all">
                   <Save className="w-2.5 h-2.5" />SAVE
                 </button>
               </div>
@@ -2699,7 +2692,7 @@ export function CinematographerStudio() {
                 const groupLabel = group === "plan" ? "PLAN" : group === "video" ? "VIDEO MODELS" : "IMAGE MODELS";
                 return (
                   <div key={group} className="mb-2">
-                    <p className="text-[7px] text-[#00ffcc]/25 tracking-[0.2em] mb-1">{groupLabel}</p>
+                    <p className="text-[7px] text-white/15 tracking-[0.2em] mb-1">{groupLabel}</p>
                     <div className="flex gap-1 flex-wrap">
                       {groupTabs.map((tab) => (
                         <button
@@ -2708,8 +2701,8 @@ export function CinematographerStudio() {
                           className={cn(
                             "px-2 py-1 text-[9px] tracking-wider border transition-all",
                             activeTab === tab.key
-                              ? group === "video" ? "bg-[#ff00ff] border-[#ff00ff] text-black font-bold" : "bg-[#00ffcc] border-[#00ffcc] text-black font-bold"
-                              : group === "video" ? "border-[#ff00ff]/25 text-[#ff00ff]/50 hover:border-[#ff00ff]/60" : "border-[#00ffcc]/25 text-[#00ffcc]/50 hover:border-[#00ffcc]/60",
+                              ? group === "video" ? "bg-red-500/20 border-red-500/50 text-red-400 font-bold" : "bg-white/8 border-white/20 text-white font-bold"
+                              : group === "video" ? "border-red-500/20 text-red-500/50 hover:border-red-500/40 hover:text-red-400/70" : "border-white/10 text-white/35 hover:border-white/20",
                           )}
                         >
                           {tab.label}
@@ -2727,98 +2720,98 @@ export function CinematographerStudio() {
                 {AI_MODEL_LIMITS[activeTab] && (
                   <div className={cn(
                     "flex items-center gap-2 px-2 py-1.5 border text-[8px]",
-                    AI_MODEL_LIMITS[activeTab].clip > 0 ? "border-[#ff00ff]/20 bg-[#ff00ff]/5 text-[#ff00ff]/60" : "border-[#00ffcc]/15 bg-black/30 text-[#00ffcc]/40"
+                    AI_MODEL_LIMITS[activeTab].clip > 0 ? "border-red-500/15 bg-red-500/5 text-red-500/60" : "border-white/8 bg-black/30 text-white/25"
                   )}>
                     <Clock className="w-2.5 h-2.5 shrink-0" />
                     <span className="font-bold">{AI_MODEL_LIMITS[activeTab].label}:</span>
                     <span>{AI_MODEL_LIMITS[activeTab].notes}</span>
                     {AI_MODEL_LIMITS[activeTab].audioNative && (
-                      <span className="ml-auto border border-[#ff00ff]/40 text-[#ff00ff]/70 px-1.5 py-0.5 text-[7px] font-bold">✦ NATIVE AUDIO</span>
+                      <span className="ml-auto border border-red-500/30 text-red-500/70 px-1.5 py-0.5 text-[7px] font-bold">✦ NATIVE AUDIO</span>
                     )}
                   </div>
                 )}
 
                 <div className="relative">
-                  <pre className="bg-black/60 border border-[#00ffcc]/15 p-3 text-[9px] text-[#00ffcc]/70 whitespace-pre-wrap break-words leading-relaxed max-h-64 overflow-y-auto">
+                  <pre className="bg-black/60 border border-white/8 p-3 text-[9px] text-white/50 whitespace-pre-wrap break-words leading-relaxed max-h-64 overflow-y-auto">
                     {currentPrompt}
                   </pre>
                   <button
                     onClick={() => handleCopy(activeTab, currentPrompt)}
-                    className="absolute top-2 right-2 p-1.5 border border-[#00ffcc]/25 hover:border-[#ff00ff] bg-black/60 transition-all"
+                    className="absolute top-2 right-2 p-1.5 border border-white/10 hover:border-red-500/50 bg-black/60 transition-all"
                   >
-                    {copiedKey === activeTab ? <Check className="w-3 h-3 text-[#ff00ff]" /> : <Copy className="w-3 h-3 text-[#00ffcc]/50" />}
+                    {copiedKey === activeTab ? <Check className="w-3 h-3 text-red-500" /> : <Copy className="w-3 h-3 text-white/35" />}
                   </button>
                 </div>
 
                 {activeTab === "veo3" && (
-                  <div className="border border-[#ff00ff]/20 bg-black/40">
-                    <div className="flex items-center justify-between px-3 py-2 border-b border-[#ff00ff]/15">
+                  <div className="border border-red-500/15 bg-black/40">
+                    <div className="flex items-center justify-between px-3 py-2 border-b border-red-500/10">
                       <div className="flex items-center gap-2">
-                        <div className="w-1.5 h-1.5 rounded-full bg-[#ff00ff] animate-pulse" />
-                        <span className="text-[9px] tracking-[0.25em] text-[#ff00ff]/80 font-bold">AUDIO DIRECTION BLOCK</span>
-                        <span className="text-[8px] text-[#ff00ff]/35 border border-[#ff00ff]/20 px-1.5 py-0.5">VEO 3 NATIVE AUDIO — INCLUDE IN PROMPT</span>
+                        <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                        <span className="text-[9px] tracking-[0.25em] text-red-500/80 font-bold">AUDIO DIRECTION BLOCK</span>
+                        <span className="text-[8px] text-red-500/35 border border-red-500/15 px-1.5 py-0.5">VEO 3 NATIVE AUDIO — INCLUDE IN PROMPT</span>
                       </div>
                       <button
                         onClick={() => handleCopy("audio-direction", prompts["audioDirection"] || "")}
-                        className="flex items-center gap-1 px-2 py-1 border border-[#ff00ff]/30 hover:border-[#ff00ff] text-[8px] text-[#ff00ff]/50 hover:text-[#ff00ff] transition-all"
+                        className="flex items-center gap-1 px-2 py-1 border border-red-500/20 hover:border-red-500/50 text-[8px] text-red-500/50 hover:text-red-500 transition-all"
                       >
-                        {copiedKey === "audio-direction" ? <Check className="w-2.5 h-2.5 text-[#ff00ff]" /> : <Copy className="w-2.5 h-2.5" />}
+                        {copiedKey === "audio-direction" ? <Check className="w-2.5 h-2.5 text-red-500" /> : <Copy className="w-2.5 h-2.5" />}
                         COPY AUDIO BLOCK
                       </button>
                     </div>
-                    <pre className="px-3 py-3 text-[9px] text-[#ff00ff]/60 whitespace-pre-wrap break-words leading-relaxed max-h-72 overflow-y-auto">
+                    <pre className="px-3 py-3 text-[9px] text-red-500/60 whitespace-pre-wrap break-words leading-relaxed max-h-72 overflow-y-auto">
                       {prompts["audioDirection"] || ""}
                     </pre>
                   </div>
                 )}
 
                 {(activeTab === "grok" || activeTab === "runway" || activeTab === "kling") && (
-                  <div className="border border-[#00ffcc]/15 bg-black/30">
-                    <div className="flex items-center justify-between px-3 py-2 border-b border-[#00ffcc]/10">
+                  <div className="border border-white/8 bg-black/30">
+                    <div className="flex items-center justify-between px-3 py-2 border-b border-white/20/10">
                       <div className="flex items-center gap-2">
-                        <span className="text-[9px] tracking-[0.25em] text-[#00ffcc]/60 font-bold">POST-PRODUCTION SOUND DIRECTION</span>
-                        <span className="text-[7px] text-[#00ffcc]/25 border border-[#00ffcc]/15 px-1.5 py-0.5">ADD IN DAW AFTER EXPORT</span>
+                        <span className="text-[9px] tracking-[0.25em] text-white/40 font-bold">POST-PRODUCTION SOUND DIRECTION</span>
+                        <span className="text-[7px] text-white/15 border border-white/8 px-1.5 py-0.5">ADD IN DAW AFTER EXPORT</span>
                       </div>
                       <button
                         onClick={() => handleCopy("audio-post", prompts["audioDirection"] || "")}
-                        className="flex items-center gap-1 px-2 py-1 border border-[#00ffcc]/30 text-[8px] text-[#00ffcc]/40 hover:text-[#00ffcc] transition-all"
+                        className="flex items-center gap-1 px-2 py-1 border border-white/10 text-[8px] text-white/25 hover:text-white/60 transition-all"
                       >
-                        {copiedKey === "audio-post" ? <Check className="w-2.5 h-2.5 text-[#ff00ff]" /> : <Copy className="w-2.5 h-2.5" />}
+                        {copiedKey === "audio-post" ? <Check className="w-2.5 h-2.5 text-red-500" /> : <Copy className="w-2.5 h-2.5" />}
                         COPY SOUND BRIEF
                       </button>
                     </div>
-                    <pre className="px-3 py-3 text-[9px] text-[#00ffcc]/45 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto">
+                    <pre className="px-3 py-3 text-[9px] text-white/30 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto">
                       {prompts["audioDirection"] || ""}
                     </pre>
                   </div>
                 )}
               </div>
             ) : (
-              <div className="bg-black/30 border border-[#00ffcc]/10 p-6 text-center">
-                <Eye className="w-6 h-6 text-[#00ffcc]/20 mx-auto mb-2" />
-                <p className="text-[#00ffcc]/30 text-xs">Select a cinematographer to generate your scene prompt.</p>
+              <div className="bg-black/30 border border-white/20/10 p-6 text-center">
+                <Eye className="w-6 h-6 text-white/15 mx-auto mb-2" />
+                <p className="text-white/20 text-xs">Select a cinematographer to generate your scene prompt.</p>
               </div>
             )}
           </div>
 
           {/* Clip Sequence Planner */}
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Clock className="w-3 h-3 text-[#ff00ff]" />
-                <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">CLIP SEQUENCE PLANNER</span>
-                <span className="text-[8px] bg-[#ff00ff]/15 border border-[#ff00ff]/30 text-[#ff00ff]/70 px-1.5 py-0.5">CONTINUITY</span>
+                <Clock className="w-3 h-3 text-red-500" />
+                <span className="text-[10px] tracking-[0.25em] text-white/50">CLIP SEQUENCE PLANNER</span>
+                <span className="text-[8px] bg-red-500/8 border border-red-500/20 text-red-500/70 px-1.5 py-0.5">CONTINUITY</span>
               </div>
               <button
                 onClick={() => { setClipPlannerOpen(!clipPlannerOpen); setClipPlanResult(null); setExpandedClip(null); }}
-                className="text-[9px] text-[#00ffcc]/40 hover:text-[#00ffcc] transition-all"
+                className="text-[9px] text-white/25 hover:text-white/60 transition-all"
               >
                 {clipPlannerOpen ? "CLOSE" : "OPEN"}
               </button>
             </div>
 
             {!clipPlannerOpen && (
-              <p className="text-[9px] text-[#00ffcc]/30 leading-relaxed">
+              <p className="text-[9px] text-white/20 leading-relaxed">
                 Target a scene duration (e.g. 30s, 60s) — the planner calculates how many clips your model needs and generates each prompt with clip-to-clip continuity bridging. Veo 3 = 8s clips. Grok / Runway / Kling = 10s clips.
               </p>
             )}
@@ -2832,11 +2825,11 @@ export function CinematographerStudio() {
                 )}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
-                    <p className="text-[8px] text-[#00ffcc]/40 mb-1 tracking-wider">AI MODEL</p>
+                    <p className="text-[8px] text-white/25 mb-1 tracking-wider">AI MODEL</p>
                     <select
                       value={clipPlanModel}
                       onChange={e => setClipPlanModel(e.target.value)}
-                      className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-[9px] px-2 py-1.5 outline-none"
+                      className="w-full bg-black/60 border border-white/8 text-white/60 text-[9px] px-2 py-1.5 outline-none"
                     >
                       {Object.entries(AI_MODEL_LIMITS).filter(([, m]) => m.clip > 0).map(([key, m]) => (
                         <option key={key} value={key}>{m.label} ({m.clip}s)</option>
@@ -2844,35 +2837,35 @@ export function CinematographerStudio() {
                     </select>
                   </div>
                   <div>
-                    <p className="text-[8px] text-[#00ffcc]/40 mb-1 tracking-wider">TARGET DURATION (SEC)</p>
+                    <p className="text-[8px] text-white/25 mb-1 tracking-wider">TARGET DURATION (SEC)</p>
                     <input
                       type="number"
                       min={1}
                       max={300}
                       value={clipPlanDuration}
                       onChange={e => setClipPlanDuration(Math.max(1, parseInt(e.target.value) || 1))}
-                      className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-[9px] px-2 py-1.5 outline-none"
+                      className="w-full bg-black/60 border border-white/8 text-white/60 text-[9px] px-2 py-1.5 outline-none"
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <p className="text-[8px] text-[#00ffcc]/40 mb-1 tracking-wider">SCENE DESCRIPTION (OPTIONAL)</p>
+                    <p className="text-[8px] text-white/25 mb-1 tracking-wider">SCENE DESCRIPTION (OPTIONAL)</p>
                     <input
                       value={clipPlanDesc}
                       onChange={e => setClipPlanDesc(e.target.value)}
                       placeholder="What is happening in this scene?"
-                      className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-[9px] px-2 py-1.5 outline-none placeholder:text-[#00ffcc]/20"
+                      className="w-full bg-black/60 border border-white/8 text-white/60 text-[9px] px-2 py-1.5 outline-none placeholder:text-white/15"
                     />
                   </div>
                 </div>
 
                 {selectedDP && lockedWorld && (
-                  <div className="text-[9px] text-[#00ffcc]/50">
-                    Using locked world: <span className="text-[#ff00ff]/70">{lockedWorld.dp.name}</span> · {lockedWorld.genre} · {lockedWorld.location}
+                  <div className="text-[9px] text-white/35">
+                    Using locked world: <span className="text-red-500/70">{lockedWorld.dp.name}</span> · {lockedWorld.genre} · {lockedWorld.location}
                   </div>
                 )}
 
                 <div className="flex items-center gap-2">
-                  <div className="text-[9px] text-[#00ffcc]/40">
+                  <div className="text-[9px] text-white/25">
                     {(() => {
                       const m = AI_MODEL_LIMITS[clipPlanModel];
                       const clips = m ? Math.max(1, Math.ceil(clipPlanDuration / m.clip)) : 0;
@@ -2887,7 +2880,7 @@ export function CinematographerStudio() {
                       setClipPlanResult(buildClipPlan(world, clipPlanDesc, clipPlanModel, clipPlanDuration));
                       setExpandedClip(0);
                     }}
-                    className="ml-auto flex items-center gap-1.5 px-4 py-1.5 border border-[#ff00ff]/60 bg-[#ff00ff]/10 hover:bg-[#ff00ff]/20 text-[#ff00ff] text-[9px] font-bold tracking-wider transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                    className="ml-auto flex items-center gap-1.5 px-4 py-1.5 border border-red-500/50 bg-red-500/5 hover:bg-red-500/10 text-red-500 text-[9px] font-bold tracking-wider transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <Film className="w-2.5 h-2.5" />GENERATE CLIP PLAN
                   </button>
@@ -2895,31 +2888,31 @@ export function CinematographerStudio() {
 
                 {clipPlanResult && (
                   <div className="space-y-2 pt-1">
-                    <p className="text-[9px] text-[#00ffcc]/50 tracking-wider">{clipPlanResult.clips.length} CLIPS — COPY EACH AND GENERATE SEPARATELY, THEN STITCH IN EDIT</p>
+                    <p className="text-[9px] text-white/35 tracking-wider">{clipPlanResult.clips.length} CLIPS — COPY EACH AND GENERATE SEPARATELY, THEN STITCH IN EDIT</p>
                     {clipPlanResult.clips.map((clip, i) => (
-                      <div key={i} className="border border-[#00ffcc]/20 bg-black/40">
+                      <div key={i} className="border border-white/8 bg-black/40">
                         <button
                           onClick={() => setExpandedClip(expandedClip === i ? null : i)}
                           className="w-full flex items-center gap-3 px-3 py-2 hover:bg-white/[0.02] transition-colors"
                         >
-                          <span className="text-[#ff00ff] text-[10px] font-bold w-6">{String(i + 1).padStart(2, "0")}</span>
-                          <span className="text-[9px] text-[#00ffcc] font-bold">CLIP {clip.clipNum} / {clipPlanResult.clips.length}</span>
-                          <span className="text-[8px] text-[#00ffcc]/40 ml-1">· {clip.duration}s</span>
-                          <span className="text-[8px] text-[#00ffcc]/30 flex-1 text-left truncate ml-2">{clip.description.slice(0, 60)}</span>
-                          {expandedClip === i ? <ChevronUp className="w-3 h-3 text-[#00ffcc]/30 shrink-0" /> : <ChevronDown className="w-3 h-3 text-[#00ffcc]/20 shrink-0" />}
+                          <span className="text-red-500 text-[10px] font-bold w-6">{String(i + 1).padStart(2, "0")}</span>
+                          <span className="text-[9px] text-white/60 font-bold">CLIP {clip.clipNum} / {clipPlanResult.clips.length}</span>
+                          <span className="text-[8px] text-white/25 ml-1">· {clip.duration}s</span>
+                          <span className="text-[8px] text-white/20 flex-1 text-left truncate ml-2">{clip.description.slice(0, 60)}</span>
+                          {expandedClip === i ? <ChevronUp className="w-3 h-3 text-white/20 shrink-0" /> : <ChevronDown className="w-3 h-3 text-white/15 shrink-0" />}
                         </button>
                         {expandedClip === i && (
-                          <div className="border-t border-[#00ffcc]/10 px-3 py-3">
+                          <div className="border-t border-white/20/10 px-3 py-3">
                             <div className="flex items-center justify-between mb-2">
-                              <p className="text-[8px] text-[#00ffcc]/40 tracking-wider">PROMPT — PASTE INTO {(AI_MODEL_LIMITS[clipPlanModel]?.label || clipPlanModel).toUpperCase()}</p>
+                              <p className="text-[8px] text-white/25 tracking-wider">PROMPT — PASTE INTO {(AI_MODEL_LIMITS[clipPlanModel]?.label || clipPlanModel).toUpperCase()}</p>
                               <button
                                 onClick={() => { navigator.clipboard.writeText(clip.prompt); toast({ title: `Clip ${clip.clipNum} copied`, description: "Paste directly into the AI model." }); }}
-                                className="flex items-center gap-1 px-2 py-1 border border-[#ff00ff]/40 text-[8px] text-[#ff00ff]/70 hover:text-[#ff00ff] transition-all"
+                                className="flex items-center gap-1 px-2 py-1 border border-red-500/30 text-[8px] text-red-500/70 hover:text-red-500 transition-all"
                               >
                                 <Copy className="w-2.5 h-2.5" /> COPY
                               </button>
                             </div>
-                            <pre className="text-[8px] text-[#00ffcc]/60 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto">{clip.prompt}</pre>
+                            <pre className="text-[8px] text-white/40 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto">{clip.prompt}</pre>
                           </div>
                         )}
                       </div>
@@ -2932,7 +2925,7 @@ export function CinematographerStudio() {
                         navigator.clipboard.writeText(allPrompts);
                         toast({ title: "All clips copied", description: `${clipPlanResult.clips.length} prompts ready to paste.` });
                       }}
-                      className="w-full flex items-center justify-center gap-2 py-2 border border-[#ff00ff]/30 bg-[#ff00ff]/5 hover:bg-[#ff00ff]/10 text-[#ff00ff] text-[9px] font-bold tracking-wider transition-all"
+                      className="w-full flex items-center justify-center gap-2 py-2 border border-red-500/20 bg-red-500/5 hover:bg-red-500/5 text-red-500 text-[9px] font-bold tracking-wider transition-all"
                     >
                       <Copy className="w-2.5 h-2.5" /> COPY ALL {clipPlanResult.clips.length} CLIP PROMPTS
                     </button>
@@ -2943,27 +2936,27 @@ export function CinematographerStudio() {
           </div>
 
           {/* Scene Sequence Mode */}
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                {sequenceMode ? <Lock className="w-3 h-3 text-[#ff00ff]" /> : <Unlock className="w-3 h-3 text-[#00ffcc]/40" />}
-                <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">SCENE SEQUENCE MODE</span>
+                {sequenceMode ? <Lock className="w-3 h-3 text-red-500" /> : <Unlock className="w-3 h-3 text-white/25" />}
+                <span className="text-[10px] tracking-[0.25em] text-white/50">SCENE SEQUENCE MODE</span>
                 {sequenceMode && (
-                  <span className="text-[8px] bg-[#ff00ff]/20 border border-[#ff00ff]/50 text-[#ff00ff] px-1.5 py-0.5">WORLD LOCKED</span>
+                  <span className="text-[8px] bg-red-500/10 border border-red-500/40 text-red-500 px-1.5 py-0.5">WORLD LOCKED</span>
                 )}
               </div>
               {!sequenceMode ? (
                 <button
                   onClick={handleLockWorld}
                   disabled={!selectedDP}
-                  className="flex items-center gap-1 px-3 py-1.5 border border-[#ff00ff]/50 bg-[#ff00ff]/10 hover:bg-[#ff00ff]/20 text-[#ff00ff] text-[9px] font-bold tracking-wider transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1 px-3 py-1.5 border border-red-500/40 bg-red-500/5 hover:bg-red-500/10 text-red-500 text-[9px] font-bold tracking-wider transition-all disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   <Lock className="w-2.5 h-2.5" />LOCK WORLD &amp; START SEQUENCE
                 </button>
               ) : (
                 <button
                   onClick={handleUnlockWorld}
-                  className="flex items-center gap-1 px-2 py-1 border border-[#00ffcc]/20 hover:border-red-400 text-[#00ffcc]/40 hover:text-red-400 text-[9px] transition-all"
+                  className="flex items-center gap-1 px-2 py-1 border border-white/8 hover:border-red-400 text-white/25 hover:text-red-400 text-[9px] transition-all"
                 >
                   <Unlock className="w-2.5 h-2.5" />UNLOCK &amp; RESET
                 </button>
@@ -2971,7 +2964,7 @@ export function CinematographerStudio() {
             </div>
 
             {!sequenceMode && (
-              <p className="text-[9px] text-[#00ffcc]/30 leading-relaxed">
+              <p className="text-[9px] text-white/20 leading-relaxed">
                 Set up your DP, genre, location, and time of day — then lock the world. Every scene you add will share the same visual DNA. No drift between shots.
               </p>
             )}
@@ -2979,8 +2972,8 @@ export function CinematographerStudio() {
             {sequenceMode && lockedWorld && (
               <div className="space-y-4">
                 {/* Locked World Summary */}
-                <div className="bg-[#ff00ff]/5 border border-[#ff00ff]/25 p-3">
-                  <p className="text-[9px] text-[#ff00ff]/60 mb-2 tracking-wider">ANCHORED WORLD</p>
+                <div className="bg-red-500/5 border border-red-500/20 p-3">
+                  <p className="text-[9px] text-red-500/60 mb-2 tracking-wider">ANCHORED WORLD</p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[9px]">
                     {[
                       ["DP", lockedWorld.dp.name],
@@ -2990,17 +2983,17 @@ export function CinematographerStudio() {
                       ["RATIO", lockedWorld.aspectRatio],
                       ["SUBJECT", lockedWorld.identity || "—"],
                     ].map(([k, v]) => (
-                      <div key={k} className="bg-black/40 border border-[#ff00ff]/15 px-2 py-1.5">
-                        <p className="text-[8px] text-[#ff00ff]/40">{k}</p>
-                        <p className="text-[#ff00ff]/80 font-bold truncate">{v}</p>
+                      <div key={k} className="bg-black/40 border border-red-500/10 px-2 py-1.5">
+                        <p className="text-[8px] text-red-500/40">{k}</p>
+                        <p className="text-red-500/80 font-bold truncate">{v}</p>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 {/* Add a Scene */}
-                <div className="border border-[#00ffcc]/15 p-3 bg-black/30">
-                  <p className="text-[9px] text-[#00ffcc]/50 tracking-wider mb-2">ADD NEXT SCENE</p>
+                <div className="border border-white/8 p-3 bg-black/30">
+                  <p className="text-[9px] text-white/35 tracking-wider mb-2">ADD NEXT SCENE</p>
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-1 mb-2">
                     {SCENE_TYPES.map((s) => (
                       <button
@@ -3008,10 +3001,10 @@ export function CinematographerStudio() {
                         onClick={() => setSeqSceneType(s.id)}
                         className={cn(
                           "p-1.5 border text-left transition-all",
-                          seqSceneType === s.id ? "border-[#00ffcc] bg-[#00ffcc]/10" : "border-[#00ffcc]/15 hover:border-[#00ffcc]/40",
+                          seqSceneType === s.id ? "border-white/20 bg-white/[0.04]" : "border-white/8 hover:border-white/10",
                         )}
                       >
-                        <p className={cn("text-[8px] font-bold leading-tight", seqSceneType === s.id ? "text-[#00ffcc]" : "text-[#00ffcc]/50")}>{s.label}</p>
+                        <p className={cn("text-[8px] font-bold leading-tight", seqSceneType === s.id ? "text-white/60" : "text-white/35")}>{s.label}</p>
                       </button>
                     ))}
                   </div>
@@ -3019,11 +3012,11 @@ export function CinematographerStudio() {
                     value={seqDesc}
                     onChange={(e) => setSeqDesc(e.target.value)}
                     placeholder="Describe this scene moment (optional) — e.g. 'rain-soaked alley, detective lights a cigarette'"
-                    className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none focus:border-[#00ffcc]/60 placeholder:text-[#00ffcc]/20 mb-2"
+                    className="w-full bg-black/40 border border-white/8 text-white/60 text-xs px-2 py-1.5 outline-none focus:border-white/25 placeholder:text-white/15 mb-2"
                   />
                   <button
                     onClick={handleAddSequenceScene}
-                    className="flex items-center gap-1 px-3 py-1.5 border border-[#00ffcc]/40 bg-[#00ffcc]/10 hover:bg-[#00ffcc]/20 text-[#00ffcc] text-[9px] font-bold tracking-wider transition-all"
+                    className="flex items-center gap-1 px-3 py-1.5 border border-white/10 bg-white/[0.04] hover:bg-white/[0.06] text-white/60 text-[9px] font-bold tracking-wider transition-all"
                   >
                     <Plus className="w-2.5 h-2.5" />ADD SCENE {sequenceScenes.length + 1}
                   </button>
@@ -3033,18 +3026,18 @@ export function CinematographerStudio() {
                 {sequenceScenes.length > 0 && (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <p className="text-[9px] text-[#00ffcc]/50 tracking-wider">{sequenceScenes.length} SCENE{sequenceScenes.length > 1 ? "S" : ""} IN SEQUENCE</p>
+                      <p className="text-[9px] text-white/35 tracking-wider">{sequenceScenes.length} SCENE{sequenceScenes.length > 1 ? "S" : ""} IN SEQUENCE</p>
                       <div className="flex items-center gap-2">
                         <select
                           value={seqModel}
                           onChange={(e) => setSeqModel(e.target.value)}
-                          className="bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-[9px] px-2 py-1 outline-none"
+                          className="bg-black/60 border border-white/8 text-white/60 text-[9px] px-2 py-1 outline-none"
                         >
                           {TABS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
                         </select>
                         <button
                           onClick={handleExportSequence}
-                          className="flex items-center gap-1 px-2 py-1 border border-[#ff00ff]/40 bg-[#ff00ff]/10 hover:bg-[#ff00ff]/20 text-[#ff00ff] text-[9px] font-bold transition-all"
+                          className="flex items-center gap-1 px-2 py-1 border border-red-500/30 bg-red-500/5 hover:bg-red-500/10 text-red-500 text-[9px] font-bold transition-all"
                         >
                           {copiedKey === "seq-export" ? <Check className="w-2.5 h-2.5" /> : <Copy className="w-2.5 h-2.5" />}
                           COPY ALL
@@ -3057,41 +3050,41 @@ export function CinematographerStudio() {
                       const isExpanded = expandedSeqScene === scene.id;
                       const seqPrompt = buildSeqPrompt(lockedWorld, scene, seqModel, i, sequenceScenes.length);
                       return (
-                        <div key={scene.id} className="border border-[#00ffcc]/15 bg-black/30">
+                        <div key={scene.id} className="border border-white/8 bg-black/30">
                           <div className="flex items-center gap-2 px-3 py-2">
-                            <span className="text-[9px] text-[#ff00ff] font-bold w-8 flex-shrink-0">
+                            <span className="text-[9px] text-red-500 font-bold w-8 flex-shrink-0">
                               {String(i + 1).padStart(2, "0")}
                             </span>
                             <div className="flex-1 min-w-0">
-                              <p className="text-[9px] text-[#00ffcc] font-bold">{sceneLabel}</p>
-                              {scene.description && <p className="text-[8px] text-[#00ffcc]/40 truncate">{scene.description}</p>}
+                              <p className="text-[9px] text-white/60 font-bold">{sceneLabel}</p>
+                              {scene.description && <p className="text-[8px] text-white/25 truncate">{scene.description}</p>}
                             </div>
                             <div className="flex items-center gap-1 flex-shrink-0">
-                              <button onClick={() => handleMoveScene(scene.id, "up")} disabled={i === 0} className="text-[#00ffcc]/30 hover:text-[#00ffcc] disabled:opacity-10 transition-all">
+                              <button onClick={() => handleMoveScene(scene.id, "up")} disabled={i === 0} className="text-white/20 hover:text-white/60 disabled:opacity-10 transition-all">
                                 <ChevronUp className="w-3 h-3" />
                               </button>
-                              <button onClick={() => handleMoveScene(scene.id, "down")} disabled={i === sequenceScenes.length - 1} className="text-[#00ffcc]/30 hover:text-[#00ffcc] disabled:opacity-10 transition-all">
+                              <button onClick={() => handleMoveScene(scene.id, "down")} disabled={i === sequenceScenes.length - 1} className="text-white/20 hover:text-white/60 disabled:opacity-10 transition-all">
                                 <ChevronDown className="w-3 h-3" />
                               </button>
                               <button
                                 onClick={() => handleCopy("seq-" + scene.id, seqPrompt)}
-                                className="text-[#00ffcc]/30 hover:text-[#00ffcc] transition-all"
+                                className="text-white/20 hover:text-white/60 transition-all"
                               >
-                                {copiedKey === "seq-" + scene.id ? <Check className="w-3 h-3 text-[#ff00ff]" /> : <Copy className="w-3 h-3" />}
+                                {copiedKey === "seq-" + scene.id ? <Check className="w-3 h-3 text-red-500" /> : <Copy className="w-3 h-3" />}
                               </button>
                               <button
                                 onClick={() => setExpandedSeqScene(isExpanded ? null : scene.id)}
-                                className="text-[#00ffcc]/30 hover:text-[#00ffcc] transition-all"
+                                className="text-white/20 hover:text-white/60 transition-all"
                               >
                                 {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                               </button>
-                              <button onClick={() => handleDeleteSequenceScene(scene.id)} className="text-[#00ffcc]/20 hover:text-red-400 transition-all">
+                              <button onClick={() => handleDeleteSequenceScene(scene.id)} className="text-white/15 hover:text-red-400 transition-all">
                                 <Trash2 className="w-3 h-3" />
                               </button>
                             </div>
                           </div>
                           {isExpanded && (
-                            <pre className="border-t border-[#00ffcc]/10 px-3 py-2 text-[8px] text-[#00ffcc]/60 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto bg-black/40">
+                            <pre className="border-t border-white/20/10 px-3 py-2 text-[8px] text-white/40 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto bg-black/40">
                               {seqPrompt}
                             </pre>
                           )}
@@ -3105,26 +3098,26 @@ export function CinematographerStudio() {
           </div>
 
           {/* Custom DP */}
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">CUSTOM CINEMATOGRAPHER</span>
+              <span className="text-[10px] tracking-[0.25em] text-white/50">CUSTOM CINEMATOGRAPHER</span>
               <div className="flex items-center gap-2">
-                <span className="text-[9px] text-[#00ffcc]/30 dw-bracket">LOCAL ONLY</span>
-                <span className="text-[9px] text-[#00ffcc]/30">{customDPs.length}/{maxCustomDPs}</span>
-                <button onClick={() => setShowCustomForm(!showCustomForm)} className="text-[9px] text-[#ff00ff] hover:underline">
+                <span className="text-[9px] text-white/20 dw-bracket">LOCAL ONLY</span>
+                <span className="text-[9px] text-white/20">{customDPs.length}/{maxCustomDPs}</span>
+                <button onClick={() => setShowCustomForm(!showCustomForm)} className="text-[9px] text-red-500 hover:underline">
                   {showCustomForm ? "CLOSE" : "+ ADD"}
                 </button>
               </div>
             </div>
             {showCustomForm && (
               <div className="space-y-2">
-                <input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="DP name *" className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none" />
-                <input value={customEra} onChange={(e) => setCustomEra(e.target.value)} placeholder="Era — e.g. 1990s–present" className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none" />
-                <input value={customFilms} onChange={(e) => setCustomFilms(e.target.value)} placeholder="Iconic films (comma-separated)" className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none" />
-                <input value={customLight} onChange={(e) => setCustomLight(e.target.value)} placeholder="Lighting philosophy" className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none" />
-                <input value={customColor} onChange={(e) => setCustomColor(e.target.value)} placeholder="Color signature" className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none" />
-                <input value={customMood} onChange={(e) => setCustomMood(e.target.value)} placeholder="Mood words (comma-separated)" className="w-full bg-black/40 border border-[#00ffcc]/20 text-[#00ffcc] text-xs px-2 py-1.5 outline-none" />
-                <button onClick={handleAddCustomDP} className="w-full py-1.5 bg-[#ff00ff]/20 border border-[#ff00ff]/60 text-[#ff00ff] text-xs hover:bg-[#ff00ff]/30 transition-all">
+                <input value={customName} onChange={(e) => setCustomName(e.target.value)} placeholder="DP name *" className="w-full bg-black/40 border border-white/8 text-white/60 text-xs px-2 py-1.5 outline-none" />
+                <input value={customEra} onChange={(e) => setCustomEra(e.target.value)} placeholder="Era — e.g. 1990s–present" className="w-full bg-black/40 border border-white/8 text-white/60 text-xs px-2 py-1.5 outline-none" />
+                <input value={customFilms} onChange={(e) => setCustomFilms(e.target.value)} placeholder="Iconic films (comma-separated)" className="w-full bg-black/40 border border-white/8 text-white/60 text-xs px-2 py-1.5 outline-none" />
+                <input value={customLight} onChange={(e) => setCustomLight(e.target.value)} placeholder="Lighting philosophy" className="w-full bg-black/40 border border-white/8 text-white/60 text-xs px-2 py-1.5 outline-none" />
+                <input value={customColor} onChange={(e) => setCustomColor(e.target.value)} placeholder="Color signature" className="w-full bg-black/40 border border-white/8 text-white/60 text-xs px-2 py-1.5 outline-none" />
+                <input value={customMood} onChange={(e) => setCustomMood(e.target.value)} placeholder="Mood words (comma-separated)" className="w-full bg-black/40 border border-white/8 text-white/60 text-xs px-2 py-1.5 outline-none" />
+                <button onClick={handleAddCustomDP} className="w-full py-1.5 bg-red-500/10 border border-red-500/50 text-red-500 text-xs hover:bg-red-500/15 transition-all">
                   ADD TO STUDIO
                 </button>
               </div>
@@ -3135,31 +3128,31 @@ export function CinematographerStudio() {
         {/* RIGHT COLUMN */}
         <div className="space-y-4">
           {/* Quality Score */}
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Check className="w-3 h-3 text-[#00ffcc]" />
-              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">QUALITY SCORE</span>
+              <Check className="w-3 h-3 text-white/60" />
+              <span className="text-[10px] tracking-[0.25em] text-white/50">QUALITY SCORE</span>
             </div>
             <div className="flex items-end justify-between mb-1">
-              <span className={cn("text-sm font-bold tracking-wider", qualityScore.tone === "good" ? "text-[#00ffcc]" : qualityScore.tone === "warn" ? "text-yellow-400" : "text-red-400")}>
+              <span className={cn("text-sm font-bold tracking-wider", qualityScore.tone === "good" ? "text-white/60" : qualityScore.tone === "warn" ? "text-yellow-400" : "text-red-400")}>
                 {qualityScore.label}
               </span>
-              <span className="text-2xl font-bold text-white">{qualityScore.score}<span className="text-xs text-[#00ffcc]/40">/100</span></span>
+              <span className="text-2xl font-bold text-white">{qualityScore.score}<span className="text-xs text-white/25">/100</span></span>
             </div>
-            <div className="w-full h-1.5 bg-black/60 border border-[#00ffcc]/10 mb-3">
-              <div className={cn("h-full transition-all duration-700", qualityScore.tone === "good" ? "bg-[#00ffcc]" : qualityScore.tone === "warn" ? "bg-yellow-400" : "bg-red-500")} style={{ width: `${qualityScore.score}%` }} />
+            <div className="w-full h-1.5 bg-black/60 border border-white/20/10 mb-3">
+              <div className={cn("h-full transition-all duration-700", qualityScore.tone === "good" ? "bg-green-500/70" : qualityScore.tone === "warn" ? "bg-yellow-400" : "bg-red-500")} style={{ width: `${qualityScore.score}%` }} />
             </div>
             <div className="space-y-1">
               {qualityScore.notes.map((note, i) => (
-                <p key={i} className="text-[9px] text-[#00ffcc]/50 leading-snug">· {note}</p>
+                <p key={i} className="text-[9px] text-white/35 leading-snug">· {note}</p>
               ))}
             </div>
           </div>
 
           {/* Current Selection */}
           {selectedDP && (
-            <div className="theme-glow-box p-4">
-              <p className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70 mb-3">CURRENT SETUP</p>
+            <div className="border border-white/8 bg-white/[0.02] p-4">
+              <p className="text-[10px] tracking-[0.25em] text-white/50 mb-3">CURRENT SETUP</p>
               <div className="grid grid-cols-2 gap-2 text-[9px]">
                 {[
                   ["DP", selectedDP.name.split(" ").pop()!],
@@ -3171,9 +3164,9 @@ export function CinematographerStudio() {
                   ["RATIO", aspectRatio.split(" ")[0]],
                   ["MODEL", activeTab.toUpperCase()],
                 ].map(([k, v]) => (
-                  <div key={k} className="bg-black/30 border border-[#00ffcc]/10 p-2">
-                    <p className="text-[#00ffcc]/35 text-[8px]">{k}</p>
-                    <p className="text-[#00ffcc]/80 font-bold truncate">{v}</p>
+                  <div key={k} className="bg-black/30 border border-white/20/10 p-2">
+                    <p className="text-white/20 text-[8px]">{k}</p>
+                    <p className="text-white/60/80 font-bold truncate">{v}</p>
                   </div>
                 ))}
               </div>
@@ -3182,17 +3175,17 @@ export function CinematographerStudio() {
 
           {/* Quick Copy All Models */}
           {selectedDP && (
-            <div className="theme-glow-box p-4">
-              <p className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70 mb-3">ALL MODEL PROMPTS</p>
+            <div className="border border-white/8 bg-white/[0.02] p-4">
+              <p className="text-[10px] tracking-[0.25em] text-white/50 mb-3">ALL MODEL PROMPTS</p>
               <div className="space-y-1.5">
                 {TABS.map((tab) => (
                   <button
                     key={tab.key}
                     onClick={() => handleCopy(tab.key + "-sidebar", prompts[tab.key] || "")}
-                    className="w-full flex items-center justify-between px-2 py-1.5 border border-[#00ffcc]/15 hover:border-[#ff00ff]/50 text-[9px] text-[#00ffcc]/50 hover:text-[#ff00ff] transition-all group"
+                    className="w-full flex items-center justify-between px-2 py-1.5 border border-white/8 hover:border-red-500/40 text-[9px] text-white/35 hover:text-red-500 transition-all group"
                   >
                     <span>{tab.label}</span>
-                    {copiedKey === tab.key + "-sidebar" ? <Check className="w-2.5 h-2.5 text-[#ff00ff]" /> : <Copy className="w-2.5 h-2.5 opacity-0 group-hover:opacity-100" />}
+                    {copiedKey === tab.key + "-sidebar" ? <Check className="w-2.5 h-2.5 text-red-500" /> : <Copy className="w-2.5 h-2.5 opacity-0 group-hover:opacity-100" />}
                   </button>
                 ))}
               </div>
@@ -3200,31 +3193,31 @@ export function CinematographerStudio() {
           )}
 
           {/* Saved Prompts */}
-          <div className="theme-glow-box p-4">
+          <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center gap-2 mb-3">
-              <Clock className="w-3 h-3 text-[#00ffcc]/50" />
-              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">SAVED PROMPTS</span>
-              <span className="ml-auto text-[9px] text-[#00ffcc]/30">{savedPrompts.length}/{maxSavedPrompts}</span>
+              <Clock className="w-3 h-3 text-white/35" />
+              <span className="text-[10px] tracking-[0.25em] text-white/50">SAVED PROMPTS</span>
+              <span className="ml-auto text-[9px] text-white/20">{savedPrompts.length}/{maxSavedPrompts}</span>
             </div>
             {savedPrompts.length === 0 ? (
-              <p className="text-[#00ffcc]/25 text-[9px] text-center py-3">No saved prompts yet.</p>
+              <p className="text-white/15 text-[9px] text-center py-3">No saved prompts yet.</p>
             ) : (
               <div className="space-y-2 max-h-72 overflow-y-auto">
                 {savedPrompts.map((p) => (
-                  <div key={p.id} className="bg-black/30 border border-[#00ffcc]/10 p-2 group">
+                  <div key={p.id} className="bg-black/30 border border-white/20/10 p-2 group">
                     <div className="flex items-start justify-between mb-1">
-                      <p className="text-[9px] text-[#ff00ff]/80 font-bold">{p.label}</p>
+                      <p className="text-[9px] text-red-500/80 font-bold">{p.label}</p>
                       <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button onClick={() => handleCopy("saved-" + p.id, p.prompt)}>
-                          {copiedKey === "saved-" + p.id ? <Check className="w-2.5 h-2.5 text-[#ff00ff]" /> : <Copy className="w-2.5 h-2.5 text-[#00ffcc]/40 hover:text-[#00ffcc]" />}
+                          {copiedKey === "saved-" + p.id ? <Check className="w-2.5 h-2.5 text-red-500" /> : <Copy className="w-2.5 h-2.5 text-white/25 hover:text-white/60" />}
                         </button>
                         <button onClick={() => handleDeleteSaved(p.id)}>
-                          <Trash2 className="w-2.5 h-2.5 text-[#00ffcc]/30 hover:text-red-400" />
+                          <Trash2 className="w-2.5 h-2.5 text-white/20 hover:text-red-400" />
                         </button>
                       </div>
                     </div>
-                    <p className="text-[8px] text-[#00ffcc]/40">{p.genre} · {p.model.toUpperCase()}</p>
-                    <p className="text-[8px] text-[#00ffcc]/25">{new Date(p.createdAt).toLocaleDateString()}</p>
+                    <p className="text-[8px] text-white/25">{p.genre} · {p.model.toUpperCase()}</p>
+                    <p className="text-[8px] text-white/15">{new Date(p.createdAt).toLocaleDateString()}</p>
                   </div>
                 ))}
               </div>
