@@ -396,6 +396,134 @@ const DPS: DP[] = [
     ],
     moodWords: ["Visceral hyper-realism", "IMAX intimacy", "Analogue skin truth", "Technological anxiety", "Atomic human"],
   },
+
+  // ── TOP 5 TRENDING GENRE SPECIALISTS ─────────────────────────────────────────
+
+  {
+    id: "laustsen",
+    name: "Dan Laustsen",
+    era: "2000s–present",
+    nationality: "Danish",
+    iconicFilms: ["The Shape of Water", "Crimson Peak", "Nightmare Alley", "John Wick: Chapter 2", "John Wick: Chapter 4"],
+    lensSignature: "Panavision Millennium DXL2, anamorphic 2.39:1, 40–75mm for horror close-ups, wide-angle distortion for Gothic architecture",
+    lightingPhilosophy: "Deep, jewel-toned darkness shot through with single motivated practical sources. Colour is emotional temperature — teal for death, amber for warmth, crimson for danger. Shadow is not absence — it has texture, density, and weight. No scene is ever flat.",
+    colorSignature: "Jewel-tone Gothic palette — deep emerald, midnight teal, blood crimson, bone amber. Rich saturated shadows that hold colour in the dark. Underlighting from practical sources below frame creates unearthly beauty.",
+    movementStyle: "Slow and deliberate — camera orbits subjects like a predator circling prey. Crane descents into darkness. Tracking shots through architectural space that reveal horror incrementally. No motion is wasted.",
+    compositionalRules: [
+      "Colour temperature as emotional geography — warm = safety, cool = death, shifting mid-scene signals the turn",
+      "Underlighting from below-frame practical sources — candle, water, bioluminescence — creates uncanny facial geometry",
+      "Gothic architecture always in frame — scale and ornament dwarf the human subject as a statement of powerlessness",
+      "Darkness has colour — shadow is teal, not black. Fill is minimal but tinted to oppose the key",
+    ],
+    keyTechniques: [
+      "Coloured practical sources as the entire lighting scheme — no conventional three-point lighting",
+      "Teal-to-amber emotional temperature shift mid-scene",
+      "Underlighting for horror — light from below eye level distorts natural facial shadow",
+      "Jewel-tone shadow retention — darkness holds saturation, not grey",
+      "Action choreography lit as dance — John Wick lighting follows the combat like a spotlight in the dark",
+    ],
+    moodWords: ["Gothic opulence", "Jewel-toned dread", "Romantic horror", "Luminous darkness", "Predatory beauty"],
+  },
+  {
+    id: "libatique",
+    name: "Matthew Libatique",
+    era: "2000s–present",
+    nationality: "American",
+    iconicFilms: ["Black Swan", "Requiem for a Dream", "Whiplash", "Joker", "Venom", "Iron Man"],
+    lensSignature: "Super 35 spherical, 35mm anamorphic on wide shots, 85–100mm for psychological close-ups, Canon K35 vintage glass for aberration",
+    lightingPhilosophy: "Light as psychological pressure. Overexposure as mania. Underexposure as dissociation. No stable exposure — the light tracks the protagonist's mental state. Practicals create a flickering unstable world. Beauty is never comfortable.",
+    colorSignature: "Cold white institutional light vs warm practicals — bleached clinical day against warm obsessive night. As characters destabilise, colour desaturates or hypersaturates. Black Swan: pink to black. Joker: warm rot turning neon.",
+    movementStyle: "Handheld that invades personal space. Camera too close, too intimate — following the character's eyeline not the director's geometry. Queasy proximity. The camera is inside the protagonist's head, not observing from outside.",
+    compositionalRules: [
+      "Camera at actor's shoulder height or below — never authoritative, always subjective",
+      "Overexposed whites as mental pressure — windows bloom, practicals flare into the frame",
+      "Rack focus from background threat to foreground face — paranoia rendered as optics",
+      "Face in extreme close-up occupies two-thirds of frame — interiority forced outward",
+    ],
+    keyTechniques: [
+      "Exposure instability as psychological state — camera iris shifts during takes to track character's emotional arc",
+      "Handheld invasion of personal space — lens at breath-distance from face",
+      "Mirror shots — characters confronting themselves, split-personality visual language",
+      "Bleach bypass desaturation on dissociation sequences",
+      "Neon-bleed practical sources in deterioration sequences — city light as fever",
+    ],
+    moodWords: ["Psychological fracture", "Obsessive interiority", "Beautiful decay", "Clinical dread", "Mania"],
+  },
+  {
+    id: "sandgren",
+    name: "Linus Sandgren",
+    era: "2010s–present",
+    nationality: "Swedish",
+    iconicFilms: ["La La Land", "Babylon", "No Time to Die", "American Hustle", "First Man", "Joy"],
+    lensSignature: "Panavision anamorphic 2.39:1, vintage Panavision C-series glass, 50–75mm for intimacy, Primo Artiste for beauty and aberration character",
+    lightingPhilosophy: "Magic, spectacle, and emotional warmth — light as joy and longing simultaneously. Lens flare used with love, not irony. Practicals visible and celebrated. Musical number lighting: heightened reality where the world cooperates with emotion. Not realism — emotional truth.",
+    colorSignature: "Warm golden romance: amber, rose, magenta against deep blue night sky. La La Land's primary palette — primary colours as emotional energy. Babylon: excess and decay, overripe warmth bleeding into chaos. Daylight as hope, darkness as consequence.",
+    movementStyle: "Flowing crane and Steadicam choreographed with performers — camera dances with characters, not around them. Long takes that build emotional momentum. Aerial establishing that sweeps into human intimacy. Musical logic applied to all camera motion.",
+    compositionalRules: [
+      "Visible lens flare as love — Sandgren uses flare as punctuation for romantic and triumphant beats",
+      "Warm backlit subject against twilight sky — the classic romantic silhouette with anamorphic blue streak",
+      "Primary colours as emotional states — red (passion), blue (longing), yellow (joy) motivate production design and light",
+      "Long takes allow emotion to accumulate — the camera earns cuts, doesn't rush them",
+    ],
+    keyTechniques: [
+      "Anamorphic horizontal lens flare as romantic punctuation",
+      "One-light magic-hour single-take romance cinematography",
+      "Dance choreography and camera choreography as one unified movement system",
+      "Primary colour motivated lighting — single-source colour per emotional beat",
+      "Long Steadicam takes that build into emotional crescendo",
+    ],
+    moodWords: ["Romantic spectacle", "Warm nostalgia", "Joyful longing", "Golden excess", "Cinematic love"],
+  },
+  {
+    id: "lesnie",
+    name: "Andrew Lesnie",
+    era: "1990s–2015",
+    nationality: "Australian",
+    iconicFilms: ["The Lord of the Rings Trilogy", "The Hobbit Trilogy", "Babe", "I Am Legend", "Rise of the Planet of the Apes"],
+    lensSignature: "Panavision System 65 and anamorphic, wide-angle 18–27mm for landscapes, 65mm for heroic portraiture, natural lens softening through lenses not diffusion",
+    lightingPhilosophy: "Epic natural light on an impossible scale. The world itself is the light source. Middle-Earth lit by sky, fire, and torchlight — never by studio approximation. Landscape as a living, breathing, emotionally-charged presence. Heroic light falls on heroic faces. Darkness falls on evil.",
+    colorSignature: "Green-gold Shire warmth against grey-steel Mordor desolation. The palette shifts as the moral universe shifts. Hope: warm amber and green. Corruption: de-saturated ash and cold grey. Fire and forge: high-contrast orange against deep shadow.",
+    movementStyle: "Epic aerial establishing shots that establish the impossible scale of the world before cutting to human faces. Slow crane descents. Ground-level tracking with characters through landscape. Camera always in service of the mythological weight of the story.",
+    compositionalRules: [
+      "Landscape dwarfs character — the world has its own moral weight and scale",
+      "Eye-level heroic portraits with epic sky behind subject — figure against world",
+      "Fire as practical key source in all indoor scenes — motivating warmth against stone cold",
+      "Wide-angle perspective distortion used to make landscapes feel mythologically vast",
+    ],
+    keyTechniques: [
+      "Epic aerial-to-intimate cut — from vast landscape to close human face",
+      "Fire as sole interior practical source — torch, fireplace, forge creating heroic contrast",
+      "Natural sky as hero — overcast for menace, blue sky for hope, sunset for elegy",
+      "65mm large-format heroic portraiture — faces carry the weight of the quest",
+      "Deep focus landscape — foreground detail to infinite background in single frame",
+    ],
+    moodWords: ["Mythological grandeur", "Heroic beauty", "Ancient melancholy", "Elemental power", "Epic wonder"],
+  },
+  {
+    id: "richardson",
+    name: "Robert Richardson",
+    era: "1980s–present",
+    nationality: "American",
+    iconicFilms: ["Kill Bill Vol. 1 & 2", "Inglourious Basterds", "The Hateful Eight", "Django Unchained", "Casino", "JFK"],
+    lensSignature: "Panavision 70mm for epic scale, Arri anamorphic 2.39:1, extreme wide angle 14mm to telephoto 300mm in same scene — lens as kinetic energy tool",
+    lightingPhilosophy: "High-contrast theatrical lighting that ignites action. Overhead shafts of hard light in confined spaces. Colour temperature weaponised — warm for comfort, cold for violence. Extreme overexposure used as disorientation. Practical sources cited but flooded to near-overexposure.",
+    colorSignature: "High-saturation kinetic palette — Kill Bill: anime-bright blood red against white. Hateful Eight: warm cabin golds against brutal cold white exterior. Django: vivid plantation sunlight masking violence. Casino: neon excess and garish Las Vegas saturation.",
+    movementStyle: "Fast crash-zoom and whip-pan as action punctuation. Crane sweeps over battle space for geography, then crash into extreme close-up for impact. Mixed speed — slow motion for violence poetry, normal speed for shock. Camera violence mirrors physical violence.",
+    compositionalRules: [
+      "Extreme wide angle distortion in action sequences — subjects loom, space warps with kinetic energy",
+      "Top-light shaft in confined spaces — the beam of light as interrogation, judgment, and stage spotlight",
+      "High-contrast over/underexposure switches within a single scene — chaos rendered as optical event",
+      "Slow motion as violence poetry — bloodshed made beautiful and horrifying simultaneously",
+    ],
+    keyTechniques: [
+      "Crash-zoom into extreme close-up as action punctuation",
+      "High-speed slow motion for violence aestheticisation",
+      "Over-shoulder long lens compression in dialogue before action releases",
+      "Top-light shaft as interrogation and judgment lighting",
+      "Anime-reference saturation on blood, costume, and environment in stylised sequences",
+    ],
+    moodWords: ["Kinetic operatic violence", "Stylised brutality", "High-saturation danger", "Pulp poetry", "Explosive geometry"],
+  },
 ];
 
 const SCENE_TYPES = [
@@ -1075,6 +1203,44 @@ const DP_VFX_DNA: Record<string, {
     motionBlur: "Completely static frame during skin close-ups. IMAX requires optical stillness — any motion creates uncontrolled blur at this resolution. The camera does not breathe here.",
     rackFocus: "Slow deliberate pull from out-of-focus environmental context into sharp skin detail — the world comes to rest on the face. Timed to narrative beat, never to action.",
   },
+
+  // ── TRENDING GENRE SPECIALISTS VFX DNA ──────────────────────────────────────
+
+  laustsen: {
+    lensBehavior: "Anamorphic 2.39:1 with jewel-tone colour transmission — teal and amber colour contamination from practical gel sources bleeds into lens. Controlled horizontal flares from coloured practicals only. Gothic architecture creates natural vignette at frame edges.",
+    filmDamage: "Rich shadow grain that holds colour — teal shadow grain, amber highlight bloom. Never flat or grey. The darkness has texture and chromatic life.",
+    depthOfField: "Mid to shallow — subjects isolated against jewel-toned bokeh backgrounds. Practical light sources resolve as saturated colour circles in the out-of-focus field.",
+    motionBlur: "Slow orbital camera motion — smooth Steadicam with 180-degree shutter. Motion blur is graceful and predatory. Fast cuts during action use minimal blur — impact is optical, not kinetic.",
+    rackFocus: "Slow focus pull from environmental darkness into subject face — horror reveal through focus, not cutting. The world becomes sharp as danger approaches.",
+  },
+  libatique: {
+    lensBehavior: "Canon K35 vintage glass — warm chromatic aberration at edges, purple fringing on overexposed practicals, intentional lens breathing during handheld. The lens is psychologically unstable.",
+    filmDamage: "Pushed grain at high ISO — noise as psychological texture. Overexposed windows create bloom artefacts. Desaturation applied selectively as mental state deteriorates.",
+    depthOfField: "Extremely shallow at psychological peak moments — only the subject's eye in focus, rest of face falling into blur. The world can no longer hold detail when the mind breaks.",
+    motionBlur: "Handheld motion blur as psychological signature — the camera's instability mirrors the character's. At peak mania: over-cranked motion blur. At dissociation: dreamlike slow motion.",
+    rackFocus: "Aggressive snap rack focus from background to foreground — paranoia as optics. The threat snaps into focus before the character registers it. Mirror reflections used as secondary focus plane.",
+  },
+  sandgren: {
+    lensBehavior: "Panavision C-series anamorphic — horizontal flare streaks on all backlit and lens-facing sources. Warm amber flare at golden hour. Blue-streak flare at night. Flare IS the love language of the lens.",
+    filmDamage: "Warm film grain — slightly pushed for texture but never gritty. The grain is romantic, not harsh. Halation on backlit hair and subjects against sky.",
+    depthOfField: "Shallow to mid — subjects glow against warm bokeh backgrounds. Anamorphic bokeh is oval, elongated, romantic. Practical light sources in background resolve as warm ellipses.",
+    motionBlur: "Flowing Steadicam with 180-degree shutter — motion is dance, blur is elegance. Long takes mean motion blur accumulates gently into emotional momentum.",
+    rackFocus: "Slow rack focus from background detail (city, stars, crowd) into subject face at romantic beat — the world comes to rest on the person who matters. Times with musical or emotional crescendo.",
+  },
+  lesnie: {
+    lensBehavior: "Panavision System 65 — clean heroic optics. Natural lens softening at wide angles for impressionistic landscape. No artificial chromatic aberration. Clarity serves myth.",
+    filmDamage: "Kodak Vision-era film grain — warm, heroic. Grain visible in shadow areas of wide landscape shots. Portrait grain renders faces as painted, not photographed.",
+    depthOfField: "Deep for landscape — entire mythological world in sharp focus, foreground to infinite horizon. Shallow for heroic portrait — face sharp, world falls away into epic bokeh.",
+    motionBlur: "Aerial motion has appropriate directional blur. Ground-level tracking with characters uses gentle motion blur that communicates the weight of the quest. Nothing feels digital or weightless.",
+    rackFocus: "Epic scale-to-intimate rack focus — from vast in-focus landscape to sharp heroic face. The camera acknowledges the human within the mythological scale.",
+  },
+  richardson: {
+    lensBehavior: "Extreme wide-angle distortion — 14mm in confined action spaces makes walls lean and subjects loom. Anamorphic crash-zoom creates forward kinetic thrust. High-speed lens flare from practical explosions and fire.",
+    filmDamage: "High-contrast print grain — pushed stocks in dark interior scenes. Overexposed highlights in action sequences create a burned, high-energy aesthetic. The image is under pressure.",
+    depthOfField: "Mixed — deep focus for geography shots (both sides of confrontation sharp), then crash to ultra-shallow in extreme close-up during impact. The focal shift IS the action.",
+    motionBlur: "Crash-zoom creates inherent zoom blur. Slow-motion action sequences use 96fps — extreme motion clarity during violence aestheticisation. Whip-pan transitions use directional blur as punctuation.",
+    rackFocus: "No traditional rack focus — Richardson uses zoom instead of focus as his reveal tool. Crash-zoom from wide to extreme close-up IS the focus shift. Rapid and kinetic.",
+  },
 };
 
 const SCENE_VFX_NOTES: Record<string, string> = {
@@ -1275,6 +1441,34 @@ const DP_CAST_SIGNALS: Record<string, { keywords: string[]; weight: number }[]> 
     { keywords: ["large format", "imax", "film", "grain", "analogue", "portrait", "skin", "close-up", "realistic", "texture", "warm", "scientific", "technological"], weight: 2 },
     { keywords: ["imax", "film", "grain", "portrait", "close-up", "realistic", "skin", "analogue"], weight: 1 },
   ],
+
+  // ── TRENDING GENRE SPECIALISTS CAST SIGNALS ──────────────────────────────────
+
+  laustsen: [
+    { keywords: ["horror", "gothic", "dan laustsen", "shape of water", "crimson peak", "nightmare alley", "john wick", "teal and orange", "jewel tone", "underlighting", "candle", "bioluminescence", "dark fantasy", "creature", "gothic architecture", "coloured shadow", "dark romance", "predator", "supernatural"], weight: 3 },
+    { keywords: ["dark", "shadow", "colour", "horror", "gothic", "mystery", "night", "candlelight", "teal", "amber", "crimson", "creature", "action", "chase", "dance", "combat"], weight: 2 },
+    { keywords: ["dark", "horror", "gothic", "colour", "shadow", "night", "mysterious"], weight: 1 },
+  ],
+  libatique: [
+    { keywords: ["psychological", "black swan", "requiem for a dream", "whiplash", "joker", "matthew libatique", "obsession", "mania", "dissociation", "mental illness", "breakdown", "paranoia", "mirror", "fractured identity", "overexposed", "handheld close-up", "ballet", "music obsession", "darkness inside"], weight: 3 },
+    { keywords: ["psychological", "obsession", "mania", "anxiety", "breakdown", "mental", "paranoia", "fractured", "unstable", "mirror", "close-up", "handheld", "claustrophobic", "dark drama", "thriller"], weight: 2 },
+    { keywords: ["psychological", "obsession", "dark", "mental", "close-up", "unstable", "thriller", "drama"], weight: 1 },
+  ],
+  sandgren: [
+    { keywords: ["romance", "musical", "la la land", "babylon", "linus sandgren", "no time to die", "american hustle", "first man", "lens flare", "magic hour romance", "golden hour love", "anamorphic flare", "dance", "love story", "contemporary drama", "jazz", "music", "aspiration", "nostalgia", "warm glow"], weight: 3 },
+    { keywords: ["romance", "love", "warm", "musical", "dance", "golden", "amber", "flare", "anamorphic", "contemporary", "drama", "joy", "aspiration", "longing", "twilight", "city lights", "couple"], weight: 2 },
+    { keywords: ["romance", "love", "warm", "drama", "golden", "musical", "dance", "city"], weight: 1 },
+  ],
+  lesnie: [
+    { keywords: ["fantasy", "epic", "lord of the rings", "hobbit", "tolkien", "andrew lesnie", "middle earth", "quest", "heroic", "mythology", "ancient world", "landscape epic", "creature epic", "dwarf", "elf", "orc", "dragon", "wizard", "magic", "battle epic", "heroic portrait"], weight: 3 },
+    { keywords: ["fantasy", "epic", "quest", "hero", "ancient", "mythological", "landscape", "battle", "adventure", "warrior", "magic", "creature", "world building", "grand", "fire", "torch"], weight: 2 },
+    { keywords: ["fantasy", "epic", "hero", "quest", "ancient", "battle", "adventure", "magic"], weight: 1 },
+  ],
+  richardson: [
+    { keywords: ["action", "kill bill", "inglourious basterds", "hateful eight", "django unchained", "casino", "jfk", "robert richardson", "tarantino", "slow motion violence", "crash zoom", "kinetic", "stylised violence", "anime action", "blood", "gun fight", "martial arts", "revenge", "western action", "heist action"], weight: 3 },
+    { keywords: ["action", "violence", "kinetic", "fight", "chase", "confrontation", "western", "crime", "heist", "gun", "weapon", "combat", "slow motion", "stylised", "saturated", "revenge", "gangster"], weight: 2 },
+    { keywords: ["action", "violence", "fight", "crime", "western", "kinetic", "stylised"], weight: 1 },
+  ],
 };
 
 function castEngine(text: string, dps: DP[]): CastResult[] {
@@ -1396,6 +1590,34 @@ const DP_SONIC_DNA: Record<string, { texture: string; scoreTone: string; signatu
     texture: "IMAX-scale breath — at close range, every physical sound is enlarged and significant. The grain of the film has an acoustic equivalent in the texture of ambience.",
     scoreTone: "Hans Zimmer-scale sustained texture — low, modal, filling vast acoustic space. At skin proximity: score drops away. The face is silent. The face is enough.",
     signature: "Van Hoytema sonic world: oscillates between vast orchestral scale and intimate silence. The cut between them — from cosmic to skin — is the signature.",
+  },
+
+  // ── TRENDING GENRE SPECIALISTS SONIC DNA ─────────────────────────────────────
+
+  laustsen: {
+    texture: "Jewel-toned silence punctuated by single diegetic sounds — a drip of water, a creature breath, a practical fire's crackle. Gothic architecture has a sonic reverb that belongs to no natural space.",
+    scoreTone: "Dark romantic orchestral score — cello and low strings with occasional harp. Score lives in the same jewel-toned chromatic world as the light. Alexandre Desplat-register: beautiful and dangerous simultaneously.",
+    signature: "Laustsen sonic world: the sound of gorgeous dread. Every sound is motivated and beautiful. Even the violence has a musical quality — the John Wick combat choreography has its own sonic rhythm.",
+  },
+  libatique: {
+    texture: "Institutional ambience — fluorescent hum, distant crowd, the acoustic texture of spaces that contain and confine. As character deteriorates, ambient texture increases in chaos.",
+    scoreTone: "Clint Mansell-register dissonance — string clusters, piano fragments that never resolve. Rhythm as obsession — repetitive motifs that build into mania. Silence as negative space at psychological peak.",
+    signature: "Libatique sonic world: the sound of a mind under pressure. Ambience that feels like tinnitus. Score that doesn't comfort — it tightens. The audience feels what the character feels.",
+  },
+  sandgren: {
+    texture: "Warm city ambient — distant jazz, traffic as rhythm, rain as melody. Interior warmth: the specific sound of a venue, a café, a rooftop at night. Sound cooperates with emotion the way light does.",
+    scoreTone: "Jazz-informed romantic score — piano as primary melodic voice, strings building beneath. Justin Hurwitz-register: melody that arrives like a memory and stays like a feeling. Score leads — picture follows.",
+    signature: "Sandgren sonic world: the sound of falling in love with a city and a person simultaneously. Music is diegetic and non-diegetic at the same time. The world is always slightly musical.",
+  },
+  lesnie: {
+    texture: "Epic natural environment — wind across vast landscapes, distant army ambience, fire in great halls, the acoustic of ancient stone. The world has its own mythology-scale sound.",
+    scoreTone: "Howard Shore-register full orchestral mythology — choir, brass, strings, ancient instruments. The score is as epic as the landscape. Every theme carries the weight of the quest.",
+    signature: "Lesnie sonic world: the acoustic scale of myth. Sound is never small. Even intimate moments have the resonance of history around them. The silence after a battle is the loudest sound in the film.",
+  },
+  richardson: {
+    texture: "High-impact kinetic audio — gunshot reverb in confined space, body impact as bass event, environmental chaos as layered SFX design. The sound of violence treated as choreography.",
+    scoreTone: "Genre-varied but always propulsive — Morricone western tension, funk-soul action groove (Kill Bill), chamber string dread (psychological thriller). Score drives action as powerfully as the camera does.",
+    signature: "Richardson sonic world: the sound of genre cinema at full confidence. Every sound design choice has swagger. The violence is musical, the score is violent. No apologies for spectacle.",
   },
 };
 
