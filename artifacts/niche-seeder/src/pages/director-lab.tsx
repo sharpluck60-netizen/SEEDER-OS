@@ -285,6 +285,8 @@ export function DirectorLab() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [sentToBoard, setSentToBoard] = useState(false);
+  const [boardSceneCount, setBoardSceneCount] = useState(0);
   const { toast } = useToast();
 
   const copy = async (text: string, label: string) => {
@@ -292,7 +294,7 @@ export function DirectorLab() {
     toast({ title: "Copied", description: `${label} copied to clipboard.` });
   };
 
-  const reset = () => { setResult(null); setError(null); };
+  const reset = () => { setResult(null); setError(null); setSentToBoard(false); };
 
   const handleAnalyze = async () => {
     if (story.trim().length < 20) {
@@ -302,6 +304,7 @@ export function DirectorLab() {
     setIsAnalyzing(true);
     setError(null);
     setResult(null);
+    setSentToBoard(false);
     try {
       const base = import.meta.env.BASE_URL.replace(/\/$/, "");
       const res = await fetch(`${base}/api/director-lab/analyze`, {
@@ -329,10 +332,15 @@ export function DirectorLab() {
     const handoff = buildHandoff(r, controls);
     localStorage.setItem(DOP_HANDOFF_KEY, handoff);
 
-    const raw = localStorage.getItem(BOARD_KEY);
-    const existing = Array.isArray(raw ? JSON.parse(raw) : []) ? JSON.parse(raw ?? "[]") : [];
+    let existing: unknown[] = [];
+    try {
+      const raw = localStorage.getItem(BOARD_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      existing = Array.isArray(parsed) ? parsed : [];
+    } catch { existing = []; }
+
     const now = new Date().toISOString();
-    localStorage.setItem(BOARD_KEY, JSON.stringify([{
+    const updated = [{
       id: `director-${Date.now()}`,
       title: r.scene.sceneTitle || r.movieIdea.title,
       project: r.movieIdea.title,
@@ -342,9 +350,11 @@ export function DirectorLab() {
       dopName: "", shotList: "",
       promptNotes: r.scene.shots.map(s => `Shot ${s.shotNumber}: ${s.imagePrompt}`).join("\n\n"),
       assetUrl: "", notes: r.directorNotes, createdAt: now, updatedAt: now,
-    }, ...existing]));
-
-    toast({ title: "Sent to DOP Studio", description: "Production brief loaded. Choose your cinematographer." });
+    }, ...existing];
+    localStorage.setItem(BOARD_KEY, JSON.stringify(updated));
+    setSentToBoard(true);
+    setBoardSceneCount(updated.length);
+    toast({ title: "Brief saved to Production Board", description: `${updated.length} scene${updated.length !== 1 ? "s" : ""} on the board. Ready for DOP Studio.` });
   };
 
   const ready = story.trim().length >= 20;
@@ -772,15 +782,25 @@ export function DirectorLab() {
             {/* ── DOP Studio Handoff ─────────────────────────────── */}
             <section className="border border-[#00ffcc]/20 bg-[#00ffcc]/[0.03]">
               <div className="px-6 py-5 border-b border-[#00ffcc]/10">
-                <div className="flex items-center gap-2 mb-2">
-                  <Camera className="w-4 h-4 text-[#00ffcc]/60" />
-                  <h3 className="text-sm font-black uppercase tracking-[0.2em] text-[#00ffcc]/80">
-                    DOP Studio Handoff
-                  </h3>
+                <div className="flex items-center justify-between gap-4 flex-wrap">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <Camera className="w-4 h-4 text-[#00ffcc]/60" />
+                      <h3 className="text-sm font-black uppercase tracking-[0.2em] text-[#00ffcc]/80">
+                        DOP Studio Handoff
+                      </h3>
+                      {sentToBoard && (
+                        <span className="flex items-center gap-1 text-[9px] font-mono text-[#00ffcc] border border-[#00ffcc]/40 bg-[#00ffcc]/10 px-2 py-0.5 tracking-widest">
+                          <CheckCircle2 className="w-2.5 h-2.5" />
+                          SAVED · {boardSceneCount} SCENE{boardSceneCount !== 1 ? "S" : ""} ON BOARD
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs font-mono text-white/35 max-w-2xl leading-relaxed">
+                      Director Lab is done. The production brief is ready — story logic, shot plan, sound design, and director's briefs for every generated shot. DOP Studio picks up here: lenses, lighting, coverage, focus, and model-ready prompts.
+                    </p>
+                  </div>
                 </div>
-                <p className="text-xs font-mono text-white/35 max-w-2xl leading-relaxed">
-                  Director Lab is done. The production brief is ready — story logic, shot plan, sound design, and director's briefs for every generated shot. DOP Studio picks up here: lenses, lighting, coverage, focus, and model-ready prompts.
-                </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#00ffcc]/8">
@@ -796,25 +816,46 @@ export function DirectorLab() {
                 ))}
               </div>
 
-              <div className="px-6 py-5 border-t border-[#00ffcc]/10 flex flex-wrap gap-3">
+              {/* Brief preview */}
+              <div className="px-6 py-4 border-t border-[#00ffcc]/8">
+                <p className="text-[9px] uppercase tracking-widest text-[#00ffcc]/30 mb-2">Brief Preview</p>
+                <pre className="text-[9px] font-mono text-white/25 bg-black/40 border border-[#00ffcc]/8 p-3 max-h-32 overflow-y-auto whitespace-pre-wrap leading-relaxed">
+                  {buildHandoff(result, controls).slice(0, 500)}…
+                </pre>
+              </div>
+
+              <div className="px-6 py-5 border-t border-[#00ffcc]/10 flex flex-wrap gap-3 items-center">
                 <button
                   onClick={() => copy(buildHandoff(result, controls), "Production Brief")}
                   className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest border border-white/15 text-white/40 hover:text-white/70 hover:border-white/30 px-4 py-2.5 transition-all"
                 >
-                  <Copy className="w-3.5 h-3.5" /> Copy Handoff
+                  <Copy className="w-3.5 h-3.5" /> Copy Brief
                 </button>
                 <button
                   onClick={() => { sendToDOP(result); }}
-                  className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest border border-white/15 text-white/40 hover:text-white/70 hover:border-white/30 px-4 py-2.5 transition-all"
+                  className={cn(
+                    "flex items-center gap-2 text-xs font-mono uppercase tracking-widest px-4 py-2.5 transition-all",
+                    sentToBoard
+                      ? "border border-[#00ffcc]/30 text-[#00ffcc]/60 bg-[#00ffcc]/5"
+                      : "border border-white/15 text-white/40 hover:text-white/70 hover:border-white/30"
+                  )}
                 >
-                  <Save className="w-3.5 h-3.5" /> Add to Board
+                  {sentToBoard
+                    ? <><CheckCircle2 className="w-3.5 h-3.5 text-[#00ffcc]/60" /> On Board</>
+                    : <><Save className="w-3.5 h-3.5" /> Add to Board</>
+                  }
                 </button>
+                <Link href="/movie-production-board" className="">
+                  <button className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest border border-[#00ffcc]/20 text-[#00ffcc]/50 hover:text-[#00ffcc]/80 hover:border-[#00ffcc]/40 px-4 py-2.5 transition-all">
+                    View Board <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </Link>
                 <Link href="/cinematographer-studio" className="ml-auto">
                   <button
-                    onClick={() => sendToDOP(result)}
+                    onClick={() => { if (!sentToBoard) sendToDOP(result); }}
                     className="flex items-center gap-3 text-sm font-black uppercase tracking-[0.2em] bg-[#00ffcc] text-[#050a0f] hover:bg-white px-8 py-3 transition-all shadow-[0_0_30px_rgba(0,255,204,0.2)] hover:shadow-[0_0_40px_rgba(0,255,204,0.4)]"
                   >
-                    Send to DOP Studio <ArrowRight className="w-4 h-4" />
+                    Open DOP Studio <ArrowRight className="w-4 h-4" />
                   </button>
                 </Link>
               </div>
