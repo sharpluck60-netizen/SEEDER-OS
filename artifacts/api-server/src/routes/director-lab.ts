@@ -74,6 +74,7 @@ function fallbackResult(story: string, controls: DirectorControls) {
   });
 
   const result = {
+    _fallback: true,
     movieIdea: {
       title: "The Signal Between Frames",
       genre: tone.includes("hope") ? "Cinematic mystery with hopeful sci-fi undertones" : "Cinematic mystery thriller",
@@ -180,6 +181,7 @@ CRITICAL RULES — FOLLOW EXACTLY:
    - Shots 1, 4, and 7 are "Story beat" shots extracted from the user's actual text.
    - Shots 2, 3, 5, 6, 8 are "Generated connective shot" — establishing, reaction, insert, atmosphere, transition, or cliffhanger.
    - Each shot must feel like a real film shot, not a description of a concept.
+   - cameraAngle MUST be a single, specific shot designation — one of: WS (wide shot), MS (medium shot), MCU (medium close-up), CU (close-up), ECU (extreme close-up), OTS (over-the-shoulder), POV, LS (long shot), or a precise variant (e.g. "Low-angle MS", "High-angle WS"). NEVER write "Variety of angles", "Multiple angles", "Various setups", or any non-specific multi-angle description. Each shot has exactly ONE camera angle.
 
 2. DIALOGUE (critical — do not misuse):
    - Only place dialogue where it physically must happen to move the story forward.
