@@ -1864,6 +1864,7 @@ export function CinematographerStudio() {
   const [castRunning, setCastRunning] = useState(false);
   const [castDone, setCastDone] = useState(false);
   const [showCastEngine, setShowCastEngine] = useState(false);
+  const [fromDirectorLab, setFromDirectorLab] = useState(false);
 
   // Scene Sequence Mode
   const [sequenceMode, setSequenceMode] = useState(false);
@@ -1891,7 +1892,14 @@ export function CinematographerStudio() {
       const handoff = localStorage.getItem(directorHandoffKey);
       if (handoff) {
         setDirectorHandoff(handoff);
-        toast({ title: "Director Lab handoff loaded", description: "It stays available for repeat DOP Studio visits until replaced or cleared." });
+        setCastText(handoff);
+        setShowCastEngine(true);
+        setFromDirectorLab(true);
+        setTimeout(() => {
+          document.getElementById("dop-cast-engine")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 400);
+        setTimeout(() => setFromDirectorLab(false), 5000);
+        toast({ title: "Director Lab brief loaded", description: "DP Cast Engine is pre-filled — hit Cast DP to find your cinematographer." });
       }
     } catch {}
   }, [toast]);
@@ -2281,7 +2289,7 @@ export function CinematographerStudio() {
             </p>
           </div>
 
-          <div className="border border-white/8 bg-white/[0.02] p-4">
+          <div id="dop-cast-engine" className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Cpu className="w-3 h-3 text-red-500" />
@@ -2295,6 +2303,12 @@ export function CinematographerStudio() {
                 {showCastEngine ? "CLOSE" : "OPEN"}
               </button>
             </div>
+            {fromDirectorLab && (
+              <div className="flex items-center gap-2 border border-red-500/30 bg-red-500/5 px-3 py-2 mb-3 text-[9px] font-mono text-red-400/80">
+                <Clapperboard className="w-3 h-3 shrink-0" />
+                Director Lab brief loaded — cast engine is pre-filled. Hit CAST DP to find your cinematographer.
+              </div>
+            )}
 
             {!showCastEngine && (
               <p className="text-[9px] text-white/20">
