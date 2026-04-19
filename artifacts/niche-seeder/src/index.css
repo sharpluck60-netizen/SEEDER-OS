@@ -321,6 +321,115 @@
   ::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary)); }
 }
 
+/* ─── LIGHT THEME FULL-SCREEN OVERRIDES ─────────── */
+/*
+  Pages use hardcoded Tailwind dark utilities (bg-black, text-white, border-white).
+  These rules remap every variant to readable light equivalents when the white
+  theme is active, without rewriting any TSX files.
+*/
+
+/* Disable dark screen-effects in light mode */
+:root[data-theme="light"] body {
+  animation: none;
+}
+:root[data-theme="light"] body::before {
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgb(0 0 0 / 0.025) 2px,
+    rgb(0 0 0 / 0.025) 4px
+  );
+}
+
+/* ── BACKGROUNDS ────────────────────────────────── */
+
+/* bg-black (full, no opacity) */
+:root[data-theme="light"] .bg-black {
+  background-color: hsl(220, 20%, 99%) !important;
+}
+
+/* bg-black/XX — dark section panels → very light surfaces */
+:root[data-theme="light"] [class*="bg-black\/"] {
+  background-color: hsl(220, 20%, 95%) !important;
+}
+
+/* bg-white/[0.0X] "barely-there" overlays → subtle warm white */
+:root[data-theme="light"] [class*="bg-white\/[0.0"] {
+  background-color: hsl(220, 18%, 97%) !important;
+}
+
+/* bg-white/5, bg-white/8, bg-white/10, bg-white/15 button-hover overlays */
+:root[data-theme="light"] [class*="bg-white\/"] {
+  background-color: hsl(220, 18%, 93%) !important;
+}
+
+/* ── TEXT ────────────────────────────────────────── */
+
+/* text-white (full) → near-black */
+:root[data-theme="light"] .text-white {
+  color: hsl(230, 30%, 10%) !important;
+}
+
+/* text-white/70 – text-white/99 → dark, very readable */
+:root[data-theme="light"] [class*="text-white\/7"],
+:root[data-theme="light"] [class*="text-white\/8"],
+:root[data-theme="light"] [class*="text-white\/9"] {
+  color: hsl(230, 28%, 14%) !important;
+}
+
+/* text-white/50 – text-white/69 → dark gray, clearly readable */
+:root[data-theme="light"] [class*="text-white\/5"],
+:root[data-theme="light"] [class*="text-white\/6"] {
+  color: hsl(230, 22%, 28%) !important;
+}
+
+/* text-white/35 – text-white/49 → medium gray */
+:root[data-theme="light"] [class*="text-white\/3"],
+:root[data-theme="light"] [class*="text-white\/4"] {
+  color: hsl(230, 16%, 46%) !important;
+}
+
+/* text-white/20 – text-white/29 → soft gray, still legible */
+:root[data-theme="light"] [class*="text-white\/2"] {
+  color: hsl(230, 12%, 60%) !important;
+}
+
+/* text-white/10 – text-white/19 → subtle hint text */
+:root[data-theme="light"] [class*="text-white\/1"] {
+  color: hsl(230, 10%, 74%) !important;
+}
+
+/* ── BORDERS ─────────────────────────────────────── */
+
+/* border-white/XX → cool light-gray borders */
+:root[data-theme="light"] [class*="border-white\/"] {
+  border-color: hsl(220, 20%, 78%) !important;
+}
+
+/* ── INPUTS / TEXTAREAS / SELECTS / PRE ─────────── */
+
+:root[data-theme="light"] input[class*="bg-black"],
+:root[data-theme="light"] textarea[class*="bg-black"],
+:root[data-theme="light"] select[class*="bg-black"] {
+  background-color: hsl(220, 22%, 97%) !important;
+  color: hsl(230, 30%, 12%) !important;
+  border-color: hsl(220, 20%, 74%) !important;
+}
+
+:root[data-theme="light"] pre[class*="bg-black"],
+:root[data-theme="light"] pre {
+  background-color: hsl(220, 20%, 95%) !important;
+  color: hsl(230, 22%, 30%) !important;
+}
+
+/* Placeholder text in light mode */
+:root[data-theme="light"] ::placeholder {
+  color: hsl(230, 15%, 65%) !important;
+}
+
+/* ── UTILITY CLASSES ─────────────────────────────── */
+
 /* ─── UTILITY CLASSES ───────────────────────────── */
 @layer utilities {
   /* Glows */

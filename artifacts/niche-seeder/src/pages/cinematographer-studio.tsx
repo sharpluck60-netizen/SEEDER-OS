@@ -3003,19 +3003,19 @@ export function CinematographerStudio() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[10px] mb-3">
                 <div>
                   <p className="text-white/25 text-[9px] mb-0.5">LENS SIGNATURE</p>
-                  <p className="text-white/60/80">{selectedDP.lensSignature}</p>
+                  <p className="text-white/80">{selectedDP.lensSignature}</p>
                 </div>
                 <div>
                   <p className="text-white/25 text-[9px] mb-0.5">LIGHTING PHILOSOPHY</p>
-                  <p className="text-white/60/80">{selectedDP.lightingPhilosophy}</p>
+                  <p className="text-white/80">{selectedDP.lightingPhilosophy}</p>
                 </div>
                 <div>
                   <p className="text-white/25 text-[9px] mb-0.5">COLOR SIGNATURE</p>
-                  <p className="text-white/60/80">{selectedDP.colorSignature}</p>
+                  <p className="text-white/80">{selectedDP.colorSignature}</p>
                 </div>
                 <div>
                   <p className="text-white/25 text-[9px] mb-0.5">MOVEMENT STYLE</p>
-                  <p className="text-white/60/80">{selectedDP.movementStyle}</p>
+                  <p className="text-white/80">{selectedDP.movementStyle}</p>
                 </div>
               </div>
               <div className="mb-2">
@@ -3434,7 +3434,7 @@ export function CinematographerStudio() {
                         <p className="text-[8px] text-white/25 leading-relaxed">{shot.purpose}</p>
                       </div>
                     </div>
-                    <div className="space-y-1 text-[8px] text-white/60/55 leading-relaxed">
+                    <div className="space-y-1 text-[8px] text-white/55 leading-relaxed">
                       <p><span className="text-red-500/70">FRAME:</span> {shot.frame}</p>
                       <p><span className="text-red-500/70">MOVEMENT:</span> {shot.movement}</p>
                       <p><span className="text-red-500/70">LIGHT:</span> {shot.lighting}</p>
@@ -3945,9 +3945,9 @@ export function CinematographerStudio() {
                   ["RATIO", aspectRatio.split(" ")[0]],
                   ["MODEL", activeTab.toUpperCase()],
                 ].map(([k, v]) => (
-                  <div key={k} className="bg-black/30 border border-white/20/10 p-2">
+                  <div key={k} className="bg-black/30 border border-white/10 p-2">
                     <p className="text-white/20 text-[8px]">{k}</p>
-                    <p className="text-white/60/80 font-bold truncate">{v}</p>
+                    <p className="text-white/80 font-bold truncate">{v}</p>
                   </div>
                 ))}
               </div>

@@ -356,46 +356,59 @@ ${communities.map((c) => `- ID ${c.id}: "${c.name}" on ${c.platform} (${c.reason
   }
 });
 
-router.get("/dashboard/stats", async (_req, res): Promise<void> => {
-  const [analysisCount] = await db.select({ value: count() }).from(analysesTable);
-  const [communityCount] = await db.select({ value: count() }).from(communitiesTable);
-  const [sparkPostCount] = await db.select({ value: count() }).from(sparkPostsTable);
+router.get("/dashboard/stats", async (req, res): Promise<void> => {
+  try {
+    const [analysisCount] = await db.select({ value: count() }).from(analysesTable);
+    const [communityCount] = await db.select({ value: count() }).from(communitiesTable);
+    const [sparkPostCount] = await db.select({ value: count() }).from(sparkPostsTable);
 
-  const platformCounts = await db
-    .select({
-      platform: analysesTable.platform,
-      count: count(),
-    })
-    .from(analysesTable)
-    .groupBy(analysesTable.platform);
+    const platformCounts = await db
+      .select({
+        platform: analysesTable.platform,
+        count: count(),
+      })
+      .from(analysesTable)
+      .groupBy(analysesTable.platform);
 
-  const platformBreakdown = {
-    youtube: 0,
-    tiktok: 0,
-    facebook: 0,
-  };
-  for (const row of platformCounts) {
-    if (row.platform in platformBreakdown) {
-      platformBreakdown[row.platform as keyof typeof platformBreakdown] = row.count;
+    const platformBreakdown = {
+      youtube: 0,
+      tiktok: 0,
+      facebook: 0,
+    };
+    for (const row of platformCounts) {
+      if (row.platform in platformBreakdown) {
+        platformBreakdown[row.platform as keyof typeof platformBreakdown] = row.count;
+      }
     }
+
+    const recentAnalyses = await db
+      .select({ microNiche: analysesTable.microNiche })
+      .from(analysesTable)
+      .where(sql`${analysesTable.microNiche} != ''`)
+      .orderBy(desc(analysesTable.createdAt))
+      .limit(5);
+
+    res.json(
+      GetDashboardStatsResponse.parse({
+        totalAnalyses: analysisCount.value,
+        totalCommunities: communityCount.value,
+        totalSparkPosts: sparkPostCount.value,
+        platformBreakdown,
+        recentNiches: recentAnalyses.map((a) => a.microNiche),
+      })
+    );
+  } catch (error) {
+    req.log?.warn({ error }, "Dashboard stats query failed — returning empty state");
+    res.json(
+      GetDashboardStatsResponse.parse({
+        totalAnalyses: 0,
+        totalCommunities: 0,
+        totalSparkPosts: 0,
+        platformBreakdown: { youtube: 0, tiktok: 0, facebook: 0 },
+        recentNiches: [],
+      })
+    );
   }
-
-  const recentAnalyses = await db
-    .select({ microNiche: analysesTable.microNiche })
-    .from(analysesTable)
-    .where(sql`${analysesTable.microNiche} != ''`)
-    .orderBy(desc(analysesTable.createdAt))
-    .limit(5);
-
-  res.json(
-    GetDashboardStatsResponse.parse({
-      totalAnalyses: analysisCount.value,
-      totalCommunities: communityCount.value,
-      totalSparkPosts: sparkPostCount.value,
-      platformBreakdown,
-      recentNiches: recentAnalyses.map((a) => a.microNiche),
-    })
-  );
 });
 
 router.get("/analyses/:id/strategy", async (req, res): Promise<void> => {
