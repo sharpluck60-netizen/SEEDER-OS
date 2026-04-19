@@ -13,7 +13,7 @@ router.post("/image-lab/analyze", async (req, res): Promise<void> => {
 
   try {
     const aiResponse = await openai.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "meta-llama/llama-4-scout-17b-16e-instruct",
       max_tokens: 8192,
       messages: [
         {
@@ -106,6 +106,9 @@ Respond ONLY in this exact JSON format:
     }
 
     const result = JSON.parse(jsonMatch[0]);
+    if (Array.isArray(result.killerIdeas)) {
+      result.killerIdeas = result.killerIdeas.slice(0, 6);
+    }
     res.json(result);
   } catch (error) {
     req.log.error({ error }, "Image lab analysis failed");

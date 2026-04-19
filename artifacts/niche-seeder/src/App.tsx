@@ -25,6 +25,7 @@ import { DirectorLab } from "@/pages/director-lab";
 import { MovieProductionBoard } from "@/pages/movie-production-board";
 import { StoryBible } from "@/pages/story-bible";
 import { DramaEngine } from "@/pages/drama-engine";
+import { WorkflowGuide } from "@/pages/workflow-guide";
 import { ThemeProvider } from "@/lib/theme";
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -140,6 +141,7 @@ function Router() {
       <Route path="/lyric-vision" component={() => <ProtectedRoute component={LyricVision} />} />
       <Route path="/cinematographer-studio" component={() => <ProtectedRoute component={CinematographerStudio} />} />
       <Route path="/director-lab" component={() => <ProtectedRoute component={DirectorLab} />} />
+      <Route path="/workflow-guide" component={() => <ProtectedRoute component={WorkflowGuide} />} />
       <Route path="/movie-production-board" component={() => <ProtectedRoute component={MovieProductionBoard} />} />
       <Route path="/story-bible" component={() => <ProtectedRoute component={StoryBible} />} />
       <Route path="/drama-engine" component={() => <ProtectedRoute component={DramaEngine} />} />
@@ -203,6 +205,7 @@ function RouterWithoutClerk() {
       <Route path="/lyric-vision" component={() => <Layout><LyricVision /></Layout>} />
       <Route path="/cinematographer-studio" component={() => <Layout><CinematographerStudio /></Layout>} />
       <Route path="/director-lab" component={() => <Layout><DirectorLab /></Layout>} />
+      <Route path="/workflow-guide" component={() => <Layout><WorkflowGuide /></Layout>} />
       <Route path="/movie-production-board" component={() => <Layout><MovieProductionBoard /></Layout>} />
       <Route path="/story-bible" component={() => <Layout><StoryBible /></Layout>} />
       <Route path="/drama-engine" component={() => <Layout><DramaEngine /></Layout>} />
