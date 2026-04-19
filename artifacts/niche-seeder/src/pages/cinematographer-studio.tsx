@@ -10,12 +10,14 @@ import {
   Eye,
   Film,
   Lock,
+  Mic,
   Plus,
   Save,
   Search,
   Shuffle,
   Trash2,
   Unlock,
+  UserCircle,
   Wand2,
 } from "lucide-react";
 
@@ -82,10 +84,27 @@ type DOPShot = {
   continuity: string;
 };
 
+type CharacterRole = "protagonist" | "antagonist" | "supporting" | "narrator";
+
+type Character = {
+  id: string;
+  name: string;
+  role: CharacterRole;
+  appearance: string;
+  wardrobe: string;
+  voiceTone: string;
+  voiceAccent: string;
+  voicePace: string;
+  voiceTimbre: string;
+  speechPatterns: string;
+  notes: string;
+};
+
 const promptHistoryKey = "cinematographer-studio-history";
 const customDPsKey = "cinematographer-studio-custom-dps";
 const directorHandoffKey = "director-lab-dop-handoff";
 const productionBoardKey = "movie-production-board-scenes";
+const characterBibleKey = "niche-seeder-character-bible";
 const maxSavedPrompts = 12;
 const maxCustomDPs = 15;
 
@@ -1090,6 +1109,7 @@ function buildProductionPackage(
   veo3Prompt: string,
   runwayPrompt: string,
   klingPrompt: string,
+  characters: Character[] = [],
 ): string {
   const divider = "═".repeat(60);
   const thinDivider = "─".repeat(60);
@@ -1192,6 +1212,49 @@ function buildProductionPackage(
     ...shotEntries,
   ].join("\n");
 
+  const charBibleSection = characters.length > 0
+    ? [
+      ``,
+      `${"▓".repeat(60)}`,
+      `  CHARACTER BIBLE  (${characters.length} character${characters.length > 1 ? "s" : ""})`,
+      `${"▓".repeat(60)}`,
+      ``,
+      ...characters.map((c) => {
+        const visualLock = [c.appearance, c.wardrobe].filter(Boolean).join(", ");
+        const voiceLines = [
+          c.voiceTone && `  Tone:     ${c.voiceTone}`,
+          c.voiceAccent && `  Accent:   ${c.voiceAccent}`,
+          c.voicePace && `  Pace:     ${c.voicePace}`,
+          c.voiceTimbre && `  Timbre:   ${c.voiceTimbre}`,
+          c.speechPatterns && `  Patterns: ${c.speechPatterns}`,
+        ].filter(Boolean);
+        const voiceBrief = [c.voiceTone, c.voiceTimbre, c.voiceAccent].filter(Boolean).join(", ");
+        const elevenlabsBrief = voiceBrief
+          ? `${voiceBrief} voice.${c.voicePace ? ` ${c.voicePace} delivery.` : ""}${c.speechPatterns ? ` ${c.speechPatterns}` : ""}`
+          : "(no voice data — fill in Voice Profile fields)";
+        return [
+          `${thinDivider}`,
+          `${c.name.toUpperCase()} — ${c.role.toUpperCase()}`,
+          `${thinDivider}`,
+          visualLock ? `VISUAL LOCK (paste into every prompt verbatim):` : `VISUAL LOCK: (not set)`,
+          visualLock ? `"${visualLock}"` : ``,
+          ``,
+          voiceLines.length > 0 ? `VOICE PROFILE:` : `VOICE PROFILE: (not set — add in Character Bible)`,
+          ...voiceLines,
+          ``,
+          voiceLines.length > 0 ? `→ ELEVENLABS / AI TTS BRIEF:` : ``,
+          voiceLines.length > 0 ? elevenlabsBrief : ``,
+          voiceLines.length > 0 ? `  Stability: 0.65 | Similarity: 0.80 | Style: 0.40` : ``,
+          ``,
+          voiceLines.length > 0 ? `→ DIALOGUE DIRECTION:` : ``,
+          voiceLines.length > 0 ? `"${c.name}" speaks with ${[c.voiceTone, c.voicePace].filter(Boolean).join(", ")} delivery.${c.speechPatterns ? ` ${c.speechPatterns}` : ""}` : ``,
+          c.notes ? `\nNOTES: ${c.notes}` : ``,
+          ``,
+        ].filter((l) => l !== undefined).join("\n");
+      }),
+    ].join("\n")
+    : "";
+
   const header = [
     `${"█".repeat(60)}`,
     `  AI SHORT FILM PRODUCTION PACKAGE`,
@@ -1205,10 +1268,11 @@ function buildProductionPackage(
     `  2. For each Stage 2 video clip, attach the saved reference image`,
     `  3. Use the character consistency lock verbatim in every prompt`,
     `  4. Lock seed numbers across image tools for visual consistency`,
+    characters.length > 0 ? `  5. Use Character Bible voice profiles for ElevenLabs / AI TTS` : ``,
     ``,
   ].join("\n");
 
-  return header + stage1 + "\n" + stage2;
+  return header + charBibleSection + "\n" + stage1 + "\n" + stage2;
 }
 
 function buildMidjourneyPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = ""): string {
@@ -1969,6 +2033,83 @@ function buildVeo3Prompt(dp: DP, scene: string, genre: string, location: string,
     `OUTPUT: ${ar}, 24fps, film grain, analog texture. No text overlays. No watermarks. Feature-film quality. Native audio ON.`;
 }
 
+function CharacterForm({ char, onChange, onSave, onCancel }: {
+  char: Character;
+  onChange: (c: Character) => void;
+  onSave: (c: Character) => void;
+  onCancel: () => void;
+}) {
+  const field = (label: string, key: keyof Character, placeholder: string, multiline?: boolean) => (
+    <div>
+      <p className="text-[8px] text-white/30 tracking-[0.15em] mb-1">{label}</p>
+      {multiline ? (
+        <textarea value={char[key] as string} onChange={(e) => onChange({ ...char, [key]: e.target.value })}
+          placeholder={placeholder} rows={2}
+          className="w-full bg-black/40 border border-white/8 text-white/60 text-[10px] px-2 py-1.5 outline-none focus:border-red-500/40 placeholder:text-white/12 resize-none" />
+      ) : (
+        <input value={char[key] as string} onChange={(e) => onChange({ ...char, [key]: e.target.value })}
+          placeholder={placeholder}
+          className="w-full bg-black/40 border border-white/8 text-white/60 text-[10px] px-2 py-1.5 outline-none focus:border-red-500/40 placeholder:text-white/12" />
+      )}
+    </div>
+  );
+
+  return (
+    <div className="border border-red-500/20 bg-red-500/[0.02] p-3 space-y-3">
+      <p className="text-[9px] tracking-[0.2em] text-red-400/70 font-bold">{char.name ? `EDITING: ${char.name.toUpperCase()}` : "NEW CHARACTER"}</p>
+
+      {/* Name + Role */}
+      <div className="grid grid-cols-2 gap-2">
+        {field("NAME", "name", "e.g. Sarah Chen")}
+        <div>
+          <p className="text-[8px] text-white/30 tracking-[0.15em] mb-1">ROLE</p>
+          <select value={char.role} onChange={(e) => onChange({ ...char, role: e.target.value as CharacterRole })}
+            className="w-full bg-black/40 border border-white/8 text-white/60 text-[10px] px-2 py-1.5 outline-none focus:border-red-500/40">
+            {(["protagonist", "antagonist", "supporting", "narrator"] as CharacterRole[]).map((r) => (
+              <option key={r} value={r}>{r.charAt(0).toUpperCase() + r.slice(1)}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Visual */}
+      <div className="border-t border-white/5 pt-2">
+        <p className="text-[7px] text-white/20 tracking-[0.2em] mb-2">VISUAL LOCK — injected into every image &amp; video prompt</p>
+        {field("APPEARANCE", "appearance", "Physical traits — e.g. tall, 30s, sharp jawline, dark eyes, weathered skin", true)}
+        {field("WARDROBE", "wardrobe", "Clothing — e.g. black tactical coat, silver chain, worn leather boots", true)}
+      </div>
+
+      {/* Voice */}
+      <div className="border-t border-white/5 pt-2">
+        <div className="flex items-center gap-1.5 mb-2">
+          <Mic className="w-2.5 h-2.5 text-white/25" />
+          <p className="text-[7px] text-white/20 tracking-[0.2em]">VOICE PROFILE — for ElevenLabs, AI TTS, and dialogue direction</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          {field("TONE", "voiceTone", "e.g. Calm, commanding, dry")}
+          {field("ACCENT", "voiceAccent", "e.g. Neutral American, British RP")}
+          {field("PACE", "voicePace", "e.g. Measured, fast, halting")}
+          {field("TIMBRE", "voiceTimbre", "e.g. Deep baritone, mid-range clear")}
+        </div>
+        {field("SPEECH PATTERNS", "speechPatterns", "e.g. Rarely uses contractions. Long pauses before key words. Formal register.", true)}
+      </div>
+
+      {field("NOTES (OPTIONAL)", "notes", "Backstory, emotional range, director notes...", true)}
+
+      <div className="flex gap-2 pt-1">
+        <button onClick={() => onSave(char)}
+          className="flex items-center gap-1 px-3 py-1.5 border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-[9px] font-bold transition-all">
+          <Save className="w-2.5 h-2.5" /> SAVE CHARACTER
+        </button>
+        <button onClick={onCancel}
+          className="px-3 py-1.5 border border-white/10 text-white/35 hover:text-white/60 text-[9px] transition-all">
+          CANCEL
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function CinematographerStudio() {
   const { toast } = useToast();
 
@@ -2002,6 +2143,13 @@ export function CinematographerStudio() {
   const [castDone, setCastDone] = useState(false);
   const [showCastEngine, setShowCastEngine] = useState(false);
   const [fromDirectorLab, setFromDirectorLab] = useState(false);
+
+  // Character Bible
+  const [characters, setCharacters] = useState<Character[]>([]);
+  const [showCharBible, setShowCharBible] = useState(false);
+  const [showCharForm, setShowCharForm] = useState(false);
+  const [editingChar, setEditingChar] = useState<Character | null>(null);
+  const [activeCharId, setActiveCharId] = useState<string | null>(null);
 
   // Scene Sequence Mode
   const [sequenceMode, setSequenceMode] = useState(false);
@@ -2038,6 +2186,8 @@ export function CinematographerStudio() {
         setTimeout(() => setFromDirectorLab(false), 5000);
         toast({ title: "Director Lab brief loaded", description: "DP Cast Engine is pre-filled — hit Cast DP to find your cinematographer." });
       }
+      const chars = localStorage.getItem(characterBibleKey);
+      if (chars) setCharacters(JSON.parse(chars));
     } catch {}
   }, [toast]);
 
@@ -2351,6 +2501,7 @@ export function CinematographerStudio() {
       prompts.veo3 || "",
       prompts.runway || "",
       prompts.kling || "",
+      characters,
     );
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -2361,6 +2512,39 @@ export function CinematographerStudio() {
     a.click();
     URL.revokeObjectURL(url);
     toast({ title: "Production package downloaded", description: "Stage 1 (image refs) + Stage 2 (per-shot prompts) — start with Stage 1." });
+  }
+
+  // ── Character Bible handlers ──────────────────────────────
+  function blankChar(): Character {
+    return { id: Date.now().toString(), name: "", role: "protagonist", appearance: "", wardrobe: "", voiceTone: "", voiceAccent: "", voicePace: "", voiceTimbre: "", speechPatterns: "", notes: "" };
+  }
+
+  function saveCharacters(updated: Character[]) {
+    setCharacters(updated);
+    localStorage.setItem(characterBibleKey, JSON.stringify(updated));
+  }
+
+  function handleSaveChar(char: Character) {
+    if (!char.name.trim()) { toast({ title: "Name required", variant: "destructive" }); return; }
+    const updated = characters.find((c) => c.id === char.id)
+      ? characters.map((c) => (c.id === char.id ? char : c))
+      : [...characters, char];
+    saveCharacters(updated);
+    setShowCharForm(false);
+    setEditingChar(null);
+    toast({ title: `"${char.name}" saved to Character Bible` });
+  }
+
+  function handleDeleteChar(id: string) {
+    saveCharacters(characters.filter((c) => c.id !== id));
+    if (activeCharId === id) setActiveCharId(null);
+  }
+
+  function handleUseChar(char: Character) {
+    const combined = [char.appearance, char.wardrobe].filter(Boolean).join(", ");
+    setIdentity(combined);
+    setActiveCharId(char.id);
+    toast({ title: `${char.name} loaded`, description: "Identity field updated — prompts will lock to this character." });
   }
 
   const currentPrompt = prompts[activeTab] || "";
@@ -2780,6 +2964,101 @@ export function CinematographerStudio() {
             </p>
           </div>
 
+          {/* Character Bible */}
+          <div className="border border-white/8 bg-white/[0.02] p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <UserCircle className="w-3 h-3 text-red-500" />
+                <span className="text-[10px] tracking-[0.25em] text-white/50">CHARACTER BIBLE</span>
+                {characters.length > 0 && (
+                  <span className="text-[8px] bg-red-500/10 border border-red-500/20 text-red-400/70 px-1.5 py-0.5">{characters.length} CAST</span>
+                )}
+              </div>
+              <button onClick={() => setShowCharBible(!showCharBible)} className="text-[9px] text-white/25 hover:text-white/60 transition-all">
+                {showCharBible ? "CLOSE" : "OPEN"}
+              </button>
+            </div>
+
+            {!showCharBible && characters.length === 0 && (
+              <p className="text-[9px] text-white/20">Build your cast here. Each character stores appearance + voice profile for prompt consistency across all shots.</p>
+            )}
+
+            {!showCharBible && characters.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {characters.map((c) => (
+                  <button key={c.id} onClick={() => { setShowCharBible(true); setActiveCharId(c.id); }}
+                    className={cn("px-2 py-0.5 border text-[9px] transition-all", activeCharId === c.id ? "border-red-500/50 bg-red-500/10 text-red-400" : "border-white/10 text-white/35 hover:border-white/25")}>
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {showCharBible && (
+              <div className="space-y-3">
+                {/* Character list */}
+                {characters.length > 0 && (
+                  <div className="space-y-2">
+                    {characters.map((c) => (
+                      <div key={c.id} className={cn("border p-3 transition-all", activeCharId === c.id ? "border-red-500/30 bg-red-500/[0.04]" : "border-white/8 bg-black/20")}>
+                        <div className="flex items-start justify-between gap-2 mb-1">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <UserCircle className="w-3 h-3 text-white/30 shrink-0" />
+                            <span className="text-[10px] text-white font-bold truncate">{c.name}</span>
+                            <span className={cn("text-[7px] px-1.5 py-0.5 border shrink-0",
+                              c.role === "protagonist" ? "border-red-500/30 text-red-400/70 bg-red-500/5"
+                              : c.role === "antagonist" ? "border-orange-500/30 text-orange-400/70 bg-orange-500/5"
+                              : c.role === "narrator" ? "border-blue-500/30 text-blue-400/70 bg-blue-500/5"
+                              : "border-white/15 text-white/35")}>
+                              {c.role.toUpperCase()}
+                            </span>
+                          </div>
+                          <div className="flex gap-1 shrink-0">
+                            <button onClick={() => handleUseChar(c)}
+                              className="px-2 py-0.5 border border-red-500/30 bg-red-500/8 hover:bg-red-500/15 text-red-400 text-[8px] font-bold transition-all">
+                              USE
+                            </button>
+                            <button onClick={() => { setEditingChar({ ...c }); setShowCharForm(true); }}
+                              className="px-2 py-0.5 border border-white/10 hover:border-white/20 text-white/40 hover:text-white/60 text-[8px] transition-all">
+                              EDIT
+                            </button>
+                            <button onClick={() => handleDeleteChar(c.id)}
+                              className="px-1.5 py-0.5 border border-white/8 hover:border-red-500/30 text-white/20 hover:text-red-400 text-[8px] transition-all">
+                              <Trash2 className="w-2.5 h-2.5" />
+                            </button>
+                          </div>
+                        </div>
+                        {c.appearance && <p className="text-[8px] text-white/35 leading-relaxed truncate pl-5">{c.appearance}{c.wardrobe ? ` · ${c.wardrobe}` : ""}</p>}
+
+                        {/* Voice Profile summary */}
+                        {(c.voiceTone || c.voiceTimbre || c.voiceAccent) && (
+                          <div className="mt-2 pl-5 flex items-center gap-1.5">
+                            <Mic className="w-2.5 h-2.5 text-white/20 shrink-0" />
+                            <p className="text-[8px] text-white/25 leading-relaxed truncate">
+                              {[c.voiceTone, c.voiceTimbre, c.voiceAccent].filter(Boolean).join(" · ")}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Add / Edit form */}
+                {!showCharForm && (
+                  <button onClick={() => { setEditingChar(blankChar()); setShowCharForm(true); }}
+                    className="flex items-center gap-1 text-[9px] text-white/35 hover:text-white/60 border border-white/8 hover:border-white/20 px-3 py-2 w-full transition-all">
+                    <Plus className="w-3 h-3" /> ADD CHARACTER
+                  </button>
+                )}
+
+                {showCharForm && editingChar && (
+                  <CharacterForm char={editingChar} onChange={setEditingChar} onSave={handleSaveChar} onCancel={() => { setShowCharForm(false); setEditingChar(null); }} />
+                )}
+              </div>
+            )}
+          </div>
+
           {/* Subject Identity */}
           <div className="border border-white/8 bg-white/[0.02] p-4">
             <div className="flex items-center gap-2 mb-2">
@@ -2789,9 +3068,14 @@ export function CinematographerStudio() {
             <input
               value={identity}
               onChange={(e) => setIdentity(e.target.value)}
-              placeholder="Describe subject — e.g. 'tall man in black coat, 50s, weathered face, silver hair'"
+              placeholder="Describe subject — auto-filled by Character Bible USE button"
               className="w-full bg-black/40 border border-white/8 text-white/60 text-xs px-3 py-2 outline-none focus:border-white/25 placeholder:text-white/15"
             />
+            {activeCharId && characters.find((c) => c.id === activeCharId) && (
+              <p className="text-[8px] text-red-400/60 mt-1.5">
+                Locked to: <span className="font-bold">{characters.find((c) => c.id === activeCharId)!.name}</span> — from Character Bible
+              </p>
+            )}
           </div>
 
           <div className="border border-white/8 bg-white/[0.02] p-4">
