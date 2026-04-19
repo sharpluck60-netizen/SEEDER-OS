@@ -331,24 +331,79 @@ const SCENE_TYPES = [
   { id: "death", label: "DEATH / TRAGEDY", desc: "Loss and grief" },
   { id: "triumph", label: "TRIUMPH", desc: "Victory moment" },
   { id: "dream", label: "DREAM / MEMORY", desc: "Interior world" },
+  { id: "transition", label: "SCENE TRANSITION", desc: "Time or location shift" },
+  { id: "surveillance", label: "SURVEILLANCE / OBSERVE", desc: "Hidden watching" },
 ];
 
 const GENRES = [
   "Crime / Noir", "Drama", "Western", "Thriller", "Sci-Fi",
   "Romance", "Horror", "War", "Fantasy", "Biography",
+  "Psychological", "Neo-Noir", "Period Piece", "Heist", "Road Movie",
 ];
 
 const TIME_OF_DAY = [
-  "Magic hour (dusk)", "Golden hour (dawn)", "Midday harsh sun",
-  "Overcast flat light", "Deep night", "Blue hour pre-dawn",
-  "Interior — artificial", "Storm light",
+  "Magic hour (dusk) — 20 min window, golden-orange rim light",
+  "Golden hour (dawn) — cool-to-warm transition, long shadows",
+  "Midday harsh sun — top-light, hard shadows, bleached sky",
+  "Overcast flat light — diffused, no shadows, desaturated",
+  "Deep night — practical-only sources, high contrast, silhouette",
+  "Blue hour pre-dawn — cold steel-blue ambient, no sun yet",
+  "Interior — tungsten practical, warm 3200K sources",
+  "Interior — fluorescent / office, cold 4000K flat light",
+  "Storm light — heavy cloud, green-grey cast, dramatic contrast",
+  "Neon night — multiple coloured practical sources, wet surfaces",
+  "Candlelight / firelight — warm flickering, 1800–2200K, deep shadow",
+  "Noon interior — harsh window shafts cutting dark interior",
+  "Underwater / submerged — caustic light patterns, diffused blue-green",
+  "Snow / winter exterior — white key from ground bounce, cold fill",
+  "Fog / mist — diffused all-directional soft light, low contrast",
 ];
 
 const LOCATIONS = [
-  "Urban cityscape", "Rural / countryside", "Interior room",
-  "Wilderness / nature", "Industrial space", "Historic architecture",
-  "Desert / barren", "Coastal / ocean", "Snow / winter", "Underground",
+  "Urban cityscape — skyscrapers, traffic, pedestrians",
+  "Rain-soaked city street — wet asphalt, neon reflections",
+  "Rooftop — city skyline, wind, open sky",
+  "Dark alleyway — narrow, shadowed, brick walls",
+  "Subway / metro station — tiled walls, harsh fluorescent",
+  "High-rise apartment — floor-to-ceiling windows, city view",
+  "Parking garage — concrete columns, low fluorescent strips",
+  "Nightclub / bar interior — low light, coloured practicals",
+  "Hospital corridor — clinical white, fluorescent, tension",
+  "Interrogation room — single overhead lamp, bare walls",
+  "Rural countryside — rolling fields, open sky",
+  "Dense forest / jungle — canopy filter, green-diffused light",
+  "Desert / barren wasteland — bleached ground, hard sun, heat haze",
+  "Coastal cliff / ocean — dramatic horizon, wind, spray",
+  "Mountain peak — vast landscape, cold light, thin air",
+  "Wetland / swamp — mist, dark water, cypress trees",
+  "Prairie / wheat field — golden grain, wind, flat horizon",
+  "Frozen tundra / glacier — white expanse, cold blue ambient",
+  "Subterranean cave — torch/lantern source, absolute dark",
+  "Victorian manor — wood panelling, fireplace, dim lamp",
+  "Cathedral / church — high vaulted ceiling, stained glass shafts",
+  "Warehouse / industrial — vast, corrugated metal, hard industrial lamp",
+  "Abandoned factory — broken skylights, rust, debris",
+  "Research laboratory — clean white, specimen tanks, blue LED",
+  "War bunker / command centre — concrete, red emergency light",
+  "Prison cell block — high windows, locked steel, surveillance",
+  "Luxury hotel suite — soft warm practicals, draped curtains",
+  "Train carriage in motion — passing landscape, compartment lamp",
+  "Vehicle interior — dashboard glow, passing headlights, night driving",
+  "Underwater — caustic light, blue-green diffusion, rising bubbles",
+  "Outer space / spacecraft — void black, star-field practical",
+  "Rooftop garden — urban greenery above city, hybrid light",
 ];
+
+const AI_MODEL_LIMITS: Record<string, { clip: number; maxClips: number; audioNative: boolean; label: string; notes: string }> = {
+  veo3:    { clip: 8,  maxClips: 20, audioNative: true,  label: "Google Veo 3",        notes: "8 sec per clip. Native audio. Use CLIP CONTINUITY blocks." },
+  grok:    { clip: 10, maxClips: 15, audioNative: false, label: "Grok Aurora",          notes: "10 sec per clip. No native audio — sound direction in post." },
+  runway:  { clip: 10, maxClips: 15, audioNative: false, label: "Runway Gen-4 Turbo",   notes: "5–10 sec per clip. Motion-brush control. No native audio." },
+  kling:   { clip: 10, maxClips: 15, audioNative: false, label: "Kling 2.0",            notes: "5–10 sec per clip. Reference image support. No native audio." },
+  midjourney: { clip: 0, maxClips: 0, audioNative: false, label: "Midjourney",          notes: "Still image only. Use as reference frame for video continuity." },
+  dalle:   { clip: 0,  maxClips: 0,  audioNative: false, label: "DALL-E 3",             notes: "Still image only. Use as keyframe reference." },
+  sdxl:    { clip: 0,  maxClips: 0,  audioNative: false, label: "SDXL",                 notes: "Still image only. Use as keyframe or style reference." },
+  nano:    { clip: 0,  maxClips: 0,  audioNative: false, label: "Nano Banana",          notes: "Still image only." },
+};
 
 const ASPECT_RATIOS = ["2.39:1 Scope", "1.85:1 Flat", "1.33:1 Academy", "16:9 HD", "IMAX 1.43:1", "4:3 Square"];
 
@@ -747,23 +802,82 @@ function buildVFXLayer(dp: DP, scene: string): string {
     `─────────────────────────────────────────────────────────`;
 }
 
-function buildRunwayPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+function buildRunwayPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, clipIndex?: number, totalClips?: number): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
-  const idBlock = identity.trim() ? `[SUBJECT: ${identity.trim()} — identity fixed throughout clip]\n` : "";
+  const idBlock = identity.trim() ? `[SUBJECT: ${identity.trim()} — identity, wardrobe and face FIXED throughout clip]\n` : "";
   const desc = sceneDesc.trim() ? `SCENE: ${sceneDesc.trim()}\n` : "";
   const vfxLayer = buildVFXLayer(dp, scene);
-  return `[RUNWAY GEN-3 — CINEMATOGRAPHER STUDIO]\n` +
+  const clipNote = (clipIndex !== undefined && totalClips !== undefined)
+    ? `CLIP ${clipIndex + 1} OF ${totalClips} — 10-second segment. Begins where CLIP ${clipIndex} ends. Maintain exact camera position, subject wardrobe, lighting continuity, and colour grade from previous clip.\n`
+    : `CLIP DURATION: 10 seconds max (Runway Gen-4 Turbo limit). 24fps.\n`;
+  const motionNote = `MOTION DIRECTION: ${dp.movementStyle.split(".")[0]}. Camera moves must start and end in a stable hold — do not begin or end mid-motion (disrupts clip stitching).\n`;
+  return `[RUNWAY GEN-4 TURBO — CINEMATOGRAPHER STUDIO]\n` +
+    `${clipNote}${motionNote}` +
     `${idBlock}${desc}` +
     `SCENE TYPE: ${sceneLabel} — ${genre} film\n` +
-    `LOCATION: ${location}\nTIME: ${timeOfDay}\n` +
+    `LOCATION: ${location}\nLIGHT CONDITION: ${timeOfDay}\n` +
     `CAMERA: ${dp.movementStyle.split(".")[0]}\n` +
     `LENS: ${dp.lensSignature.split(",")[0]}\n` +
-    `LIGHTING: ${dp.lightingPhilosophy.split(".")[0]}\n` +
-    `COLOR: ${dp.colorSignature.split(".")[0]}\n` +
+    `LIGHTING: ${dp.lightingPhilosophy.split(".")[0]}. Every light source motivated by location and time of day.\n` +
+    `COLOR GRADE: ${dp.colorSignature.split(".")[0]}\n` +
     `MOOD: ${dp.moodWords.join(", ")}\n` +
-    `VISUAL REFERENCES: ${dp.iconicFilms.slice(0, 3).join(", ")}\n\n` +
+    `CINEMATIC REFERENCE (grammar only — not costume): ${dp.iconicFilms.slice(0, 3).join(", ")}\n\n` +
     `${vfxLayer}\n\n` +
-    `DURATION: 6–8 seconds. ${ar}. 24fps film look. No text overlays.`;
+    `AUDIO: No native audio in Runway. Record or add sound in post: ${dp.name} sonic world — see DOP Brief Audio Direction.\n` +
+    `OUTPUT: ${ar}, 24fps film grain, analog aesthetic. No text. No watermarks. Feature-film quality.`;
+}
+
+function buildGrokPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, clipIndex?: number, totalClips?: number): string {
+  const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
+  const idBlock = identity.trim() ? `Subject: ${identity.trim()}. Their exact appearance — face, wardrobe, silhouette — must not change between clips.\n` : "";
+  const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
+  const clipNote = (clipIndex !== undefined && totalClips !== undefined)
+    ? `CLIP ${clipIndex + 1} OF ${totalClips} (10 sec each). This clip picks up exactly from the final frame of CLIP ${clipIndex}. Preserve: camera angle, lighting direction, subject position, colour temperature.\n`
+    : `DURATION: 10 seconds (Grok Aurora limit per clip). If this is part of a sequence, each clip is generated separately and stitched in post.\n`;
+  return `[GROK AURORA — CINEMATOGRAPHER STUDIO]\n\n` +
+    `${clipNote}` +
+    `${idBlock}` +
+    `SCENE: ${desc}${sceneLabel} from a ${genre} film.\n` +
+    `LOCATION: ${location}. LIGHT: ${timeOfDay}.\n\n` +
+    `VISUAL STYLE — ${dp.name.toUpperCase()} GRAMMAR:\n` +
+    `Lighting philosophy: ${dp.lightingPhilosophy}\n` +
+    `Colour signature: ${dp.colorSignature}\n` +
+    `Lens package: ${dp.lensSignature}\n` +
+    `Camera movement: ${dp.movementStyle.split(".")[0]}.\n` +
+    `Composition: ${dp.compositionalRules[0]}. ${dp.compositionalRules[1]}.\n` +
+    `In-camera VFX: ${buildVFXLayer(dp, scene).split("\n").filter(l => l.startsWith("LENS") || l.startsWith("DEPTH") || l.startsWith("MOTION")).join(" — ")}\n\n` +
+    `MOOD: ${dp.moodWords.join(", ")}.\n` +
+    `Reference grammar (not costume/actor): ${dp.iconicFilms.slice(0, 3).join(", ")}.\n\n` +
+    `AUDIO NOTE (Grok Aurora has no native audio — add in post):\n` +
+    `Diegetic: ${location.toLowerCase().includes("interior") ? "Room tone, controlled reverb, bounded acoustic space." : "Open environment, natural stereo spread, location-specific texture."}\n` +
+    `Score direction: see Director Lab sound design notes for this scene.\n\n` +
+    `OUTPUT: ${ar}, 24fps, film grain, cinematic grading. No text, no watermarks.`;
+}
+
+function buildKlingPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, clipIndex?: number, totalClips?: number): string {
+  const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
+  const idBlock = identity.trim() ? `REFERENCE SUBJECT: ${identity.trim()}. Face, body, wardrobe and posture must stay identical across all clips.\n` : "";
+  const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
+  const clipNote = (clipIndex !== undefined && totalClips !== undefined)
+    ? `CLIP ${clipIndex + 1}/${totalClips} — 10-second segment. Start frame must match the end frame of CLIP ${clipIndex}. Lock: subject identity, camera side-line, light direction, colour temp.\n`
+    : `DURATION: 10 seconds per clip (Kling 2.0 limit). Sequence clips in post for longer scenes.\n`;
+  return `[KLING 2.0 — CINEMATOGRAPHER STUDIO]\n\n` +
+    `${clipNote}${idBlock}` +
+    `SCENE TYPE: ${sceneLabel} | GENRE: ${genre}\n` +
+    `LOCATION: ${location}\nLIGHTING CONDITION: ${timeOfDay}\n\n` +
+    `CINEMATIC GRAMMAR — ${dp.name}:\n` +
+    `· Lens: ${dp.lensSignature.split(",")[0]}\n` +
+    `· Light: ${dp.lightingPhilosophy.split(".")[0]}\n` +
+    `· Colour: ${dp.colorSignature.split(".")[0]}\n` +
+    `· Movement: ${dp.movementStyle.split(".")[0]}\n` +
+    `· Frame rule: ${dp.compositionalRules[0]}\n` +
+    `· Key technique: ${dp.keyTechniques[0]}\n` +
+    `· Depth of field: ${(buildVFXLayer(dp, scene).match(/DEPTH OF FIELD:\n([^\n]+)/) || ["", "Controlled shallow-to-mid"])[1]}\n\n` +
+    `SCENE ACTION: ${desc}The ${sceneLabel.toLowerCase()} builds the emotional beat — movement earns the cut.\n\n` +
+    `MOOD: ${dp.moodWords.join(" · ")}\n` +
+    `VISUAL REFERENCE (grammar only): ${dp.iconicFilms[0]}, ${dp.iconicFilms[1]}\n\n` +
+    `AUDIO: Kling has no native audio. For sound: use Director Lab SFX/ambience notes and score direction in DAW after export.\n` +
+    `OUTPUT: ${ar}, 24fps, film grain, no text, no watermarks, feature-film quality.`;
 }
 
 // ── DP CAST ENGINE ───────────────────────────────────────────────────────────
@@ -1032,22 +1146,37 @@ function buildAudioDirection(dp: DP, scene: string, genre: string, location: str
     `─────────────────────────────────────────────────────────`;
 }
 
-function buildVeo3Prompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+function buildVeo3Prompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, clipIndex?: number, totalClips?: number): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
-  const idBlock = identity.trim() ? `The subject is ${identity.trim()} — their appearance must remain exactly consistent throughout the clip. ` : "";
+  const idBlock = identity.trim() ? `SUBJECT LOCK: ${identity.trim()} — face, wardrobe, and silhouette must be pixel-consistent across every clip in this sequence. ` : "";
   const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
   const audio = buildAudioDirection(dp, scene, genre, location, timeOfDay);
+
+  const clipBlock = (clipIndex !== undefined && totalClips !== undefined)
+    ? [
+        `CLIP CONTINUITY — SEQUENCE GENERATION`,
+        `This is CLIP ${clipIndex + 1} of ${totalClips} × 8-second segments (Veo 3 native limit: 8 sec per clip).`,
+        `Total scene duration target: ~${totalClips * 8} seconds.`,
+        clipIndex > 0
+          ? `CONTINUITY FROM CLIP ${clipIndex}: Pick up exactly from the final frame. Match: camera angle, lens height, lighting direction, colour temperature, subject position and wardrobe. Do NOT reset the environment.`
+          : `CLIP 1 of ${totalClips}: Establish the visual world clearly — DP, lighting, colour grade, and subject identity set here carry through all subsequent clips.`,
+        `END FRAME NOTE: The final frame of this clip must flow directly into CLIP ${clipIndex + 2 <= totalClips ? clipIndex + 2 : "FINAL"}. Hold the camera movement — do not cut or snap at the end.`,
+      ].join("\n")
+    : `CLIP DURATION: 8 seconds (Veo 3 hard limit). For scenes longer than 8 seconds, use the Clip Sequence Planner below to generate each 8-second clip with continuity bridging instructions.`;
+
   return `[GOOGLE VEO 3 — CINEMATOGRAPHER STUDIO]\n\n` +
-    `Generate an 8-second cinematic film clip — a ${sceneLabel.toLowerCase()} from a ${genre.toLowerCase()} film.\n\n` +
-    `${idBlock}${desc}` +
-    `VISUAL DIRECTION:\n` +
-    `Shot in the visual style of ${dp.name} (${dp.nationality}, known for ${dp.iconicFilms.slice(0, 2).join(", ")}). ` +
-    `${dp.lightingPhilosophy} ${dp.colorSignature} ` +
-    `${dp.movementStyle}\n\n` +
-    `TECHNICAL SPECS:\nLens: ${dp.lensSignature.split(",")[0]}. Location: ${location}. Time of day: ${timeOfDay}. ` +
-    `Compositional approach: ${dp.compositionalRules[0]}. ${dp.compositionalRules[1]}.\n\n` +
+    `${clipBlock}\n\n` +
+    `SCENE: ${sceneLabel} from a ${genre.toLowerCase()} film.\n` +
+    `${idBlock}${desc}\n` +
+    `VISUAL DIRECTION — ${dp.name.toUpperCase()}:\n` +
+    `Lighting philosophy: ${dp.lightingPhilosophy}\n` +
+    `Colour signature: ${dp.colorSignature}\n` +
+    `Movement rule: ${dp.movementStyle}\n` +
+    `Lens package: ${dp.lensSignature.split(",")[0]}. Location: ${location}. Light condition: ${timeOfDay}.\n` +
+    `Compositional rules: ${dp.compositionalRules[0]}. ${dp.compositionalRules[1]}.\n` +
+    `Key technique: ${dp.keyTechniques[0]}.\n\n` +
     `${audio}\n\n` +
-    `OUTPUT: ${ar}, 24fps, film grain, analog aesthetic. No text. No watermarks. Feature-film quality.`;
+    `OUTPUT: ${ar}, 24fps, film grain, analog texture. No text overlays. No watermarks. Feature-film quality. Native audio ON.`;
 }
 
 export function CinematographerStudio() {
@@ -1089,8 +1218,16 @@ export function CinematographerStudio() {
   const [sequenceScenes, setSequenceScenes] = useState<SequenceScene[]>([]);
   const [seqSceneType, setSeqSceneType] = useState("opening");
   const [seqDesc, setSeqDesc] = useState("");
-  const [seqModel, setSeqModel] = useState("midjourney");
+  const [seqModel, setSeqModel] = useState("veo3");
   const [expandedSeqScene, setExpandedSeqScene] = useState<string | null>(null);
+
+  // Clip Sequence Planner
+  const [clipPlannerOpen, setClipPlannerOpen] = useState(false);
+  const [clipPlanModel, setClipPlanModel] = useState("veo3");
+  const [clipPlanDuration, setClipPlanDuration] = useState(30);
+  const [clipPlanDesc, setClipPlanDesc] = useState("");
+  const [clipPlanResult, setClipPlanResult] = useState<{ clips: Array<{ clipNum: number; duration: number; description: string; prompt: string }> } | null>(null);
+  const [expandedClip, setExpandedClip] = useState<number | null>(null);
 
   useEffect(() => {
     try {
@@ -1131,14 +1268,16 @@ export function CinematographerStudio() {
     if (!selectedDP) return {} as Record<string, string>;
     const shotList = buildDOPShotList(selectedDP, sceneType, genre, location, timeOfDay, sceneDesc, identity, directorHandoff, shotCount);
     return {
-      dopBrief: buildDOPBrief(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff),
-      shotList: buildDOPShotListExport(selectedDP, shotList),
+      dopBrief:   buildDOPBrief(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff),
+      shotList:   buildDOPShotListExport(selectedDP, shotList),
       midjourney: buildMidjourneyPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      nano: buildNanoBananaPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      dalle: buildDALLEPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      sdxl: buildSDXLPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      runway: buildRunwayPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      veo3: buildVeo3Prompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      nano:       buildNanoBananaPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      dalle:      buildDALLEPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      sdxl:       buildSDXLPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      runway:     buildRunwayPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      grok:       buildGrokPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      kling:      buildKlingPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
+      veo3:       buildVeo3Prompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
       audioDirection: buildAudioDirection(selectedDP, sceneType, genre, location, timeOfDay),
     };
   }, [selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff, shotCount]);
@@ -1149,14 +1288,16 @@ export function CinematographerStudio() {
   );
 
   const TABS = [
-    { key: "dopBrief", label: "DOP BRIEF" },
-    { key: "shotList", label: "SHOT LIST" },
-    { key: "midjourney", label: "MIDJOURNEY" },
-    { key: "nano", label: "NANO BANANA" },
-    { key: "dalle", label: "DALL-E 3" },
-    { key: "sdxl", label: "SDXL" },
-    { key: "veo3", label: "VEO 3" },
-    { key: "runway", label: "RUNWAY" },
+    { key: "dopBrief",  label: "DOP BRIEF",    group: "plan" },
+    { key: "shotList",  label: "SHOT LIST",    group: "plan" },
+    { key: "veo3",      label: "VEO 3 ▸ 8s",  group: "video" },
+    { key: "grok",      label: "GROK ▸ 10s",  group: "video" },
+    { key: "runway",    label: "RUNWAY ▸ 10s", group: "video" },
+    { key: "kling",     label: "KLING ▸ 10s",  group: "video" },
+    { key: "midjourney",label: "MIDJOURNEY",   group: "image" },
+    { key: "dalle",     label: "DALL-E 3",     group: "image" },
+    { key: "sdxl",      label: "SDXL",         group: "image" },
+    { key: "nano",      label: "NANO BANANA",  group: "image" },
   ];
 
   function handleCopy(key: string, text: string) {
@@ -1241,26 +1382,55 @@ export function CinematographerStudio() {
     });
   }
 
-  function buildSeqPrompt(world: LockedWorld, scene: SequenceScene, model: string, index: number): string {
-    const sceneLabel = SCENE_TYPES.find((s) => s.id === scene.sceneType)?.label || scene.sceneType;
-    const continuityNote = `[SCENE ${String(index + 1).padStart(2, "0")} — VISUAL WORLD LOCKED: ${world.dp.name} / ${world.genre} / ${world.location} / ${world.timeOfDay}]`;
+  function buildSeqPrompt(world: LockedWorld, scene: SequenceScene, model: string, index: number, total: number): string {
     switch (model) {
-      case "midjourney": return continuityNote + "\n" + buildMidjourneyPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
-      case "nano": return buildNanoBananaPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity).replace("[CINEMATOGRAPHER STUDIO", continuityNote + "\n[CINEMATOGRAPHER STUDIO");
-      case "dalle": return continuityNote + "\n" + buildDALLEPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
-      case "sdxl": return continuityNote + "\n" + buildSDXLPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
-      case "runway": return buildRunwayPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity).replace("[RUNWAY", continuityNote + "\n[RUNWAY");
-      case "veo3": return buildVeo3Prompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity).replace("[GOOGLE", continuityNote + "\n[GOOGLE");
+      case "midjourney": return buildMidjourneyPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
+      case "nano":       return buildNanoBananaPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
+      case "dalle":      return buildDALLEPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
+      case "sdxl":       return buildSDXLPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
+      case "runway":     return buildRunwayPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity, index, total);
+      case "grok":       return buildGrokPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity, index, total);
+      case "kling":      return buildKlingPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity, index, total);
+      case "veo3":       return buildVeo3Prompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity, index, total);
       default: return "";
     }
   }
 
+  function buildClipPlan(world: LockedWorld, sceneDesc: string, model: string, targetDuration: number): { clips: Array<{ clipNum: number; duration: number; description: string; prompt: string }> } {
+    const modelInfo = AI_MODEL_LIMITS[model] || AI_MODEL_LIMITS.veo3;
+    const clipDuration = modelInfo.clip || 8;
+    const clipCount = Math.max(1, Math.ceil(targetDuration / clipDuration));
+    const sceneParts = clipCount === 1
+      ? [sceneDesc || "Establish the scene fully."]
+      : [
+          `${sceneDesc ? sceneDesc + " — " : ""}Establish environment, DP, and subject. Set colour grade and lens language.`,
+          ...Array.from({ length: clipCount - 2 }, (_, i) =>
+            `Continuation clip ${i + 2}: Develop action. Match exact camera height, light direction, and wardrobe from clip ${i + 1}.`
+          ),
+          `Final clip ${clipCount}: Resolve the dramatic beat or land the transition. Match all continuity from clip ${clipCount - 1}.`,
+        ];
+
+    const clips = sceneParts.map((desc, i) => {
+      const fakeScene: SequenceScene = { id: String(i), sceneType: "establishing", description: desc };
+      return {
+        clipNum: i + 1,
+        duration: clipDuration,
+        description: desc,
+        prompt: buildSeqPrompt(world, fakeScene, model, i, clipCount),
+      };
+    });
+    return { clips };
+  }
+
   function handleExportSequence() {
     if (!lockedWorld || sequenceScenes.length === 0) return;
-    const header = `═══════════════════════════════════════\nSCENE SEQUENCE — ${lockedWorld.dp.name.toUpperCase()}\nModel: ${seqModel.toUpperCase()} | Genre: ${lockedWorld.genre} | Location: ${lockedWorld.location}\n${lockedWorld.identity ? "Subject: " + lockedWorld.identity + "\n" : ""}═══════════════════════════════════════\n\n`;
+    const modelInfo = AI_MODEL_LIMITS[seqModel];
+    const modelLine = modelInfo ? `Model: ${modelInfo.label} (${modelInfo.clip > 0 ? modelInfo.clip + "s per clip" : "still image"}) | ` : `Model: ${seqModel.toUpperCase()} | `;
+    const header = `═══════════════════════════════════════\nSCENE SEQUENCE — ${lockedWorld.dp.name.toUpperCase()}\n${modelLine}Genre: ${lockedWorld.genre} | Location: ${lockedWorld.location}\n${lockedWorld.identity ? "Subject: " + lockedWorld.identity + "\n" : ""}═══════════════════════════════════════\n\n`;
+    const total = sequenceScenes.length;
     const body = sequenceScenes.map((scene, i) => {
       const sceneLabel = SCENE_TYPES.find((s) => s.id === scene.sceneType)?.label || scene.sceneType;
-      return `── SCENE ${String(i + 1).padStart(2, "0")}: ${sceneLabel} ──\n${buildSeqPrompt(lockedWorld, scene, seqModel, i)}`;
+      return `── SCENE ${String(i + 1).padStart(2, "0")} / ${total}: ${sceneLabel} ──\n${buildSeqPrompt(lockedWorld, scene, seqModel, i, total)}`;
     }).join("\n\n");
     const full = header + body;
     navigator.clipboard.writeText(full).then(() => {
@@ -1405,6 +1575,65 @@ export function CinematographerStudio() {
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* Sound / Dialogue Ownership Panel */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Film className="w-3 h-3 text-[#ff00ff]" />
+              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">SOUND · DIALOGUE · VFX — WHO HANDLES WHAT</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="border border-red-500/30 bg-red-500/5 p-3">
+                <p className="text-[9px] text-red-400 font-bold tracking-widest mb-2">DIRECTOR LAB OWNS</p>
+                <div className="space-y-1.5 text-[9px] text-white/55 leading-relaxed">
+                  <p>· <span className="text-white/80">Dialogue</span> — what characters say, when it lands, what shot it belongs to</p>
+                  <p>· <span className="text-white/80">SFX intent</span> — what sounds the story moment needs (gunshot, door, rain)</p>
+                  <p>· <span className="text-white/80">VFX intent</span> — story-driven effects (explosion, apparition, weather)</p>
+                  <p>· <span className="text-white/80">Music/score direction</span> — emotional target, genre, tempo, instrumentation brief</p>
+                  <p>· <span className="text-white/80">Ambience reading</span> — environment, time of day, acoustic context</p>
+                  <p>· <span className="text-white/80">Continuity narrative</span> — what must remain consistent across scenes</p>
+                </div>
+              </div>
+              <div className="border border-[#00ffcc]/30 bg-[#00ffcc]/5 p-3">
+                <p className="text-[9px] text-[#00ffcc] font-bold tracking-widest mb-2">DOP STUDIO OWNS</p>
+                <div className="space-y-1.5 text-[9px] text-white/55 leading-relaxed">
+                  <p>· <span className="text-white/80">Lens &amp; focal length</span> — how it is photographed, not what happens</p>
+                  <p>· <span className="text-white/80">Light motivation</span> — translates Director Lab's ambience into actual light sources</p>
+                  <p>· <span className="text-white/80">Camera movement</span> — earns every inch of motion from story intent</p>
+                  <p>· <span className="text-white/80">Colour grade direction</span> — palette, contrast, saturation, film texture</p>
+                  <p>· <span className="text-white/80">In-camera VFX</span> — grain, depth of field, rack focus, motion blur</p>
+                  <p>· <span className="text-white/80">Model-ready prompts</span> — translates all of the above into generation-ready text</p>
+                  <p>· <span className="text-white/80">Veo 3 audio direction</span> — converts sound intent into native Veo 3 audio blocks</p>
+                </div>
+              </div>
+            </div>
+            <div className="mt-3 border border-[#ff00ff]/20 bg-black/30 p-2.5">
+              <p className="text-[8px] text-[#ff00ff]/60 leading-relaxed">
+                <span className="text-[#ff00ff]/80 font-bold">RULE:</span> Director Lab gives the emotional and narrative reason for every sound and visual. DOP Studio decides HOW to photograph and output it. For models with native audio (Veo 3), DOP Studio's Audio Direction block handles the full translation. For all other video models (Grok, Runway, Kling), sound is added in your DAW/edit suite after export.
+              </p>
+            </div>
+          </div>
+
+          {/* AI Model Duration Guide */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Clock className="w-3 h-3 text-[#ff00ff]" />
+              <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">AI MODEL CLIP LIMITS — KNOW BEFORE YOU GENERATE</span>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              {Object.entries(AI_MODEL_LIMITS).filter(([, m]) => m.clip > 0).map(([key, m]) => (
+                <div key={key} className={cn("border p-2.5", m.audioNative ? "border-[#ff00ff]/40 bg-[#ff00ff]/5" : "border-[#00ffcc]/20 bg-black/30")}>
+                  <p className="text-[8px] text-[#ff00ff]/70 font-bold tracking-widest mb-1">{m.label}</p>
+                  <p className="text-xl font-black text-white leading-none">{m.clip}s</p>
+                  <p className="text-[8px] text-[#00ffcc]/40 mt-1 leading-relaxed">{m.notes}</p>
+                  {m.audioNative && <p className="text-[7px] text-[#ff00ff]/60 mt-1 font-bold">✦ NATIVE AUDIO</p>}
+                </div>
+              ))}
+            </div>
+            <p className="text-[8px] text-white/25 mt-2 leading-relaxed">
+              For scenes longer than one clip: use the Clip Sequence Planner (below the generated prompt). It calculates how many clips your scene needs and generates each prompt with continuity bridging so the clips stitch cleanly.
+            </p>
           </div>
 
           <div className="theme-glow-box p-4">
@@ -1812,23 +2041,51 @@ export function CinematographerStudio() {
               </div>
             </div>
 
-            <div className="flex gap-1 mb-3 flex-wrap">
-              {TABS.map((tab) => (
-                <button
-                  key={tab.key}
-                  onClick={() => setActiveTab(tab.key)}
-                  className={cn(
-                    "px-2 py-1 text-[9px] tracking-wider border transition-all",
-                    activeTab === tab.key ? "bg-[#ff00ff] border-[#ff00ff] text-black font-bold" : "border-[#00ffcc]/25 text-[#00ffcc]/50 hover:border-[#00ffcc]/60",
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            <div className="mb-3">
+              {(["plan", "video", "image"] as const).map(group => {
+                const groupTabs = TABS.filter(t => t.group === group);
+                const groupLabel = group === "plan" ? "PLAN" : group === "video" ? "VIDEO MODELS" : "IMAGE MODELS";
+                return (
+                  <div key={group} className="mb-2">
+                    <p className="text-[7px] text-[#00ffcc]/25 tracking-[0.2em] mb-1">{groupLabel}</p>
+                    <div className="flex gap-1 flex-wrap">
+                      {groupTabs.map((tab) => (
+                        <button
+                          key={tab.key}
+                          onClick={() => setActiveTab(tab.key)}
+                          className={cn(
+                            "px-2 py-1 text-[9px] tracking-wider border transition-all",
+                            activeTab === tab.key
+                              ? group === "video" ? "bg-[#ff00ff] border-[#ff00ff] text-black font-bold" : "bg-[#00ffcc] border-[#00ffcc] text-black font-bold"
+                              : group === "video" ? "border-[#ff00ff]/25 text-[#ff00ff]/50 hover:border-[#ff00ff]/60" : "border-[#00ffcc]/25 text-[#00ffcc]/50 hover:border-[#00ffcc]/60",
+                          )}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             {selectedDP ? (
               <div className="space-y-3">
+                {/* Model info bar */}
+                {AI_MODEL_LIMITS[activeTab] && (
+                  <div className={cn(
+                    "flex items-center gap-2 px-2 py-1.5 border text-[8px]",
+                    AI_MODEL_LIMITS[activeTab].clip > 0 ? "border-[#ff00ff]/20 bg-[#ff00ff]/5 text-[#ff00ff]/60" : "border-[#00ffcc]/15 bg-black/30 text-[#00ffcc]/40"
+                  )}>
+                    <Clock className="w-2.5 h-2.5 shrink-0" />
+                    <span className="font-bold">{AI_MODEL_LIMITS[activeTab].label}:</span>
+                    <span>{AI_MODEL_LIMITS[activeTab].notes}</span>
+                    {AI_MODEL_LIMITS[activeTab].audioNative && (
+                      <span className="ml-auto border border-[#ff00ff]/40 text-[#ff00ff]/70 px-1.5 py-0.5 text-[7px] font-bold">✦ NATIVE AUDIO</span>
+                    )}
+                  </div>
+                )}
+
                 <div className="relative">
                   <pre className="bg-black/60 border border-[#00ffcc]/15 p-3 text-[9px] text-[#00ffcc]/70 whitespace-pre-wrap break-words leading-relaxed max-h-64 overflow-y-auto">
                     {currentPrompt}
@@ -1847,7 +2104,7 @@ export function CinematographerStudio() {
                       <div className="flex items-center gap-2">
                         <div className="w-1.5 h-1.5 rounded-full bg-[#ff00ff] animate-pulse" />
                         <span className="text-[9px] tracking-[0.25em] text-[#ff00ff]/80 font-bold">AUDIO DIRECTION BLOCK</span>
-                        <span className="text-[8px] text-[#ff00ff]/35 border border-[#ff00ff]/20 px-1.5 py-0.5">VEO 3 NATIVE AUDIO</span>
+                        <span className="text-[8px] text-[#ff00ff]/35 border border-[#ff00ff]/20 px-1.5 py-0.5">VEO 3 NATIVE AUDIO — INCLUDE IN PROMPT</span>
                       </div>
                       <button
                         onClick={() => handleCopy("audio-direction", prompts["audioDirection"] || "")}
@@ -1862,11 +2119,173 @@ export function CinematographerStudio() {
                     </pre>
                   </div>
                 )}
+
+                {(activeTab === "grok" || activeTab === "runway" || activeTab === "kling") && (
+                  <div className="border border-[#00ffcc]/15 bg-black/30">
+                    <div className="flex items-center justify-between px-3 py-2 border-b border-[#00ffcc]/10">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[9px] tracking-[0.25em] text-[#00ffcc]/60 font-bold">POST-PRODUCTION SOUND DIRECTION</span>
+                        <span className="text-[7px] text-[#00ffcc]/25 border border-[#00ffcc]/15 px-1.5 py-0.5">ADD IN DAW AFTER EXPORT</span>
+                      </div>
+                      <button
+                        onClick={() => handleCopy("audio-post", prompts["audioDirection"] || "")}
+                        className="flex items-center gap-1 px-2 py-1 border border-[#00ffcc]/30 text-[8px] text-[#00ffcc]/40 hover:text-[#00ffcc] transition-all"
+                      >
+                        {copiedKey === "audio-post" ? <Check className="w-2.5 h-2.5 text-[#ff00ff]" /> : <Copy className="w-2.5 h-2.5" />}
+                        COPY SOUND BRIEF
+                      </button>
+                    </div>
+                    <pre className="px-3 py-3 text-[9px] text-[#00ffcc]/45 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto">
+                      {prompts["audioDirection"] || ""}
+                    </pre>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="bg-black/30 border border-[#00ffcc]/10 p-6 text-center">
                 <Eye className="w-6 h-6 text-[#00ffcc]/20 mx-auto mb-2" />
                 <p className="text-[#00ffcc]/30 text-xs">Select a cinematographer to generate your scene prompt.</p>
+              </div>
+            )}
+          </div>
+
+          {/* Clip Sequence Planner */}
+          <div className="theme-glow-box p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Clock className="w-3 h-3 text-[#ff00ff]" />
+                <span className="text-[10px] tracking-[0.25em] text-[#00ffcc]/70">CLIP SEQUENCE PLANNER</span>
+                <span className="text-[8px] bg-[#ff00ff]/15 border border-[#ff00ff]/30 text-[#ff00ff]/70 px-1.5 py-0.5">CONTINUITY</span>
+              </div>
+              <button
+                onClick={() => { setClipPlannerOpen(!clipPlannerOpen); setClipPlanResult(null); setExpandedClip(null); }}
+                className="text-[9px] text-[#00ffcc]/40 hover:text-[#00ffcc] transition-all"
+              >
+                {clipPlannerOpen ? "CLOSE" : "OPEN"}
+              </button>
+            </div>
+
+            {!clipPlannerOpen && (
+              <p className="text-[9px] text-[#00ffcc]/30 leading-relaxed">
+                Target a scene duration (e.g. 30s, 60s) — the planner calculates how many clips your model needs and generates each prompt with clip-to-clip continuity bridging. Veo 3 = 8s clips. Grok / Runway / Kling = 10s clips.
+              </p>
+            )}
+
+            {clipPlannerOpen && (
+              <div className="space-y-3">
+                {!selectedDP && (
+                  <div className="border border-yellow-500/30 bg-yellow-500/5 p-2 text-[9px] text-yellow-400">
+                    Select a cinematographer first — the clip planner uses their visual DNA for every clip in the sequence.
+                  </div>
+                )}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div>
+                    <p className="text-[8px] text-[#00ffcc]/40 mb-1 tracking-wider">AI MODEL</p>
+                    <select
+                      value={clipPlanModel}
+                      onChange={e => setClipPlanModel(e.target.value)}
+                      className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-[9px] px-2 py-1.5 outline-none"
+                    >
+                      {Object.entries(AI_MODEL_LIMITS).filter(([, m]) => m.clip > 0).map(([key, m]) => (
+                        <option key={key} value={key}>{m.label} ({m.clip}s)</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <p className="text-[8px] text-[#00ffcc]/40 mb-1 tracking-wider">TARGET DURATION (SEC)</p>
+                    <input
+                      type="number"
+                      min={1}
+                      max={300}
+                      value={clipPlanDuration}
+                      onChange={e => setClipPlanDuration(Math.max(1, parseInt(e.target.value) || 1))}
+                      className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-[9px] px-2 py-1.5 outline-none"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <p className="text-[8px] text-[#00ffcc]/40 mb-1 tracking-wider">SCENE DESCRIPTION (OPTIONAL)</p>
+                    <input
+                      value={clipPlanDesc}
+                      onChange={e => setClipPlanDesc(e.target.value)}
+                      placeholder="What is happening in this scene?"
+                      className="w-full bg-black/60 border border-[#00ffcc]/20 text-[#00ffcc] text-[9px] px-2 py-1.5 outline-none placeholder:text-[#00ffcc]/20"
+                    />
+                  </div>
+                </div>
+
+                {selectedDP && lockedWorld && (
+                  <div className="text-[9px] text-[#00ffcc]/50">
+                    Using locked world: <span className="text-[#ff00ff]/70">{lockedWorld.dp.name}</span> · {lockedWorld.genre} · {lockedWorld.location}
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2">
+                  <div className="text-[9px] text-[#00ffcc]/40">
+                    {(() => {
+                      const m = AI_MODEL_LIMITS[clipPlanModel];
+                      const clips = m ? Math.max(1, Math.ceil(clipPlanDuration / m.clip)) : 0;
+                      return `${clips} clip${clips !== 1 ? "s" : ""} × ${m?.clip || 0}s = ${clips * (m?.clip || 0)}s total`;
+                    })()}
+                  </div>
+                  <button
+                    disabled={!selectedDP}
+                    onClick={() => {
+                      if (!selectedDP) return;
+                      const world: LockedWorld = lockedWorld || { dp: selectedDP, genre, location, timeOfDay, aspectRatio, identity };
+                      setClipPlanResult(buildClipPlan(world, clipPlanDesc, clipPlanModel, clipPlanDuration));
+                      setExpandedClip(0);
+                    }}
+                    className="ml-auto flex items-center gap-1.5 px-4 py-1.5 border border-[#ff00ff]/60 bg-[#ff00ff]/10 hover:bg-[#ff00ff]/20 text-[#ff00ff] text-[9px] font-bold tracking-wider transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    <Film className="w-2.5 h-2.5" />GENERATE CLIP PLAN
+                  </button>
+                </div>
+
+                {clipPlanResult && (
+                  <div className="space-y-2 pt-1">
+                    <p className="text-[9px] text-[#00ffcc]/50 tracking-wider">{clipPlanResult.clips.length} CLIPS — COPY EACH AND GENERATE SEPARATELY, THEN STITCH IN EDIT</p>
+                    {clipPlanResult.clips.map((clip, i) => (
+                      <div key={i} className="border border-[#00ffcc]/20 bg-black/40">
+                        <button
+                          onClick={() => setExpandedClip(expandedClip === i ? null : i)}
+                          className="w-full flex items-center gap-3 px-3 py-2 hover:bg-white/[0.02] transition-colors"
+                        >
+                          <span className="text-[#ff00ff] text-[10px] font-bold w-6">{String(i + 1).padStart(2, "0")}</span>
+                          <span className="text-[9px] text-[#00ffcc] font-bold">CLIP {clip.clipNum} / {clipPlanResult.clips.length}</span>
+                          <span className="text-[8px] text-[#00ffcc]/40 ml-1">· {clip.duration}s</span>
+                          <span className="text-[8px] text-[#00ffcc]/30 flex-1 text-left truncate ml-2">{clip.description.slice(0, 60)}</span>
+                          {expandedClip === i ? <ChevronUp className="w-3 h-3 text-[#00ffcc]/30 shrink-0" /> : <ChevronDown className="w-3 h-3 text-[#00ffcc]/20 shrink-0" />}
+                        </button>
+                        {expandedClip === i && (
+                          <div className="border-t border-[#00ffcc]/10 px-3 py-3">
+                            <div className="flex items-center justify-between mb-2">
+                              <p className="text-[8px] text-[#00ffcc]/40 tracking-wider">PROMPT — PASTE INTO {(AI_MODEL_LIMITS[clipPlanModel]?.label || clipPlanModel).toUpperCase()}</p>
+                              <button
+                                onClick={() => { navigator.clipboard.writeText(clip.prompt); toast({ title: `Clip ${clip.clipNum} copied`, description: "Paste directly into the AI model." }); }}
+                                className="flex items-center gap-1 px-2 py-1 border border-[#ff00ff]/40 text-[8px] text-[#ff00ff]/70 hover:text-[#ff00ff] transition-all"
+                              >
+                                <Copy className="w-2.5 h-2.5" /> COPY
+                              </button>
+                            </div>
+                            <pre className="text-[8px] text-[#00ffcc]/60 whitespace-pre-wrap break-words leading-relaxed max-h-48 overflow-y-auto">{clip.prompt}</pre>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    <button
+                      onClick={() => {
+                        const allPrompts = clipPlanResult.clips.map(c =>
+                          `══ CLIP ${c.clipNum} / ${clipPlanResult.clips.length} (${c.duration}s) ══\n${c.prompt}`
+                        ).join("\n\n");
+                        navigator.clipboard.writeText(allPrompts);
+                        toast({ title: "All clips copied", description: `${clipPlanResult.clips.length} prompts ready to paste.` });
+                      }}
+                      className="w-full flex items-center justify-center gap-2 py-2 border border-[#ff00ff]/30 bg-[#ff00ff]/5 hover:bg-[#ff00ff]/10 text-[#ff00ff] text-[9px] font-bold tracking-wider transition-all"
+                    >
+                      <Copy className="w-2.5 h-2.5" /> COPY ALL {clipPlanResult.clips.length} CLIP PROMPTS
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -1984,7 +2403,7 @@ export function CinematographerStudio() {
                     {sequenceScenes.map((scene, i) => {
                       const sceneLabel = SCENE_TYPES.find((s) => s.id === scene.sceneType)?.label || scene.sceneType;
                       const isExpanded = expandedSeqScene === scene.id;
-                      const seqPrompt = buildSeqPrompt(lockedWorld, scene, seqModel, i);
+                      const seqPrompt = buildSeqPrompt(lockedWorld, scene, seqModel, i, sequenceScenes.length);
                       return (
                         <div key={scene.id} className="border border-[#00ffcc]/15 bg-black/30">
                           <div className="flex items-center gap-2 px-3 py-2">
