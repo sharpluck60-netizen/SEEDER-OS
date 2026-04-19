@@ -54,6 +54,7 @@ import {
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { useLocation } from "wouter";
 
 export function AnalysisDetail() {
   const [, params] = useRoute("/analyses/:id");
@@ -93,6 +94,7 @@ export function AnalysisDetail() {
   const generateSeries = useGenerateSeries();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [toolCopied, setToolCopied] = useState<string | null>(null);
 
   const handleGenerateBlueprint = () => {
@@ -160,6 +162,27 @@ export function AnalysisDetail() {
         },
       }
     );
+  };
+
+  const handlePushToDirectorLab = () => {
+    if (!script) return;
+    const storyText = [
+      `LOGLINE: ${script.logline}`,
+      ``,
+      `OPENING HOOK: ${script.openingHook}`,
+      ``,
+      ...script.acts.map((act) =>
+        `ACT ${act.actNumber} — ${act.title}:\n${act.description}\nVisuals: ${act.visualNotes}\nSound: ${act.soundDesignNote}`
+      ),
+      ``,
+      `CLOSING CLIFFHANGER: ${script.closingCliffhanger}`,
+      ``,
+      `CHARACTERS: ${script.characterDescription}`,
+      `WORLD: ${script.worldBuildingNote}`,
+    ].join("\n");
+    localStorage.setItem("director-lab-prefill", storyText);
+    toast({ title: "Script sent to Director Lab", description: "Opening Director Lab with your script pre-loaded." });
+    setLocation("/director-lab");
   };
 
   const handleCopyScript = () => {
@@ -749,9 +772,14 @@ export function AnalysisDetail() {
             <p className="text-sm text-muted-foreground font-mono">Full cinematic script with acts, hooks, visuals, and sound cues</p>
             <div className="flex items-center gap-2">
               {script && (
-                <Button variant="outline" size="sm" onClick={handleCopyScript} className="uppercase tracking-wider text-xs border-border text-muted-foreground hover:text-primary">
-                  {toolCopied === "script" ? <><Check className="w-3 h-3 mr-1" /> Copied</> : <><Copy className="w-3 h-3 mr-1" /> Copy Script</>}
-                </Button>
+                <>
+                  <Button variant="outline" size="sm" onClick={handleCopyScript} className="uppercase tracking-wider text-xs border-border text-muted-foreground hover:text-primary">
+                    {toolCopied === "script" ? <><Check className="w-3 h-3 mr-1" /> Copied</> : <><Copy className="w-3 h-3 mr-1" /> Copy Script</>}
+                  </Button>
+                  <Button size="sm" onClick={handlePushToDirectorLab} className="uppercase tracking-wider text-xs bg-red-600 hover:bg-red-500 text-white border-0">
+                    <Clapperboard className="w-3 h-3 mr-1" /> Push to Director Lab
+                  </Button>
+                </>
               )}
               <Button data-testid="button-generate-script" onClick={handleGenerateScript} disabled={generateScript.isPending} size="sm" className="uppercase tracking-wider text-xs">
                 {generateScript.isPending ? <><Loader2 className="w-3 h-3 mr-1 animate-spin" /> Writing...</> : <><FileText className="w-3 h-3 mr-1" /> {script ? "Regenerate" : "Generate Script"}</>}

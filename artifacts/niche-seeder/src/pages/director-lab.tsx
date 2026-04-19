@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -289,7 +289,18 @@ export function DirectorLab() {
   const [error, setError] = useState<string | null>(null);
   const [sentToBoard, setSentToBoard] = useState(false);
   const [boardSceneCount, setBoardSceneCount] = useState(0);
+  const [prefilled, setPrefilled] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const prefill = localStorage.getItem("director-lab-prefill");
+    if (prefill) {
+      setStory(prefill);
+      localStorage.removeItem("director-lab-prefill");
+      setPrefilled(true);
+      setTimeout(() => setPrefilled(false), 4000);
+    }
+  }, []);
 
   const copy = async (text: string, label: string) => {
     await navigator.clipboard.writeText(text);
@@ -403,6 +414,14 @@ export function DirectorLab() {
         {/* ── Input Phase ────────────────────────────────────────── */}
         {!result && (
           <div className="space-y-6">
+
+            {/* Prefill notice */}
+            {prefilled && (
+              <div className="flex items-center gap-2 border border-red-500/30 bg-red-500/5 px-4 py-2.5 text-xs font-mono text-red-400/80">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                Script loaded from Inject Content — review your controls below, then click Direct This Story.
+              </div>
+            )}
 
             {/* Story textarea */}
             <div>
