@@ -32,6 +32,21 @@ function fallbackResult(story: string, controls: DirectorControls) {
   const tone = controls.tone ?? "cinematic suspense";
   const pace = controls.pace ?? "measured cinematic pacing";
   const dialogueMode = controls.dialogueMode ?? "Minimal";
+  const storySeed = story.replace(/\s+/g, " ").trim();
+  const shortStorySeed = storySeed.slice(0, 180) + (storySeed.length > 180 ? "..." : "");
+  const storyLower = storySeed.toLowerCase();
+  const settingHint = storyLower.match(/flood|tide|water|submerged|rain|ocean|river/)
+    ? "waterlogged surfaces, tide marks, wet reflections, and humid air pressure"
+    : storyLower.match(/city|street|building|tower|apartment/)
+      ? "urban geometry, distant traffic texture, practical windows, and hard architectural shadows"
+      : storyLower.match(/forest|desert|field|mountain|road/)
+        ? "natural terrain, environmental depth, wind movement, and available light"
+        : "location-specific texture, practical light sources, and grounded environmental detail";
+  const vfxHint = storyLower.match(/flood|tide|water|submerged/)
+    ? "Waterline continuity, wet-surface reflection enhancement, subtle mist, and safe rain/tide compositing only where story requires it."
+    : storyLower.match(/memory|ghost|vision|dream|project/)
+      ? "Restrained projection/memory treatment, slight optical instability, and in-camera light interaction rather than flashy effects."
+      : "In-camera only unless a grounded atmospheric enhancement supports the story.";
   const drivingRequested = [controls.actionMode, story]
     .join(" ")
     .toLowerCase()
@@ -43,18 +58,18 @@ function fallbackResult(story: string, controls: DirectorControls) {
       shotNumber,
       source: [1, 4, 7].includes(shotNumber) ? "Story beat" : "Generated connective shot",
       title: ["Establishing wide", "Atmosphere insert", "Character moment", "Prop close-up", "Reaction beat", "Escalation", "Reveal", "Cliffhanger"][index],
-      description: `A cinematic beat drawn from the story — ${tone} mood, ${pace}.`,
+      description: `A cinematic beat drawn from: ${shortStorySeed} — ${tone} mood, ${pace}.`,
       cameraAngle: shotNumber === 1 ? "Wide establishing angle" : shotNumber === 8 ? "Tight low-angle reveal" : "Controlled medium-to-close cinematic framing",
       cameraMovement: pace.includes("fast") ? "Quick motivated push with a sharp cut" : "Slow push-in with restrained drift",
-      lighting: "Motivated cinematic light shaped to the scene's emotional need.",
-      sfx: "Layered environmental textures, low impact pulses, and subtle object details.",
-      vfx: "Restrained atmospheric enhancement only where it supports the story world.",
-      ambience: "Room tone, distant movement, air pressure, and location-specific background sound.",
+      lighting: `Motivated cinematic light shaped around ${settingHint}.`,
+      sfx: "Layered environmental textures, low impact pulses, and subtle object details tied to the story action.",
+      vfx: vfxHint,
+      ambience: `${settingHint}, distant movement, air pressure, and location-specific background sound.`,
       music: tone.includes("hope") ? "Low warm motif rising under the reveal." : "Sparse bass drone with quiet harmonic tension.",
-      action: "A small visual action guides the audience into the next story beat.",
+      action: `A small visual action from the story guides the audience into the next beat: ${shortStorySeed}`,
       dialogue: dialogueMode === "None" ? "" : shotNumber === 4 ? "This was never meant to be found." : "",
       transition: shotNumber === 8 ? "Cut to black on the unresolved question." : "Motivated visual or sound bridge into the next shot.",
-      imagePrompt: `Cinematic ${tone} frame extracted from story, ${pace}, detailed camera direction, atmospheric lighting, high-end short film still`,
+      imagePrompt: `Cinematic ${tone} frame from this story: ${shortStorySeed}. ${pace}, detailed camera direction, ${settingHint}, atmospheric lighting, high-end short film still`,
     };
   });
 
@@ -248,19 +263,19 @@ Return valid JSON only. No markdown. No extra text outside the JSON object.`,
 
     res.json(extractJson(sceneResponse.choices?.[0]?.message?.content ?? "{}"));
   } catch (error) {
-    req.log.error(
-      {
-        error:
-          error instanceof Error
-            ? { name: error.name, message: error.message, stack: error.stack }
-            : error,
-      },
-      "Director Lab analysis failed",
-    );
+    const recoverable = error instanceof Error && (error.message.includes("timed out") || error.message.includes("GROQ_API_KEY"));
+    const logPayload = {
+      error:
+        error instanceof Error
+          ? { name: error.name, message: error.message, stack: error.stack }
+          : error,
+    };
 
-    if (error instanceof Error && error.message.includes("timed out")) {
+    if (recoverable) {
+      req.log.warn(logPayload, "Director Lab using fallback analysis");
       res.json(fallbackResult(cleanStory, directorControls));
     } else {
+      req.log.error(logPayload, "Director Lab analysis failed");
       res.status(500).json({
         error: "Director Lab could not analyse your story. Try shortening it or adjusting your creative controls.",
       });

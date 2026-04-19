@@ -929,6 +929,12 @@ function buildDirectorContextBlock(directorHandoff: string, maxChars = 1800): st
   return context ? `DIRECTOR LAB CONTEXT — story, continuity, VFX and sound intent:\n${context}\n\n` : "";
 }
 
+function formatPromptSentence(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return "";
+  return /[.!?]$/.test(trimmed) ? `${trimmed} ` : `${trimmed}. `;
+}
+
 function extractHandoffAction(directorHandoff: string): string {
   const lines = directorHandoff.split("\n").map((line) => line.trim()).filter(Boolean);
   const prefixes = ["LOGLINE:", "Purpose:", "Action:", "Director brief → DOP:", "Description:"];
@@ -1036,7 +1042,7 @@ function buildDOPShotListExport(dp: DP, shots: DOPShot[]): string {
 function buildMidjourneyPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = ""): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `[SUBJECT: ${identity.trim()} — preserve identity exactly] ` : "";
-  const desc = sceneDesc.trim() ? `Scene: ${sceneDesc.trim()}. ` : "";
+  const desc = sceneDesc.trim() ? `Scene: ${formatPromptSentence(sceneDesc)}` : "";
   const directorContext = directorHandoff.trim() ? `Director Lab context: ${truncateForPrompt(directorHandoff, 900)}. ` : "";
   const skinKeywords = buildSkinSSSPromptKeywords(scene, dp.id);
   return `${idBlock}${dp.moodWords.join(", ")} cinematic still, ${sceneLabel.toLowerCase()} shot, ` +
@@ -1082,7 +1088,7 @@ function buildNanoBananaPrompt(dp: DP, scene: string, genre: string, location: s
 function buildDALLEPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = ""): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `The subject is ${identity.trim()}. Preserve their appearance exactly. ` : "";
-  const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
+  const desc = formatPromptSentence(sceneDesc);
   const directorContext = directorHandoff.trim() ? `Director Lab context: ${truncateForPrompt(directorHandoff, 900)}. ` : "";
   const skinAddition = isSkinFocusedShot(scene, dp.id)
     ? `Ultra-detailed hyper-realistic skin texture with visible pores and natural imperfections. ${scene === "subsurface" ? "Subsurface scattering — warm light visibly transmitting through translucent skin. " : ""}Natural light only, no beauty retouching, no digital smoothing. `
@@ -1338,7 +1344,7 @@ function buildRunwayPrompt(dp: DP, scene: string, genre: string, location: strin
 function buildGrokPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = "", clipIndex?: number, totalClips?: number): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `Subject: ${identity.trim()}. Their exact appearance — face, wardrobe, silhouette — must not change between clips.\n` : "";
-  const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
+  const desc = formatPromptSentence(sceneDesc);
   const directorContext = buildDirectorContextBlock(directorHandoff);
   const clipNote = (clipIndex !== undefined && totalClips !== undefined)
     ? `CLIP ${clipIndex + 1} OF ${totalClips} (10 sec each). This clip picks up exactly from the final frame of CLIP ${clipIndex}. Preserve: camera angle, lighting direction, subject position, colour temperature.\n`
@@ -1367,7 +1373,7 @@ function buildGrokPrompt(dp: DP, scene: string, genre: string, location: string,
 function buildKlingPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = "", clipIndex?: number, totalClips?: number): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `REFERENCE SUBJECT: ${identity.trim()}. Face, body, wardrobe and posture must stay identical across all clips.\n` : "";
-  const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
+  const desc = formatPromptSentence(sceneDesc);
   const directorContext = buildDirectorContextBlock(directorHandoff);
   const clipNote = (clipIndex !== undefined && totalClips !== undefined)
     ? `CLIP ${clipIndex + 1}/${totalClips} — 10-second segment. Start frame must match the end frame of CLIP ${clipIndex}. Lock: subject identity, camera side-line, light direction, colour temp.\n`
@@ -1720,7 +1726,7 @@ function getDiegeticSounds(location: string, timeOfDay: string): string {
   return `${locStr} — layered with ${timeStr}`;
 }
 
-function buildAudioDirection(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, directorHandoff = ""): string {
+function buildAudioDirection(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, directorHandoff = "", includeDirectorContext = true): string {
   const sonic = DP_SONIC_DNA[dp.id] || {
     texture: "Motivated ambient — only sounds that belong to the scene. Cinematic restraint.",
     scoreTone: "Sparse underscore — score supports without leading emotion.",
@@ -1734,7 +1740,7 @@ function buildAudioDirection(dp: DP, scene: string, genre: string, location: str
     ? "Indoor acoustic treatment: controlled reverb tail, low-frequency room presence, sound bounded by walls."
     : "Outdoor acoustic field: open stereo image, natural reverb decay, spatial depth in the environment.";
 
-  const directorContext = buildDirectorContextBlock(directorHandoff, 1200);
+  const directorContext = includeDirectorContext ? buildDirectorContextBlock(directorHandoff, 1200) : "";
 
   return `── AUDIO DIRECTION (Veo 3 Native Audio) ──────────────────\n\n` +
     `${directorContext}` +
@@ -1750,8 +1756,8 @@ function buildAudioDirection(dp: DP, scene: string, genre: string, location: str
 function buildVeo3Prompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = "", clipIndex?: number, totalClips?: number): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `SUBJECT LOCK: ${identity.trim()} — face, wardrobe, and silhouette must be pixel-consistent across every clip in this sequence. ` : "";
-  const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
-  const audio = buildAudioDirection(dp, scene, genre, location, timeOfDay, directorHandoff);
+  const desc = formatPromptSentence(sceneDesc);
+  const audio = buildAudioDirection(dp, scene, genre, location, timeOfDay, directorHandoff, false);
   const directorContext = buildDirectorContextBlock(directorHandoff);
 
   const clipBlock = (clipIndex !== undefined && totalClips !== undefined)
