@@ -924,8 +924,43 @@ function truncateForPrompt(text: string, maxChars = 1800): string {
   return `${trimmed.slice(0, maxChars).trimEnd()}\n[Director Lab handoff truncated here for prompt length — use DOP Brief for full handoff.]`;
 }
 
-function buildDirectorContextBlock(directorHandoff: string, maxChars = 1800): string {
-  const context = truncateForPrompt(directorHandoff, maxChars);
+function summarizeDirectorHandoff(directorHandoff: string, maxChars = 1100): string {
+  const lines = directorHandoff.split("\n").map((line) => line.trim()).filter(Boolean);
+  const valueFor = (label: string) => lines.find((line) => line.startsWith(label))?.replace(label, "").trim() || "";
+  const collect = (label: string, limit: number) =>
+    Array.from(new Set(lines
+      .filter((line) => line.startsWith(label))
+      .map((line) => line.replace(label, "").trim())
+      .filter(Boolean)))
+      .slice(0, limit);
+
+  const title = valueFor("TITLE:");
+  const genre = valueFor("GENRE:");
+  const logline = valueFor("LOGLINE:");
+  const purpose = valueFor("Purpose:");
+  const vfx = collect("VFX:", 4);
+  const sound = collect("Sound:", 3);
+  const action = collect("Action:", 3);
+  const directorBriefs = collect("Director brief → DOP:", 2);
+  const directorNotesIndex = lines.findIndex((line) => line.includes("DIRECTOR'S NOTES"));
+  const directorNotes = directorNotesIndex >= 0 ? lines[directorNotesIndex + 1] || "" : "";
+
+  const summary = [
+    title || genre ? `Story: ${[title, genre].filter(Boolean).join(" — ")}` : "",
+    logline ? `Logline: ${logline}` : "",
+    purpose ? `Scene purpose: ${purpose}` : "",
+    action.length ? `Action beats: ${action.join(" | ")}` : "",
+    vfx.length ? `VFX intent: ${vfx.join(" | ")}` : "",
+    sound.length ? `Sound intent: ${sound.join(" | ")}` : "",
+    directorBriefs.length ? `Director-to-DOP brief: ${directorBriefs.join(" | ")}` : "",
+    directorNotes ? `Director notes: ${directorNotes}` : "",
+  ].filter(Boolean).join("\n");
+
+  return truncateForPrompt(summary || directorHandoff, maxChars);
+}
+
+function buildDirectorContextBlock(directorHandoff: string, maxChars = 1100): string {
+  const context = summarizeDirectorHandoff(directorHandoff, maxChars);
   return context ? `DIRECTOR LAB CONTEXT — story, continuity, VFX and sound intent:\n${context}\n\n` : "";
 }
 
@@ -1043,7 +1078,7 @@ function buildMidjourneyPrompt(dp: DP, scene: string, genre: string, location: s
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `[SUBJECT: ${identity.trim()} — preserve identity exactly] ` : "";
   const desc = sceneDesc.trim() ? `Scene: ${formatPromptSentence(sceneDesc)}` : "";
-  const directorContext = directorHandoff.trim() ? `Director Lab context: ${truncateForPrompt(directorHandoff, 900)}. ` : "";
+  const directorContext = directorHandoff.trim() ? `Director Lab context: ${summarizeDirectorHandoff(directorHandoff, 700)}. ` : "";
   const skinKeywords = buildSkinSSSPromptKeywords(scene, dp.id);
   return `${idBlock}${dp.moodWords.join(", ")} cinematic still, ${sceneLabel.toLowerCase()} shot, ` +
     `${genre} film, ${location}, ${timeOfDay}, ` +
@@ -1089,7 +1124,7 @@ function buildDALLEPrompt(dp: DP, scene: string, genre: string, location: string
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `The subject is ${identity.trim()}. Preserve their appearance exactly. ` : "";
   const desc = formatPromptSentence(sceneDesc);
-  const directorContext = directorHandoff.trim() ? `Director Lab context: ${truncateForPrompt(directorHandoff, 900)}. ` : "";
+  const directorContext = directorHandoff.trim() ? `Director Lab context: ${summarizeDirectorHandoff(directorHandoff, 700)}. ` : "";
   const skinAddition = isSkinFocusedShot(scene, dp.id)
     ? `Ultra-detailed hyper-realistic skin texture with visible pores and natural imperfections. ${scene === "subsurface" ? "Subsurface scattering — warm light visibly transmitting through translucent skin. " : ""}Natural light only, no beauty retouching, no digital smoothing. `
     : "";
@@ -1109,7 +1144,7 @@ function buildSDXLPrompt(dp: DP, scene: string, genre: string, location: string,
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `${identity.trim()}, ` : "";
   const desc = sceneDesc.trim() ? `${sceneDesc.trim()}, ` : "";
-  const directorContext = directorHandoff.trim() ? `Director Lab context: ${truncateForPrompt(directorHandoff, 900)}, ` : "";
+  const directorContext = directorHandoff.trim() ? `Director Lab context: ${summarizeDirectorHandoff(directorHandoff, 700)}, ` : "";
   const skinTerms = isSkinFocusedShot(scene, dp.id)
     ? `ultra-detailed pore-level skin texture, hyper-realistic skin, visible pores and capillaries, natural skin imperfections, no retouching, ` +
       (scene === "subsurface" ? `subsurface scattering skin, warm light transmitting through translucent cheek, SSS glow, ` : "") +
@@ -1487,8 +1522,8 @@ const DP_CAST_SIGNALS: Record<string, { keywords: string[]; weight: number }[]> 
   // ── TRENDING GENRE SPECIALISTS CAST SIGNALS ──────────────────────────────────
 
   laustsen: [
-    { keywords: ["horror", "gothic", "dan laustsen", "shape of water", "crimson peak", "nightmare alley", "john wick", "teal and orange", "jewel tone", "underlighting", "candle", "bioluminescence", "dark fantasy", "creature", "gothic architecture", "coloured shadow", "dark romance", "predator", "supernatural"], weight: 3 },
-    { keywords: ["dark", "shadow", "colour", "horror", "gothic", "mystery", "night", "candlelight", "teal", "amber", "crimson", "creature", "action", "chase", "dance", "combat"], weight: 2 },
+    { keywords: ["horror", "gothic", "dan laustsen", "shape of water", "crimson peak", "nightmare alley", "john wick", "teal and orange", "jewel tone", "underlighting", "candle", "bioluminescence", "dark fantasy", "creature", "gothic architecture", "coloured shadow", "dark romance", "predator", "supernatural", "flooded cinema", "derelict cinema", "submerged basement", "projector", "film reels", "storm tide", "haunting projection"], weight: 3 },
+    { keywords: ["dark", "shadow", "colour", "horror", "gothic", "mystery", "night", "candlelight", "teal", "amber", "crimson", "creature", "action", "chase", "dance", "combat", "flooded", "submerged", "water", "cinema", "memory"], weight: 2 },
     { keywords: ["dark", "horror", "gothic", "colour", "shadow", "night", "mysterious"], weight: 1 },
   ],
   libatique: [
@@ -1513,6 +1548,15 @@ const DP_CAST_SIGNALS: Record<string, { keywords: string[]; weight: number }[]> 
   ],
 };
 
+const CAST_STOPWORDS = new Set(["her", "him", "his", "she", "he", "they", "them", "film"]);
+
+function castKeywordMatches(normalized: string, keyword: string): boolean {
+  const clean = keyword.toLowerCase().trim();
+  if (!clean || CAST_STOPWORDS.has(clean)) return false;
+  if (clean.includes(" ")) return normalized.includes(clean);
+  return new RegExp(`\\b${clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(normalized);
+}
+
 function castEngine(text: string, dps: DP[]): CastResult[] {
   const normalized = text.toLowerCase();
 
@@ -1523,7 +1567,7 @@ function castEngine(text: string, dps: DP[]): CastResult[] {
 
     for (const tier of signals) {
       for (const kw of tier.keywords) {
-        if (normalized.includes(kw)) {
+        if (castKeywordMatches(normalized, kw)) {
           score += tier.weight;
           if (tier.weight >= 2) {
             matchReasons.push(kw);
@@ -1533,16 +1577,16 @@ function castEngine(text: string, dps: DP[]): CastResult[] {
     }
 
     // Bonus: direct DP name match
-    if (normalized.includes(dp.name.toLowerCase())) score += 10;
+    if (castKeywordMatches(normalized, dp.name.toLowerCase())) score += 10;
 
     // Bonus: film title match
     for (const film of dp.iconicFilms) {
-      if (normalized.includes(film.toLowerCase())) score += 5;
+      if (castKeywordMatches(normalized, film.toLowerCase())) score += 5;
     }
 
     // Bonus: mood word match
     for (const mood of dp.moodWords) {
-      if (normalized.includes(mood.toLowerCase())) score += 2;
+      if (castKeywordMatches(normalized, mood.toLowerCase())) score += 2;
     }
 
     // Derive dominant match reason from top signals hit
