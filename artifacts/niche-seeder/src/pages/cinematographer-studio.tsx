@@ -318,6 +318,84 @@ const DPS: DP[] = [
     keyTechniques: ["Large format wide angle", "Environmental scale lighting", "High-speed phantom sequences", "Orange-teal contrast"],
     moodWords: ["Monumental", "Scientific wonder", "Hostile beauty", "Survival scale", "Technological sublime"],
   },
+
+  // ── NATURAL SKIN / SUBSURFACE SCATTERING / HYPER-REALISM PROFILES ──────────
+
+  {
+    id: "fraser",
+    name: "Greig Fraser",
+    era: "2010s–present",
+    nationality: "Australian",
+    iconicFilms: ["Dune", "Dune: Part Two", "Zero Dark Thirty", "Lion", "Rogue One", "The Batman"],
+    lensSignature: "ALEXA LF and 65mm large format, Panavision Ultra Vista, spherical primes for close-ups — never anamorphic on skin detail shots",
+    lightingPhilosophy: "Light reveals truth, not beauty. Natural sources motivated by environment. Subsurface scattering as primary skin rendering tool — light passes through skin, not off it. No flat fill. Texture over smoothness.",
+    colorSignature: "Warm amber desert skin tones against cold blue shadow. Desaturated sand palette with ultra-rich melanin and pore-level skin detail. No beautification of natural texture.",
+    movementStyle: "Slow disciplined camera that earns movement. Long holds on face at maximum proximity — close enough to read pores, breath, and microexpressions. Pulls back only when the world must enter the frame.",
+    compositionalRules: [
+      "Face is the landscape — skin pores, sweat, and texture are the frame's primary information",
+      "Light enters the subject from one side, transmits through translucent skin, reads as subsurface warmth",
+      "Shadow side reveals the person's true emotional state — never fill the shadow",
+      "Sky and skin share a frame to create scale contrast — vast world vs intimate human detail",
+    ],
+    keyTechniques: [
+      "Subsurface scattering lighting — single soft source angled to transmit through skin",
+      "Hyper-realistic pore-level skin texture in close-up",
+      "Natural skin microvariation — veins, capillaries, moisture, oil, hair visible",
+      "No diffusion filters — sharp glass that resolves skin imperfections as character",
+      "Practicals motivated by sand, desert sun, or interior lamps — never supplemented with studio fill",
+    ],
+    moodWords: ["Mythic intimacy", "Hyper-real flesh", "Desert truth", "Tactile presence", "Unbeautified humanity"],
+  },
+  {
+    id: "morano",
+    name: "Reed Morano",
+    era: "2010s–present",
+    nationality: "American",
+    iconicFilms: ["Frozen River", "The Handmaid's Tale (S1)", "Lemonade (Beyoncé)", "I Think We're Alone Now", "Silk Road"],
+    lensSignature: "Super 35 and 16mm, Zeiss Standard Speeds, 50mm T1.3 wide open — intimacy through proximity not compression",
+    lightingPhilosophy: "North window as the only light source. Natural light that reveals skin without judgment. Overcast beauty diffusion — cloud as the world's largest soft box. No strobes, no HMIs, no artificial fill. If the window moves, follow it.",
+    colorSignature: "Cool-warm skin tones — blue shadow side with warm window highlight. Muted earth palette, desaturated interiors. Skin as the warmest element in the frame.",
+    movementStyle: "Handheld that breathes with the subject. Camera at skin-touching distance. Barely perceptible movement — camera lives in the room with the character, not observing from outside.",
+    compositionalRules: [
+      "Window light is the DP — everything else serves it",
+      "Face fills two-thirds of frame — environment is context, not subject",
+      "Natural skin imperfections — pores, freckles, lines — are the texture the frame rewards",
+      "Underexpose slightly — skin should glow from inside, not be lit from outside",
+    ],
+    keyTechniques: [
+      "North-window soft diffusion — cloud-diffused, shadow-free, full-spectrum natural light",
+      "Overcast exterior as giant softbox — global illumination that wraps skin without hard shadows",
+      "Skin subsurface warmth via single motivated source at 45 degrees",
+      "16mm grain as skin-flattering texture — organic, warm, preserves pore detail",
+      "No beauty lighting — lines, pores, and asymmetry are the performance",
+    ],
+    moodWords: ["Raw intimacy", "Unfiltered truth", "Feminine interiority", "Natural presence", "Quiet power"],
+  },
+  {
+    id: "vhoytema",
+    name: "Hoyte van Hoytema",
+    era: "2010s–present",
+    nationality: "Dutch-Swedish",
+    iconicFilms: ["Oppenheimer", "Interstellar", "Dunkirk", "Her", "Spectre", "Tenet"],
+    lensSignature: "IMAX 65mm large format — 15-perf, Panavision System 65 spherical, 50–75mm for skin portraits — maximum resolution for pore-level detail",
+    lightingPhilosophy: "Practical, natural, and motivated only. Oppenheimer shot with natural light that reveals every skin pore, sweat bead, and emotional microexpression. The IMAX frame demands real light because digital faking reads as false at that resolution. Soft, directional, motivated. Subsurface scattering is earned by placing real sources at the correct angle — not manufactured.",
+    colorSignature: "IMAX grain warmth — Kodak 500T. Warm amber skin tones, natural desaturation in shadow. Skin as the warmest analogue element in a cold technological world. Pore-level film grain as life texture.",
+    movementStyle: "Camera waits. When it moves, it moves with purpose and weight. At skin proximity, camera is completely still — a held breath. Pore-level detail requires zero camera shake.",
+    compositionalRules: [
+      "IMAX resolution at skin proximity — every pore, capillary, sweat bead, and microexpression is visible and intentional",
+      "Single overhead or side-window motivated source — no fill, all shadow kept",
+      "Subsurface scattering read from warm practical source transmitting through facial skin — cheeks glow, not reflect",
+      "Film grain is texture, not noise — Kodak 500T grain reads as skin-like organic material",
+    ],
+    keyTechniques: [
+      "IMAX large-format skin portraiture — hyper-realistic detail at 65mm resolution",
+      "Subsurface scattering from single warm practical source — light through translucent skin",
+      "Film grain as biological texture — organic, analogue, skin-flattering",
+      "Zero fill light — shadow falls naturally, skin breathes into darkness",
+      "Held static frame at extreme proximity — camera does not move during skin close-ups",
+    ],
+    moodWords: ["Visceral hyper-realism", "IMAX intimacy", "Analogue skin truth", "Technological anxiety", "Atomic human"],
+  },
 ];
 
 const SCENE_TYPES = [
@@ -333,6 +411,9 @@ const SCENE_TYPES = [
   { id: "dream", label: "DREAM / MEMORY", desc: "Interior world" },
   { id: "transition", label: "SCENE TRANSITION", desc: "Time or location shift" },
   { id: "surveillance", label: "SURVEILLANCE / OBSERVE", desc: "Hidden watching" },
+  { id: "skinStudy", label: "SKIN / TEXTURE CLOSE-UP", desc: "Hyper-realistic pore-level detail study" },
+  { id: "intimatePortrait", label: "INTIMATE PORTRAIT", desc: "Natural-light face — no beauty, all truth" },
+  { id: "subsurface", label: "SUBSURFACE LIGHT STUDY", desc: "SSS light passing through translucent skin" },
 ];
 
 const GENRES = [
@@ -357,6 +438,11 @@ const TIME_OF_DAY = [
   "Underwater / submerged — caustic light patterns, diffused blue-green",
   "Snow / winter exterior — white key from ground bounce, cold fill",
   "Fog / mist — diffused all-directional soft light, low contrast",
+  "North window — soft even daylight, no direct sun, shadowless, 5600K, skin-flattering",
+  "Overcast exterior — cloud as giant softbox, global wrap, no shadows, full-spectrum natural",
+  "Single window shaft — one hard-edged beam across face, rest in deep shadow",
+  "Backlit translucent skin — strong rim from behind, subsurface glow visible through cheeks and ears",
+  "Golden bounce — warm reflector bouncing magic-hour sunlight into shadow side of face",
 ];
 
 const LOCATIONS = [
@@ -480,6 +566,179 @@ function buildQualityScore(
   return { score, label, tone, notes };
 }
 
+// ── SKIN / SSS PROTOCOL HELPERS ───────────────────────────────────────────────
+
+const SKIN_SSS_SCENE_IDS = new Set(["skinStudy", "intimatePortrait", "subsurface"]);
+const SKIN_SSS_DP_IDS = new Set(["fraser", "morano", "vhoytema", "young"]);
+
+function isSkinFocusedShot(scene: string, dpId: string): boolean {
+  return SKIN_SSS_SCENE_IDS.has(scene) || SKIN_SSS_DP_IDS.has(dpId);
+}
+
+function buildSkinSSSPromptKeywords(scene: string, dpId: string): string {
+  if (!isSkinFocusedShot(scene, dpId)) return "";
+  const base = "ultra-detailed hyper-realistic skin texture, visible skin pores, natural skin imperfections, no retouching, no digital smoothing";
+  const sss = scene === "subsurface"
+    ? ", subsurface scattering skin, translucent skin glow, warm light transmitting through cheek, biological skin luminescence, backlit SSS"
+    : "";
+  const portrait = (scene === "intimatePortrait" || scene === "skinStudy" || SKIN_SSS_DP_IDS.has(dpId))
+    ? ", single natural light source, motivated window light, no fill light, natural shadow on face, available light only, soft diffused daylight"
+    : "";
+  const negative = " | NEGATIVE: plastic skin, waxy skin, over-smoothed, beauty retouch, airbrushed, digital HDR skin, overlit, ring flash, beauty dish";
+  return `, ${base}${sss}${portrait}${negative}`;
+}
+
+function buildSkinSSSProtocol(dp: DP, scene: string, timeOfDay: string): string {
+  const isSSS = scene === "subsurface";
+  const isSkin = scene === "skinStudy";
+  const isPortrait = scene === "intimatePortrait";
+  const isSkinDP = SKIN_SSS_DP_IDS.has(dp.id);
+
+  if (!isSSS && !isSkin && !isPortrait && !isSkinDP) return "";
+
+  const sssBlock = isSSS
+    ? `SUBSURFACE SCATTERING (SSS) PROTOCOL\n` +
+      `· Light source positioned behind or to extreme side of subject — NOT frontal.\n` +
+      `· Angle light so it transmits through translucent skin tissue: cheeks, ears, eyelids, nostrils, lips.\n` +
+      `· Camera perpendicular to light — captures transmitted warmth, not reflection.\n` +
+      `· Colour temperature of SSS warmth: 2700–3200K amber bleed through skin tissue.\n` +
+      `· AI prompt terms: "subsurface scattering skin", "translucent skin glow", "backlit skin SSS", "warm light through cheek", "skin transmitting light", "biological luminescence", "volumetric skin light".\n`
+    : "";
+
+  const skinBlock = (isSkin || isSkinDP)
+    ? `SKIN TEXTURE PROTOCOL\n` +
+      `· Ultra-detailed hyper-realistic skin — visible pores, microhairs, capillaries, natural oil, asymmetry.\n` +
+      `· No digital smoothing, no skin retouching, no beauty filter. Imperfection IS the subject.\n` +
+      `· Lens: spherical prime (50–85mm) wide open — maximum resolving power on skin surface.\n` +
+      `· Depth of field: ultra-shallow. One pore, one eyelash, one wrinkle in perfect focus.\n` +
+      `· Light condition: ${timeOfDay}.\n` +
+      `· AI prompt terms: "ultra-detailed pore-level skin", "hyper-realistic skin texture", "natural skin imperfections visible", "photographic skin realism", "skin pores sharp detail", "unretouched human skin", "RAW skin photography".\n`
+    : "";
+
+  const lightBlock = (isPortrait || isSkinDP)
+    ? `NATURAL LIGHT PORTRAIT PROTOCOL\n` +
+      `· One light source only — motivated by window, sky, or on-set practical.\n` +
+      `· No fill light on shadow side — shadow depth is information, not a problem to solve.\n` +
+      `· Light quality: soft and diffused (overcast, north window) or directional and motivated (single shaft).\n` +
+      `· Camera position: no flash, no artificial enhancement, no beauty dish.\n` +
+      `· Exposure: protect skin highlight detail — do not blow cheekbone. Shadow can go to black.\n` +
+      `· AI prompt terms: "natural window light portrait", "single source no fill", "motivated natural light", "soft north window diffusion", "no artificial lighting", "available light only", "photography natural light".\n`
+    : "";
+
+  return `\nSKIN & LIGHT PRECISION PROTOCOL\n` +
+    `${sssBlock}${skinBlock}${lightBlock}` +
+    `NEGATIVE SPACE — what this shot must NOT contain:\n` +
+    `- No beauty lighting (catchlight arrays, ring flash, beauty dish)\n` +
+    `- No skin smoothing or retouching of any kind\n` +
+    `- No heavy post-processing makeup emulation\n` +
+    `- No plastic or waxy skin appearance\n` +
+    `- No over-sharpened digital HDR skin\n`;
+}
+
+// ── DIALOGUE & SOUND MANAGEMENT SYSTEM ────────────────────────────────────────
+
+type SoundDirection = {
+  dialogueApproach: string;
+  roomTone: string;
+  scoreDirection: string;
+  sfxNotes: string;
+  mixNotes: string;
+  modelHandoff: string;
+};
+
+const SOUND_BY_SCENE: Record<string, SoundDirection> = {
+  dialogue: {
+    dialogueApproach: "On-axis lavalier or tight boom directly above frame line. No reverb — dry, intimate, room-anchored. Speaker separation: record each line with individual mic position if possible for post mix flexibility.",
+    roomTone: "Record 30 seconds of room tone before and after every dialogue setup. Match acoustic space precisely — this is what holds the scene together in the edit.",
+    scoreDirection: "No score during dialogue unless the scene crosses a dramatic threshold. If score is needed: single instrument, sparse, low in the mix — voice carries the scene.",
+    sfxNotes: "Diegetic sound only: breathing, cloth movement, ambient room, chair, surface. No added sound design unless a practical object in the scene produces it.",
+    mixNotes: "Dialogue sits at -12 dBFS peak. Room tone continuous under entire scene. Music (if any) ducked to -18 dBFS or lower when voice is present.",
+    modelHandoff: "Veo 3: include dialogue in the prompt as spoken lines — model generates voice sync. Runway/Kling/Grok: record dialogue separately, sync in DaVinci Resolve or Premiere using waveform align.",
+  },
+  monologue: {
+    dialogueApproach: "Single boom above frame, or close lavalier. The monologue must feel like thought — dry, immediate, present. No delay or reverb that distances the voice from the listener.",
+    roomTone: "Record location ambient as a constant underneath. If exterior, capture wind texture and bird ambience. If interior, capture room hum. This creates the acoustic world the voice lives in.",
+    scoreDirection: "Score may begin during monologue if it builds under the voice. Start score at -20 dBFS and rise slowly to -10 dBFS at peak emotional moment — never compete with the voice.",
+    sfxNotes: "Only sounds the character can hear in their environment. Their breath is a sound effect. Their pause is a sound effect. Silence is louder than any sound design you can add.",
+    mixNotes: "Voice at -10 dBFS peak for monologue weight. Score never above -14 dBFS while voice active. Ambience at -24 dBFS constant.",
+    modelHandoff: "Veo 3: write the monologue text in the prompt — native audio generation will attempt voice. All other models: voice recorded in VO session, synced to final export.",
+  },
+  action: {
+    dialogueApproach: "Shouted lines, clipped commands, breaths. Keep ADR short and punchy — the picture carries the scene. Subtext in action is physical, not spoken.",
+    roomTone: "Action scenes use layered ambience not room tone — crowds, wind, impacts, machinery. Establish sonic scale before cutting to close action.",
+    scoreDirection: "Score drives the action sequence. Percussion forward, tempo matched to cut rhythm. Dialogue is always louder than score when a line occurs — drop music 6–9 dB on any intelligible word.",
+    sfxNotes: "Layered SFX design: impact layer (punch, crash), environment layer (room/exterior), mechanical layer (vehicles, weapons). Each layer mixed separately in the session.",
+    mixNotes: "Action mix: SFX peaks at -6 dBFS, score at -12 dBFS, voice (when present) at -8 dBFS. Use a hard limiter at -1 dBFS on the master.",
+    modelHandoff: "Veo 3: describe ambient and impact sounds in prompt — native audio generates real-time. Other models: all action audio is post-production sound design in a DAW.",
+  },
+  skinStudy: {
+    dialogueApproach: "No dialogue in a skin study. Silence is the primary sound. If narration is used, it is voice-over in post — never on set.",
+    roomTone: "Record the environment's ambient texture for 60 seconds minimum. The acoustic space becomes the emotional texture of the visual study.",
+    scoreDirection: "Minimal — a single sustained tone, breathing texture, or silence. Score should not draw attention away from the visual detail.",
+    sfxNotes: "Natural sounds only: breath, movement of air, distant environment. The sound of the subject breathing can be the entire soundscape.",
+    mixNotes: "Reference mix: ambient at -30 dBFS. Score (if any) at -24 dBFS. Master at -16 dBFS LUFS integrated for quiet delivery.",
+    modelHandoff: "Veo 3: describe ambient silence and breath texture — native audio will generate environmental sound. Sound design for skin study is minimal by design.",
+  },
+  intimatePortrait: {
+    dialogueApproach: "Quiet spoken lines if any — near-whisper register. Boom or lavalier placed very close. The voice should feel like it's inside the listener's head, not projected at them.",
+    roomTone: "Same technique as dialogue — 30 seconds of room tone is essential for intimate portrait sound continuity.",
+    scoreDirection: "Optional. If used: single instrument (piano, cello, voice) at very low level. The portrait should be able to play in complete silence.",
+    sfxNotes: "Breath and room. Nothing else needed.",
+    mixNotes: "If voice present: -12 dBFS. Score: never above -20 dBFS. Silence should feel intentional, not empty.",
+    modelHandoff: "Veo 3: minimal audio prompt — describe quiet breath, soft ambient. Other models: no audio; add minimal sound design in post for emotional grounding only.",
+  },
+  subsurface: {
+    dialogueApproach: "No dialogue — this is a visual and physical study. Any voice is narration in post.",
+    roomTone: "Record the natural acoustic space the light comes from — outdoor diffused light, indoor window proximity. Light has an acoustic shadow too.",
+    scoreDirection: "Drone or sustained texture score if any — a long tone that matches the held breath of the shot. No rhythm, no percussion.",
+    sfxNotes: "If outdoors: natural wind and bird ambient. If indoors: room hum, HVAC whisper, human breath.",
+    mixNotes: "Master LUFS: -18 integrated. This is a quiet, absorbing visual — the audio must never interrupt the viewer's gaze.",
+    modelHandoff: "Veo 3: describe the quiet physical atmosphere of the light condition in the prompt — native audio will capture ambience. All other models: minimal ambient post sound design only.",
+  },
+};
+
+function getSoundDirection(scene: string): SoundDirection {
+  return SOUND_BY_SCENE[scene] || {
+    dialogueApproach: "Motivated dialogue placement — boom above frame, dry, room-specific acoustic. Record room tone after every setup.",
+    roomTone: "30 seconds ambient room tone after every setup — match acoustic space precisely in post.",
+    scoreDirection: "Score serves picture. Voice always louder than score when intelligible dialogue is present.",
+    sfxNotes: "Diegetic SFX only — sounds that belong to the location, time, and character.",
+    mixNotes: "Voice at -12 dBFS, score at -18 dBFS, ambient at -24 dBFS. Master limiter at -1 dBFS.",
+    modelHandoff: "Veo 3: native audio — describe ambient, SFX, and dialogue in prompt. All other AI video models: no native audio — record, design, and mix all sound in post-production DAW.",
+  };
+}
+
+function buildDialogueSoundBrief(scene: string, genre: string, dp: DP): string {
+  const sound = getSoundDirection(scene);
+  const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
+  return `[DIALOGUE & SOUND MANAGEMENT — ${sceneLabel.toUpperCase()} / ${dp.name.toUpperCase()}]\n\n` +
+    `DIALOGUE APPROACH\n${sound.dialogueApproach}\n\n` +
+    `ROOM TONE & AMBIENCE\n${sound.roomTone}\n\n` +
+    `SCORE DIRECTION\n${sound.scoreDirection}\n\n` +
+    `SFX NOTES\n${sound.sfxNotes}\n\n` +
+    `MIX LEVELS\n${sound.mixNotes}\n\n` +
+    `AI MODEL HANDOFF — AUDIO\n${sound.modelHandoff}\n\n` +
+    `DP SONIC WORLD — ${dp.name}\n` +
+    `The visual grammar of ${dp.name} implies a specific sonic register:\n` +
+    `Sound should complement the ${dp.moodWords[0].toLowerCase()}, ${dp.moodWords[1].toLowerCase()} visual world.\n` +
+    `Acoustic texture: ${dp.lightingPhilosophy.split(".")[0].toLowerCase()} — if the light is restrained, the sound is restrained.\n` +
+    `Genre sound reference: ${genre} — anchor all sound decisions to genre convention, then break one rule intentionally.\n\n` +
+    `AI MODEL AUDIO CAPABILITY SUMMARY\n` +
+    `· Google Veo 3 — NATIVE AUDIO. Write dialogue lines, ambient, and SFX instructions directly in the prompt. Model generates sync audio in-clip.\n` +
+    `· Runway Gen-4 Turbo — NO NATIVE AUDIO. All sound is post-production. Export clean video, add audio in DaVinci Resolve/Premiere.\n` +
+    `· Kling 2.0 — NO NATIVE AUDIO. Record on set or generate AI voice separately. Sync in post using waveform alignment.\n` +
+    `· Grok Aurora — NO NATIVE AUDIO. Voice, score, and SFX all added in DAW post-export.\n` +
+    `· Midjourney / DALL-E / SDXL — STILL IMAGE ONLY. No audio. Use as reference frame for video with separately recorded audio.\n\n` +
+    `RECOMMENDED POST-AUDIO WORKFLOW (non-Veo models)\n` +
+    `1. Export video clip from AI model (no audio).\n` +
+    `2. Record dialogue on set or via ADR session.\n` +
+    `3. Record or source room tone and ambient layers.\n` +
+    `4. Score or source music — session in Logic Pro, Ableton, or Reaper.\n` +
+    `5. Import all into DaVinci Resolve Fairlight (free) or Adobe Premiere Audition.\n` +
+    `6. Sync dialogue to lip movement using waveform align tool.\n` +
+    `7. Apply mix levels from this brief. Export stereo or 5.1 according to delivery spec.`;
+}
+
 function buildDOPBrief(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff: string): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const subjectLine = identity.trim()
@@ -491,6 +750,9 @@ function buildDOPBrief(dp: DP, scene: string, genre: string, location: string, t
   const directorLine = directorHandoff.trim()
     ? `\nDIRECTOR LAB HANDOFF\n${directorHandoff.trim()}\n`
     : "";
+
+  const skinProtocol = buildSkinSSSProtocol(dp, scene, timeOfDay);
+  const soundBrief = buildDialogueSoundBrief(scene, genre, dp);
 
   return `[DOP PRODUCTION BRIEF — ${dp.name.toUpperCase()}]\n\n` +
     `SCENE INTENT\n` +
@@ -513,6 +775,7 @@ function buildDOPBrief(dp: DP, scene: string, genre: string, location: string, t
     `Lighting philosophy: ${dp.lightingPhilosophy}\n` +
     `Practical motivation: every light source must belong to the location and time of day.\n` +
     `Exposure note: protect highlights, keep shadow density intentional, avoid flat beauty lighting unless the scene requires it.\n\n` +
+    `${skinProtocol ? skinProtocol + "\n" : ""}` +
     `COMPOSITION RULES\n` +
     `${dp.compositionalRules.map((rule) => `- ${rule}`).join("\n")}\n\n` +
     `CONTINUITY CHECKLIST\n` +
@@ -522,7 +785,9 @@ function buildDOPBrief(dp: DP, scene: string, genre: string, location: string, t
     `- Keep camera height and movement tied to the emotional point of view.\n` +
     `- Avoid generic "cinematic" output; specify lens, source, shadow, movement, and composition.\n\n` +
     `MODEL HANDOFF\n` +
-    `Use this brief as the master visual bible. For image models, prioritise composition, lighting, and subject identity. For video models, prioritise camera movement, blocking, duration, focus behaviour, and sound/ambient continuity.`;
+    `Use this brief as the master visual bible. For image models, prioritise composition, lighting, and subject identity. For video models, prioritise camera movement, blocking, duration, focus behaviour, and sound/ambient continuity.\n\n` +
+    `──────────────────────────────────────────────────────────\n` +
+    `${soundBrief}`;
 }
 
 function buildDOPShotList(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, sceneDesc: string, identity: string, directorHandoff: string, shotCount: number): DOPShot[] {
@@ -619,6 +884,7 @@ function buildMidjourneyPrompt(dp: DP, scene: string, genre: string, location: s
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `[SUBJECT: ${identity.trim()} — preserve identity exactly] ` : "";
   const desc = sceneDesc.trim() ? `Scene: ${sceneDesc.trim()}. ` : "";
+  const skinKeywords = buildSkinSSSPromptKeywords(scene, dp.id);
   return `${idBlock}${dp.moodWords.join(", ")} cinematic still, ${sceneLabel.toLowerCase()} shot, ` +
     `${genre} film, ${location}, ${timeOfDay}, ` +
     `${dp.lensSignature}, ` +
@@ -627,13 +893,20 @@ function buildMidjourneyPrompt(dp: DP, scene: string, genre: string, location: s
     `${dp.compositionalRules[0]}, ${dp.compositionalRules[1]}, ` +
     `${dp.keyTechniques.slice(0, 3).join(", ")}, ` +
     `${desc}` +
-    `shot on film, ultra-detailed, ${ar} aspect ratio --ar ${ar.split(":")[0].replace(".", "")}:${ar.split(":")[1]?.split(" ")[0] || "1"} --v 6.1 --style raw --q 2`;
+    `shot on film, ultra-detailed${skinKeywords}, ${ar} aspect ratio --ar ${ar.split(":")[0].replace(".", "")}:${ar.split(":")[1]?.split(" ")[0] || "1"} --v 6.1 --style raw --q 2`;
 }
 
 function buildNanoBananaPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `[SUBJECT IDENTITY: ${identity.trim()} — exact preservation required] ` : "";
   const desc = sceneDesc.trim() ? `\nSCENE DESCRIPTION: ${sceneDesc.trim()}` : "";
+  const skinSection = isSkinFocusedShot(scene, dp.id)
+    ? `\nSKIN & TEXTURE DIRECTION:\n` +
+      `Ultra-detailed hyper-realistic skin texture. Visible pores, microhairs, capillaries, natural oil, asymmetry.\n` +
+      `No digital smoothing. No beauty retouching. Light motivated by: ${timeOfDay}.\n` +
+      (scene === "subsurface" ? `Subsurface scattering active — warm light transmitting through translucent skin tissue.\n` : "") +
+      `NEGATIVE: plastic skin, waxy skin, airbrushed, ring flash, beauty dish, overlit, retouched.\n`
+    : "";
   return `${idBlock}[CINEMATOGRAPHER STUDIO — ${dp.name.toUpperCase()}]\n` +
     `SCENE TYPE: ${sceneLabel}\nGENRE: ${genre}\nLOCATION: ${location}\nTIME: ${timeOfDay}\n` +
     `ASPECT RATIO: ${ar}${desc}\n\n` +
@@ -645,7 +918,8 @@ function buildNanoBananaPrompt(dp: DP, scene: string, genre: string, location: s
     `COMPOSITIONAL RULES:\n${dp.compositionalRules.map((r) => `· ${r}`).join("\n")}\n\n` +
     `KEY TECHNIQUES: ${dp.keyTechniques.join(", ")}\n` +
     `MOOD: ${dp.moodWords.join(", ")}\n` +
-    `ICONIC REFERENCES: ${dp.iconicFilms.slice(0, 3).join(", ")}\n\n` +
+    `ICONIC REFERENCES: ${dp.iconicFilms.slice(0, 3).join(", ")}\n` +
+    `${skinSection}\n` +
     `[OUTPUT: Cinematic still frame. Film grain. ${dp.era} visual aesthetic. No digital feel.]`;
 }
 
@@ -653,6 +927,9 @@ function buildDALLEPrompt(dp: DP, scene: string, genre: string, location: string
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `The subject is ${identity.trim()}. Preserve their appearance exactly. ` : "";
   const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
+  const skinAddition = isSkinFocusedShot(scene, dp.id)
+    ? `Ultra-detailed hyper-realistic skin texture with visible pores and natural imperfections. ${scene === "subsurface" ? "Subsurface scattering — warm light visibly transmitting through translucent skin. " : ""}Natural light only, no beauty retouching, no digital smoothing. `
+    : "";
   return `A ${dp.moodWords[0].toLowerCase()}, ${dp.moodWords[1].toLowerCase()} cinematic film still. ` +
     `${sceneLabel} from a ${genre.toLowerCase()} film. ${desc}` +
     `${idBlock}` +
@@ -660,6 +937,7 @@ function buildDALLEPrompt(dp: DP, scene: string, genre: string, location: string
     `Shot in the style of cinematographer ${dp.name} — known for ${dp.lightingPhilosophy.split(".")[0].toLowerCase()}, ` +
     `${dp.colorSignature.split(".")[0].toLowerCase()}. ` +
     `${dp.compositionalRules[0]}. ${dp.keyTechniques[0]}. ` +
+    `${skinAddition}` +
     `Referencing visual style of: ${dp.iconicFilms.slice(0, 2).join(", ")}. ` +
     `${ar} aspect ratio. Photographic quality. Shot on film.`;
 }
@@ -668,13 +946,18 @@ function buildSDXLPrompt(dp: DP, scene: string, genre: string, location: string,
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `${identity.trim()}, ` : "";
   const desc = sceneDesc.trim() ? `${sceneDesc.trim()}, ` : "";
+  const skinTerms = isSkinFocusedShot(scene, dp.id)
+    ? `ultra-detailed pore-level skin texture, hyper-realistic skin, visible pores and capillaries, natural skin imperfections, no retouching, ` +
+      (scene === "subsurface" ? `subsurface scattering skin, warm light transmitting through translucent cheek, SSS glow, ` : "") +
+      `motivated single natural light source, available light only, `
+    : "";
   return `${idBlock}${desc}${dp.moodWords.join(", ")}, ${sceneLabel.toLowerCase()}, ` +
     `${genre.toLowerCase()} film, ${location}, ${timeOfDay}, ` +
     `cinematography ${dp.name} style, ${dp.keyTechniques.join(", ")}, ` +
     `${dp.colorSignature.split(".")[0]}, ${dp.lensSignature.split(",")[0]}, ` +
-    `${dp.iconicFilms[0]} visual style, film grain, anamorphic, ` +
+    `${dp.iconicFilms[0]} visual style, ${skinTerms}film grain, anamorphic, ` +
     `masterpiece, ultra-detailed, cinematic, 8k, sharp focus\n\n` +
-    `NEGATIVE: digital look, sharp HDR, oversaturated, plastic skin, video, TV, watermark, text, logo`;
+    `NEGATIVE: digital look, sharp HDR, oversaturated, plastic skin, waxy skin, beauty retouch, airbrushed skin, video, TV, watermark, text, logo`;
 }
 
 const DP_VFX_DNA: Record<string, {
@@ -768,6 +1051,30 @@ const DP_VFX_DNA: Record<string, {
     motionBlur: "Phantom Flex high-speed blur for key action beats — technical precision motion blur at exact frame.",
     rackFocus: "Slow pull from environment scale to human detail — establishing scale before intimacy.",
   },
+
+  // ── NATURAL SKIN / SSS / HYPER-REALISM VFX DNA ─────────────────────────────
+
+  fraser: {
+    lensBehavior: "Spherical primes — maximum resolution, zero aberration on skin close-ups. No anamorphic distortion when reading pore-level detail. ALEXA LF sensor captures sub-millimetre skin texture.",
+    filmDamage: "Minimal digital grain — ALEXA LF native noise floor. On desert skin shots: fine luminance grain that reads as sweat and dust texture. Never colour noise.",
+    depthOfField: "Ultra-shallow on skin portraits — T1.4 to T2. The iris, a pore, a bead of sweat in sharp focus while the rest of the face falls into smooth bokeh. World collapses to face.",
+    motionBlur: "Zero motion blur on skin close-ups — static frame, held breath. The stillness IS the VFX. Any camera shake destroys the hyper-real detail.",
+    rackFocus: "Slow focus pull from a specific skin detail (eyelash, pore, vein) to the full face — revelation by sharpness, not movement.",
+  },
+  morano: {
+    lensBehavior: "50mm T1.3 Zeiss — natural perspective that matches human eye distance. No barrel distortion. Lens renders skin the way the eye remembers it, not how a camera usually flattens it.",
+    filmDamage: "16mm organic grain — warm, present, skin-matching. Grain complements pore texture rather than obscuring it. Slight halation on window highlight falling on cheekbone.",
+    depthOfField: "Very shallow T1.3 wide open — face sharpest element against soft room. Window light source visible as soft glowing bokeh circle behind subject.",
+    motionBlur: "Breathing handheld — imperceptible movement that keeps the frame feeling alive without losing skin detail. No motion blur on skin — only on peripheral environment.",
+    rackFocus: "No rack focus on skin portraits — focus is placed on the dominant eye and held. Morano does not shift focus during a skin study. The eye is the anchor.",
+  },
+  vhoytema: {
+    lensBehavior: "IMAX 65mm System 65 — maximum resolving power on 15-perf film. Pore-level skin detail visible. Every line, capillary, and imperfection reads as biological truth at cinema scale.",
+    filmDamage: "Kodak 500T pushed half-stop — IMAX grain that reads as organic skin texture. Film base adds warmth that digital cannot replicate. Shadow grain is coarse and living.",
+    depthOfField: "Controlled shallow at 50mm — subject skin sharp, world behind collapses. The IMAX frame size creates natural depth separation that renders skin three-dimensionally.",
+    motionBlur: "Completely static frame during skin close-ups. IMAX requires optical stillness — any motion creates uncontrolled blur at this resolution. The camera does not breathe here.",
+    rackFocus: "Slow deliberate pull from out-of-focus environmental context into sharp skin detail — the world comes to rest on the face. Timed to narrative beat, never to action.",
+  },
 };
 
 const SCENE_VFX_NOTES: Record<string, string> = {
@@ -781,6 +1088,9 @@ const SCENE_VFX_NOTES: Record<string, string> = {
   death: "Everything slows. Shutter opens — motion blur spreads. Focus softens. Depth of field collapses as subject fades.",
   triumph: "Rack focus from detail to wide — world opening. Lens flare (if DP allows) as emotional release. Frame expands.",
   dream: "Rack focus drift — in and out of sharp. Grain increases. Motion blur softens all hard edges. Reality loses grip.",
+  skinStudy: "ZERO camera movement. Frame locked. Depth of field ultra-shallow — single skin feature in perfect focus. Subsurface scattering is the VFX. Let the light transmit through skin. No digital smoothing, no skin retouching. Pores, lines, capillaries, microhairs — all intentional, all readable.",
+  intimatePortrait: "Static hold at 50mm distance from subject face. Natural light only — motivated by window or practical. No fill. Shadow falls and stays. Slow imperceptible push over 10+ seconds only if needed. The performance is the VFX.",
+  subsurface: "Backlight or side-window source angled to transmit through translucent skin areas — cheeks, ears, eyelids. Camera perpendicular to light source so SSS warmth is directly visible. Ultra-shallow depth of field. The skin literally glows from within. No artificial enhancement — this is physics.",
 };
 
 function buildVFXLayer(dp: DP, scene: string): string {
@@ -950,6 +1260,21 @@ const DP_CAST_SIGNALS: Record<string, { keywords: string[]; weight: number }[]> 
     { keywords: ["space", "alien", "future", "technology", "planet", "desert", "survival", "large", "wide", "epic", "clean", "high key"], weight: 2 },
     { keywords: ["sci fi", "future", "tech", "space", "epic", "large", "scale"], weight: 1 },
   ],
+  fraser: [
+    { keywords: ["skin texture", "skin pores", "hyper-realistic skin", "subsurface scattering", "sss", "natural skin", "pore detail", "greig fraser", "dune", "zero dark thirty", "desert skin", "large format portrait", "unretouched", "skin study", "biological realism", "translucent skin"], weight: 3 },
+    { keywords: ["natural light", "no beauty lighting", "motivated light", "available light", "close-up portrait", "skin close-up", "face detail", "intimate", "realistic", "texture", "desert", "epic portrait"], weight: 2 },
+    { keywords: ["skin", "face", "portrait", "close-up", "natural", "realistic", "detail", "epic", "human"], weight: 1 },
+  ],
+  morano: [
+    { keywords: ["window light", "north window", "overcast light", "natural light portrait", "reed morano", "handmaid's tale", "frozen river", "intimate portrait", "feminine", "soft light", "no fill", "available light", "quiet power", "raw intimacy", "soft diffusion"], weight: 3 },
+    { keywords: ["intimate", "quiet", "portrait", "face", "soft", "natural", "window", "handheld", "skin", "close", "warm", "truth", "unfiltered"], weight: 2 },
+    { keywords: ["intimate", "natural", "portrait", "quiet", "soft", "window", "light"], weight: 1 },
+  ],
+  vhoytema: [
+    { keywords: ["imax", "oppenheimer", "interstellar", "hoyte van hoytema", "large format skin", "65mm portrait", "film grain skin", "kodak 500t", "atomic", "hyper-real", "imax close-up", "pore level", "analogue skin", "dunkirk", "her"], weight: 3 },
+    { keywords: ["large format", "imax", "film", "grain", "analogue", "portrait", "skin", "close-up", "realistic", "texture", "warm", "scientific", "technological"], weight: 2 },
+    { keywords: ["imax", "film", "grain", "portrait", "close-up", "realistic", "skin", "analogue"], weight: 1 },
+  ],
 };
 
 function castEngine(text: string, dps: DP[]): CastResult[] {
@@ -1056,6 +1381,21 @@ const DP_SONIC_DNA: Record<string, { texture: string; scoreTone: string; signatu
     texture: "Scale ambient — vast planetary or atmospheric textures, the sound of environments hostile to human presence.",
     scoreTone: "Synthetic texture meeting orchestral swell. Technology and nature as opposing sonic forces. Grandeur over intimacy.",
     signature: "Wolski sonic world: monumental. The acoustic signature of civilisation encountering the incomprehensible.",
+  },
+  fraser: {
+    texture: "Near-silence as primary texture — the sound of breath at extreme proximity, the acoustic detail of skin and clothing. The world falls away. What remains is presence.",
+    scoreTone: "Minimal score — one instrument, low and sustained. Score exists only to hold the space the light creates. Nothing that calls attention to itself.",
+    signature: "Fraser sonic world: hyper-real presence. Audio follows the light — close, unbeautified, true. Desert ambience when exterior; intimate breath and fabric when close.",
+  },
+  morano: {
+    texture: "Interior softness — the specific quiet of a north-lit room. Distant ambient as context. Breath and small sounds enlarged by the intimacy of the frame.",
+    scoreTone: "Solo cello or chamber string fragment — muted, close, intimate. Score that feels like it lives in the same room as the subject.",
+    signature: "Morano sonic world: quiet feminine interiority. Sound at the proximity of the lens. The room breathes with the subject.",
+  },
+  vhoytema: {
+    texture: "IMAX-scale breath — at close range, every physical sound is enlarged and significant. The grain of the film has an acoustic equivalent in the texture of ambience.",
+    scoreTone: "Hans Zimmer-scale sustained texture — low, modal, filling vast acoustic space. At skin proximity: score drops away. The face is silent. The face is enough.",
+    signature: "Van Hoytema sonic world: oscillates between vast orchestral scale and intimate silence. The cut between them — from cosmic to skin — is the signature.",
   },
 };
 
