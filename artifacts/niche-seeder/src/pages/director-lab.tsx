@@ -49,6 +49,8 @@ type Shot = {
 
 type AnalysisResult = {
   _fallback?: boolean;
+  _rateLimited?: boolean;
+  _fallbackReason?: string;
   movieIdea: { title: string; genre: string; logline: string; emotionalHook: string; coreConflict: string };
   anchorImages: Array<{ imageNumber: number; whatIsVisible: string; cinematicRole: string; storyMeaning: string; continuityNotes: string }>;
   continuity: { status: string; reading: string; contradictions: string[]; creativeRescueOptions: CreativeRescueOption[] };
@@ -533,10 +535,11 @@ export function DirectorLab() {
                 <AlertTriangle className="w-4 h-4 text-amber-400/80 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-[11px] font-mono font-bold uppercase tracking-widest text-amber-400/80 mb-0.5">
-                    Template mode — AI unavailable
+                    {result._rateLimited ? "Token limit reached — offline mode active" : "Template mode — AI unavailable"}
                   </p>
                   <p className="text-[11px] font-mono text-white/30 leading-relaxed">
-                    Director Lab could not reach the AI engine. The result below is a structural template, not a live read of your story. Check that the API key is configured and try again.
+                    {result._fallbackReason ??
+                      "Director Lab could not reach the AI engine. The result below is a structural template, not a live read of your story. Check that the API key is configured and try again."}
                   </p>
                 </div>
               </div>

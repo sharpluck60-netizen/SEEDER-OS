@@ -265,7 +265,16 @@ Return valid JSON only. No markdown. No extra text outside the JSON object.`,
 
     res.json(extractJson(sceneResponse.choices?.[0]?.message?.content ?? "{}"));
   } catch (error) {
-    const recoverable = error instanceof Error && (error.message.includes("timed out") || error.message.includes("GROQ_API_KEY"));
+    const isRateLimit = error instanceof Error && (
+      error.message.includes("429") ||
+      error.message.includes("rate_limit_exceeded") ||
+      error.message.includes("Rate limit")
+    );
+    const recoverable = error instanceof Error && (
+      error.message.includes("timed out") ||
+      error.message.includes("GROQ_API_KEY") ||
+      isRateLimit
+    );
     const logPayload = {
       error:
         error instanceof Error
@@ -275,7 +284,14 @@ Return valid JSON only. No markdown. No extra text outside the JSON object.`,
 
     if (recoverable) {
       req.log.warn(logPayload, "Director Lab using fallback analysis");
-      res.json(fallbackResult(cleanStory, directorControls));
+      const result = fallbackResult(cleanStory, directorControls);
+      res.json({
+        ...result,
+        _rateLimited: isRateLimit,
+        _fallbackReason: isRateLimit
+          ? "Groq daily token limit reached — Director Lab is running offline with a cinematic fallback. Full AI analysis will resume when the quota resets (within 24h)."
+          : undefined,
+      });
     } else {
       req.log.error(logPayload, "Director Lab analysis failed");
       res.status(500).json({
