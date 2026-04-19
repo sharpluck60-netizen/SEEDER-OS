@@ -2325,6 +2325,23 @@ export function CinematographerStudio() {
     [selectedDP, sceneType, genre, location, timeOfDay, sceneDesc, identity, directorHandoff, shotCount],
   );
 
+  useEffect(() => {
+    if (selectedDP && dopShots.length > 0) {
+      try {
+        localStorage.setItem("niche-seeder-dop-saved-shots", JSON.stringify({
+          shots: dopShots,
+          dpName: selectedDP.name,
+          genre,
+          location,
+          timeOfDay,
+          sceneDesc,
+          identity,
+          savedAt: new Date().toISOString(),
+        }));
+      } catch {}
+    }
+  }, [dopShots, selectedDP, genre, location, timeOfDay, sceneDesc, identity]);
+
   const TABS = [
     { key: "dopBrief",  label: "DOP BRIEF",    group: "plan" },
     { key: "shotList",  label: "SHOT LIST",    group: "plan" },

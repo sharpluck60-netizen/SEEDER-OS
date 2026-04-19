@@ -26,6 +26,7 @@ import { MovieProductionBoard } from "@/pages/movie-production-board";
 import { StoryBible } from "@/pages/story-bible";
 import { DramaEngine } from "@/pages/drama-engine";
 import { WorkflowGuide } from "@/pages/workflow-guide";
+import { SceneStoryboard } from "@/pages/scene-storyboard";
 import { ThemeProvider } from "@/lib/theme";
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -145,6 +146,7 @@ function Router() {
       <Route path="/movie-production-board" component={() => <ProtectedRoute component={MovieProductionBoard} />} />
       <Route path="/story-bible" component={() => <ProtectedRoute component={StoryBible} />} />
       <Route path="/drama-engine" component={() => <ProtectedRoute component={DramaEngine} />} />
+      <Route path="/scene-storyboard" component={() => <ProtectedRoute component={SceneStoryboard} />} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -209,6 +211,7 @@ function RouterWithoutClerk() {
       <Route path="/movie-production-board" component={() => <Layout><MovieProductionBoard /></Layout>} />
       <Route path="/story-bible" component={() => <Layout><StoryBible /></Layout>} />
       <Route path="/drama-engine" component={() => <Layout><DramaEngine /></Layout>} />
+      <Route path="/scene-storyboard" component={() => <Layout><SceneStoryboard /></Layout>} />
       <Route component={NotFound} />
     </Switch>
   );

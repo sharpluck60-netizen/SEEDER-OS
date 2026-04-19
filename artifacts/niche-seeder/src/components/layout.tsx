@@ -26,6 +26,7 @@ import {
   LogOut,
   User,
   Wand2,
+  Layers,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useClerk, useUser } from "@clerk/react";
@@ -144,6 +145,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: "/lyric-vision", label: "LYRIC VISION", icon: Music },
     { href: "/director-lab", label: "DIRECTOR LAB", icon: Clapperboard },
     { href: "/cinematographer-studio", label: "DOP STUDIO", icon: Film },
+    { href: "/scene-storyboard", label: "SCENE STORYBOARD", icon: Layers },
     { href: "/workflow-guide", label: "WORKFLOW GUIDE", icon: BookOpen },
     { href: "/creative-studio", label: "CREATIVE STUDIO", icon: Film },
     { href: "/movie-production-board", label: "PRODUCTION BOARD", icon: Clapperboard },
