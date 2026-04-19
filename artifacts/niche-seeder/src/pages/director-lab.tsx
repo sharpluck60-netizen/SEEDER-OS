@@ -435,7 +435,7 @@ export function DirectorLab() {
             </div>
 
             {/* Controls */}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div className="border border-white/8 bg-white/[0.015] divide-y divide-white/6">
               {[
                 { label: "Tone", key: "tone", options: TONES },
                 { label: "Pace", key: "pace", options: PACES },
@@ -443,15 +443,24 @@ export function DirectorLab() {
                 { label: "Action Mode", key: "actionMode", options: ACTION_MODES },
                 { label: "Dialogue", key: "dialogueMode", options: DIALOGUE_MODES },
               ].map(({ label, key, options }) => (
-                <div key={key}>
-                  <Label>{label}</Label>
-                  <select
-                    value={controls[key as keyof typeof controls]}
-                    onChange={e => setControls(c => ({ ...c, [key]: e.target.value }))}
-                    className="w-full bg-white/[0.04] border border-white/10 text-xs font-mono text-white/70 px-2 py-2 focus:border-red-500/50 focus:outline-none appearance-none"
-                  >
-                    {options.map(o => <option key={o} value={o}>{o}</option>)}
-                  </select>
+                <div key={key} className="flex items-start gap-0 px-4 py-3">
+                  <p className="text-[9px] uppercase tracking-[0.18em] text-white/25 pt-1 w-24 shrink-0">{label}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {options.map(o => (
+                      <button
+                        key={o}
+                        onClick={() => setControls(c => ({ ...c, [key]: o }))}
+                        className={cn(
+                          "text-[10px] font-mono tracking-wide px-2.5 py-1 border transition-all",
+                          controls[key as keyof typeof controls] === o
+                            ? "border-red-500/50 bg-red-500/10 text-white/90"
+                            : "border-white/8 text-white/30 hover:border-white/20 hover:text-white/60"
+                        )}
+                      >
+                        {o}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
