@@ -918,10 +918,35 @@ function buildDOPBrief(dp: DP, scene: string, genre: string, location: string, t
     `${soundBrief}`;
 }
 
+function truncateForPrompt(text: string, maxChars = 1800): string {
+  const trimmed = text.trim();
+  if (trimmed.length <= maxChars) return trimmed;
+  return `${trimmed.slice(0, maxChars).trimEnd()}\n[Director Lab handoff truncated here for prompt length — use DOP Brief for full handoff.]`;
+}
+
+function buildDirectorContextBlock(directorHandoff: string, maxChars = 1800): string {
+  const context = truncateForPrompt(directorHandoff, maxChars);
+  return context ? `DIRECTOR LAB CONTEXT — story, continuity, VFX and sound intent:\n${context}\n\n` : "";
+}
+
+function extractHandoffAction(directorHandoff: string): string {
+  const lines = directorHandoff.split("\n").map((line) => line.trim()).filter(Boolean);
+  const prefixes = ["LOGLINE:", "Purpose:", "Action:", "Director brief → DOP:", "Description:"];
+  const match = lines.find((line) => prefixes.some((prefix) => line.startsWith(prefix)));
+  if (!match) return "";
+  return match.replace(/^LOGLINE:\s*/i, "")
+    .replace(/^Purpose:\s*/i, "")
+    .replace(/^Action:\s*/i, "")
+    .replace(/^Director brief → DOP:\s*/i, "")
+    .replace(/^Description:\s*/i, "")
+    .slice(0, 260)
+    .trim();
+}
+
 function buildDOPShotList(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, sceneDesc: string, identity: string, directorHandoff: string, shotCount: number): DOPShot[] {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const subject = identity.trim() || "main subject";
-  const action = sceneDesc.trim() || directorHandoff.trim() || `${sceneLabel.toLowerCase()} in a ${genre.toLowerCase()} scene`;
+  const action = sceneDesc.trim() || extractHandoffAction(directorHandoff) || `${sceneLabel.toLowerCase()} in a ${genre.toLowerCase()} scene`;
   const coverage = [
     {
       setup: "Opening geography",
@@ -1008,10 +1033,11 @@ function buildDOPShotListExport(dp: DP, shots: DOPShot[]): string {
     ).join("\n\n");
 }
 
-function buildMidjourneyPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+function buildMidjourneyPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = ""): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `[SUBJECT: ${identity.trim()} — preserve identity exactly] ` : "";
   const desc = sceneDesc.trim() ? `Scene: ${sceneDesc.trim()}. ` : "";
+  const directorContext = directorHandoff.trim() ? `Director Lab context: ${truncateForPrompt(directorHandoff, 900)}. ` : "";
   const skinKeywords = buildSkinSSSPromptKeywords(scene, dp.id);
   return `${idBlock}${dp.moodWords.join(", ")} cinematic still, ${sceneLabel.toLowerCase()} shot, ` +
     `${genre} film, ${location}, ${timeOfDay}, ` +
@@ -1020,14 +1046,15 @@ function buildMidjourneyPrompt(dp: DP, scene: string, genre: string, location: s
     `${dp.colorSignature.split(".")[0]}, ` +
     `${dp.compositionalRules[0]}, ${dp.compositionalRules[1]}, ` +
     `${dp.keyTechniques.slice(0, 3).join(", ")}, ` +
-    `${desc}` +
+    `${desc}${directorContext}` +
     `shot on film, ultra-detailed${skinKeywords}, ${ar} aspect ratio --ar ${ar.split(":")[0].replace(".", "")}:${ar.split(":")[1]?.split(" ")[0] || "1"} --v 6.1 --style raw --q 2`;
 }
 
-function buildNanoBananaPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+function buildNanoBananaPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = ""): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `[SUBJECT IDENTITY: ${identity.trim()} — exact preservation required] ` : "";
   const desc = sceneDesc.trim() ? `\nSCENE DESCRIPTION: ${sceneDesc.trim()}` : "";
+  const directorContext = buildDirectorContextBlock(directorHandoff, 1200);
   const skinSection = isSkinFocusedShot(scene, dp.id)
     ? `\nSKIN & TEXTURE DIRECTION:\n` +
       `Ultra-detailed hyper-realistic skin texture. Visible pores, microhairs, capillaries, natural oil, asymmetry.\n` +
@@ -1038,6 +1065,7 @@ function buildNanoBananaPrompt(dp: DP, scene: string, genre: string, location: s
   return `${idBlock}[CINEMATOGRAPHER STUDIO — ${dp.name.toUpperCase()}]\n` +
     `SCENE TYPE: ${sceneLabel}\nGENRE: ${genre}\nLOCATION: ${location}\nTIME: ${timeOfDay}\n` +
     `ASPECT RATIO: ${ar}${desc}\n\n` +
+    `${directorContext}` +
     `VISUAL SYSTEM — ${dp.name}:\n` +
     `Lens: ${dp.lensSignature}\n` +
     `Lighting: ${dp.lightingPhilosophy}\n` +
@@ -1051,16 +1079,17 @@ function buildNanoBananaPrompt(dp: DP, scene: string, genre: string, location: s
     `[OUTPUT: Cinematic still frame. Film grain. ${dp.era} visual aesthetic. No digital feel.]`;
 }
 
-function buildDALLEPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+function buildDALLEPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = ""): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `The subject is ${identity.trim()}. Preserve their appearance exactly. ` : "";
   const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
+  const directorContext = directorHandoff.trim() ? `Director Lab context: ${truncateForPrompt(directorHandoff, 900)}. ` : "";
   const skinAddition = isSkinFocusedShot(scene, dp.id)
     ? `Ultra-detailed hyper-realistic skin texture with visible pores and natural imperfections. ${scene === "subsurface" ? "Subsurface scattering — warm light visibly transmitting through translucent skin. " : ""}Natural light only, no beauty retouching, no digital smoothing. `
     : "";
   return `A ${dp.moodWords[0].toLowerCase()}, ${dp.moodWords[1].toLowerCase()} cinematic film still. ` +
     `${sceneLabel} from a ${genre.toLowerCase()} film. ${desc}` +
-    `${idBlock}` +
+    `${idBlock}${directorContext}` +
     `Location: ${location}. Time: ${timeOfDay}. ` +
     `Shot in the style of cinematographer ${dp.name} — known for ${dp.lightingPhilosophy.split(".")[0].toLowerCase()}, ` +
     `${dp.colorSignature.split(".")[0].toLowerCase()}. ` +
@@ -1070,16 +1099,17 @@ function buildDALLEPrompt(dp: DP, scene: string, genre: string, location: string
     `${ar} aspect ratio. Photographic quality. Shot on film.`;
 }
 
-function buildSDXLPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string): string {
+function buildSDXLPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = ""): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `${identity.trim()}, ` : "";
   const desc = sceneDesc.trim() ? `${sceneDesc.trim()}, ` : "";
+  const directorContext = directorHandoff.trim() ? `Director Lab context: ${truncateForPrompt(directorHandoff, 900)}, ` : "";
   const skinTerms = isSkinFocusedShot(scene, dp.id)
     ? `ultra-detailed pore-level skin texture, hyper-realistic skin, visible pores and capillaries, natural skin imperfections, no retouching, ` +
       (scene === "subsurface" ? `subsurface scattering skin, warm light transmitting through translucent cheek, SSS glow, ` : "") +
       `motivated single natural light source, available light only, `
     : "";
-  return `${idBlock}${desc}${dp.moodWords.join(", ")}, ${sceneLabel.toLowerCase()}, ` +
+  return `${idBlock}${desc}${directorContext}${dp.moodWords.join(", ")}, ${sceneLabel.toLowerCase()}, ` +
     `${genre.toLowerCase()} film, ${location}, ${timeOfDay}, ` +
     `cinematography ${dp.name} style, ${dp.keyTechniques.join(", ")}, ` +
     `${dp.colorSignature.split(".")[0]}, ${dp.lensSignature.split(",")[0]}, ` +
@@ -1278,11 +1308,12 @@ function buildVFXLayer(dp: DP, scene: string): string {
     `─────────────────────────────────────────────────────────`;
 }
 
-function buildRunwayPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, clipIndex?: number, totalClips?: number): string {
+function buildRunwayPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = "", clipIndex?: number, totalClips?: number): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `[SUBJECT: ${identity.trim()} — identity, wardrobe and face FIXED throughout clip]\n` : "";
   const desc = sceneDesc.trim() ? `SCENE: ${sceneDesc.trim()}\n` : "";
   const vfxLayer = buildVFXLayer(dp, scene);
+  const directorContext = buildDirectorContextBlock(directorHandoff);
   const clipNote = (clipIndex !== undefined && totalClips !== undefined)
     ? `CLIP ${clipIndex + 1} OF ${totalClips} — 10-second segment. Begins where CLIP ${clipIndex} ends. Maintain exact camera position, subject wardrobe, lighting continuity, and colour grade from previous clip.\n`
     : `CLIP DURATION: 10 seconds max (Runway Gen-4 Turbo limit). 24fps.\n`;
@@ -1290,6 +1321,7 @@ function buildRunwayPrompt(dp: DP, scene: string, genre: string, location: strin
   return `[RUNWAY GEN-4 TURBO — CINEMATOGRAPHER STUDIO]\n` +
     `${clipNote}${motionNote}` +
     `${idBlock}${desc}` +
+    `${directorContext}` +
     `SCENE TYPE: ${sceneLabel} — ${genre} film\n` +
     `LOCATION: ${location}\nLIGHT CONDITION: ${timeOfDay}\n` +
     `CAMERA: ${dp.movementStyle.split(".")[0]}\n` +
@@ -1303,16 +1335,18 @@ function buildRunwayPrompt(dp: DP, scene: string, genre: string, location: strin
     `OUTPUT: ${ar}, 24fps film grain, analog aesthetic. No text. No watermarks. Feature-film quality.`;
 }
 
-function buildGrokPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, clipIndex?: number, totalClips?: number): string {
+function buildGrokPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = "", clipIndex?: number, totalClips?: number): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `Subject: ${identity.trim()}. Their exact appearance — face, wardrobe, silhouette — must not change between clips.\n` : "";
   const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
+  const directorContext = buildDirectorContextBlock(directorHandoff);
   const clipNote = (clipIndex !== undefined && totalClips !== undefined)
     ? `CLIP ${clipIndex + 1} OF ${totalClips} (10 sec each). This clip picks up exactly from the final frame of CLIP ${clipIndex}. Preserve: camera angle, lighting direction, subject position, colour temperature.\n`
     : `DURATION: 10 seconds (Grok Aurora limit per clip). If this is part of a sequence, each clip is generated separately and stitched in post.\n`;
   return `[GROK AURORA — CINEMATOGRAPHER STUDIO]\n\n` +
     `${clipNote}` +
     `${idBlock}` +
+    `${directorContext}` +
     `SCENE: ${desc}${sceneLabel} from a ${genre} film.\n` +
     `LOCATION: ${location}. LIGHT: ${timeOfDay}.\n\n` +
     `VISUAL STYLE — ${dp.name.toUpperCase()} GRAMMAR:\n` +
@@ -1330,15 +1364,17 @@ function buildGrokPrompt(dp: DP, scene: string, genre: string, location: string,
     `OUTPUT: ${ar}, 24fps, film grain, cinematic grading. No text, no watermarks.`;
 }
 
-function buildKlingPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, clipIndex?: number, totalClips?: number): string {
+function buildKlingPrompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = "", clipIndex?: number, totalClips?: number): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `REFERENCE SUBJECT: ${identity.trim()}. Face, body, wardrobe and posture must stay identical across all clips.\n` : "";
   const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
+  const directorContext = buildDirectorContextBlock(directorHandoff);
   const clipNote = (clipIndex !== undefined && totalClips !== undefined)
     ? `CLIP ${clipIndex + 1}/${totalClips} — 10-second segment. Start frame must match the end frame of CLIP ${clipIndex}. Lock: subject identity, camera side-line, light direction, colour temp.\n`
     : `DURATION: 10 seconds per clip (Kling 2.0 limit). Sequence clips in post for longer scenes.\n`;
   return `[KLING 2.0 — CINEMATOGRAPHER STUDIO]\n\n` +
     `${clipNote}${idBlock}` +
+    `${directorContext}` +
     `SCENE TYPE: ${sceneLabel} | GENRE: ${genre}\n` +
     `LOCATION: ${location}\nLIGHTING CONDITION: ${timeOfDay}\n\n` +
     `CINEMATIC GRAMMAR — ${dp.name}:\n` +
@@ -1684,7 +1720,7 @@ function getDiegeticSounds(location: string, timeOfDay: string): string {
   return `${locStr} — layered with ${timeStr}`;
 }
 
-function buildAudioDirection(dp: DP, scene: string, genre: string, location: string, timeOfDay: string): string {
+function buildAudioDirection(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, directorHandoff = ""): string {
   const sonic = DP_SONIC_DNA[dp.id] || {
     texture: "Motivated ambient — only sounds that belong to the scene. Cinematic restraint.",
     scoreTone: "Sparse underscore — score supports without leading emotion.",
@@ -1698,7 +1734,10 @@ function buildAudioDirection(dp: DP, scene: string, genre: string, location: str
     ? "Indoor acoustic treatment: controlled reverb tail, low-frequency room presence, sound bounded by walls."
     : "Outdoor acoustic field: open stereo image, natural reverb decay, spatial depth in the environment.";
 
+  const directorContext = buildDirectorContextBlock(directorHandoff, 1200);
+
   return `── AUDIO DIRECTION (Veo 3 Native Audio) ──────────────────\n\n` +
+    `${directorContext}` +
     `DIEGETIC ENVIRONMENT:\n${diegetic}\n\n` +
     `AMBIENT TEXTURE — ${dp.name} sonic world:\n${sonic.texture}\n\n` +
     `SCENE EVENT DIRECTION — ${(SCENE_TYPES.find((s) => s.id === scene)?.label || scene)}:\n${sceneEvent}\n\n` +
@@ -1708,11 +1747,12 @@ function buildAudioDirection(dp: DP, scene: string, genre: string, location: str
     `─────────────────────────────────────────────────────────`;
 }
 
-function buildVeo3Prompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, clipIndex?: number, totalClips?: number): string {
+function buildVeo3Prompt(dp: DP, scene: string, genre: string, location: string, timeOfDay: string, ar: string, sceneDesc: string, identity: string, directorHandoff = "", clipIndex?: number, totalClips?: number): string {
   const sceneLabel = SCENE_TYPES.find((s) => s.id === scene)?.label || scene;
   const idBlock = identity.trim() ? `SUBJECT LOCK: ${identity.trim()} — face, wardrobe, and silhouette must be pixel-consistent across every clip in this sequence. ` : "";
   const desc = sceneDesc.trim() ? `${sceneDesc.trim()}. ` : "";
-  const audio = buildAudioDirection(dp, scene, genre, location, timeOfDay);
+  const audio = buildAudioDirection(dp, scene, genre, location, timeOfDay, directorHandoff);
+  const directorContext = buildDirectorContextBlock(directorHandoff);
 
   const clipBlock = (clipIndex !== undefined && totalClips !== undefined)
     ? [
@@ -1730,6 +1770,7 @@ function buildVeo3Prompt(dp: DP, scene: string, genre: string, location: string,
     `${clipBlock}\n\n` +
     `SCENE: ${sceneLabel} from a ${genre.toLowerCase()} film.\n` +
     `${idBlock}${desc}\n` +
+    `${directorContext}` +
     `VISUAL DIRECTION — ${dp.name.toUpperCase()}:\n` +
     `Lighting philosophy: ${dp.lightingPhilosophy}\n` +
     `Colour signature: ${dp.colorSignature}\n` +
@@ -1800,8 +1841,7 @@ export function CinematographerStudio() {
       const handoff = localStorage.getItem(directorHandoffKey);
       if (handoff) {
         setDirectorHandoff(handoff);
-        localStorage.removeItem(directorHandoffKey);
-        toast({ title: "Director Lab handoff loaded", description: "Choose a DP, then build the shot list." });
+        toast({ title: "Director Lab handoff loaded", description: "It stays available for repeat DOP Studio visits until replaced or cleared." });
       }
     } catch {}
   }, [toast]);
@@ -1832,15 +1872,15 @@ export function CinematographerStudio() {
     return {
       dopBrief:   buildDOPBrief(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff),
       shotList:   buildDOPShotListExport(selectedDP, shotList),
-      midjourney: buildMidjourneyPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      nano:       buildNanoBananaPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      dalle:      buildDALLEPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      sdxl:       buildSDXLPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      runway:     buildRunwayPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      grok:       buildGrokPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      kling:      buildKlingPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      veo3:       buildVeo3Prompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity),
-      audioDirection: buildAudioDirection(selectedDP, sceneType, genre, location, timeOfDay),
+      midjourney: buildMidjourneyPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff),
+      nano:       buildNanoBananaPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff),
+      dalle:      buildDALLEPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff),
+      sdxl:       buildSDXLPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff),
+      runway:     buildRunwayPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff),
+      grok:       buildGrokPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff),
+      kling:      buildKlingPrompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff),
+      veo3:       buildVeo3Prompt(selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff),
+      audioDirection: buildAudioDirection(selectedDP, sceneType, genre, location, timeOfDay, directorHandoff),
     };
   }, [selectedDP, sceneType, genre, location, timeOfDay, aspectRatio, sceneDesc, identity, directorHandoff, shotCount]);
 
@@ -1950,10 +1990,10 @@ export function CinematographerStudio() {
       case "nano":       return buildNanoBananaPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
       case "dalle":      return buildDALLEPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
       case "sdxl":       return buildSDXLPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity);
-      case "runway":     return buildRunwayPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity, index, total);
-      case "grok":       return buildGrokPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity, index, total);
-      case "kling":      return buildKlingPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity, index, total);
-      case "veo3":       return buildVeo3Prompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity, index, total);
+      case "runway":     return buildRunwayPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity, "", index, total);
+      case "grok":       return buildGrokPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity, "", index, total);
+      case "kling":      return buildKlingPrompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity, "", index, total);
+      case "veo3":       return buildVeo3Prompt(world.dp, scene.sceneType, world.genre, world.location, world.timeOfDay, world.aspectRatio, scene.description, world.identity, "", index, total);
       default: return "";
     }
   }

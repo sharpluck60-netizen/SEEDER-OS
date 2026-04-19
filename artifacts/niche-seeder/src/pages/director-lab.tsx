@@ -103,6 +103,7 @@ function buildHandoff(result: AnalysisResult, controls: Record<string, string>):
     `  Camera: ${s.cameraAngle} — ${s.cameraMovement}\n` +
     `  Lighting intention: ${s.lighting}\n` +
     `  Action: ${s.action}\n` +
+    `  VFX: ${s.vfx}\n` +
     `  Sound: ${s.sfx} / ${s.ambience} / ${s.music}\n` +
     `  Transition: ${s.transition}\n` +
     `  Director brief → DOP: ${s.imagePrompt}`
